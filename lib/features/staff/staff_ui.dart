@@ -19,8 +19,6 @@ import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../directory/people_pick.dart';
-import '../../core/widgets/segmented.dart';
-import '../../core/widgets/urgency.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
 import '../../core/widgets/modal.dart';
@@ -75,16 +73,15 @@ class PresencePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pill(
     label: presenceName(AppLocalizations.of(context), presence),
-    icon: presenceIcon(presence),
+    icon: AppIconsFill.circle,
     color: presenceColor(presence),
-    filled: true,
   );
 }
 
 Color audienceColor(AudienceStatus s) => switch (s) {
   AudienceStatus.pending => Palette.gold,
   AudienceStatus.accepted => Palette.ok,
-  AudienceStatus.proposed => Palette.info,
+  AudienceStatus.proposed => Palette.accent,
   AudienceStatus.declined => Palette.alert,
   AudienceStatus.cancelled => Palette.muted,
 };
@@ -109,6 +106,38 @@ String audienceStatusName(AppLocalizations l, AudienceStatus s) => switch (s) {
 String when(BuildContext context, DateTime t) =>
     '\u2068${dayAndTime(context, t)}\u2069';
 
+/// A date said in words after its small calendar, in one text so a long one
+/// wraps instead of overflowing.
+/// An icon and a few words, in one text, so a long date wraps under large
+/// letters instead of overflowing.
+class _Fact extends StatelessWidget {
+  const _Fact(this.icon, this.words, {this.quiet = false});
+  final IconData icon;
+  final String words;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 5),
+            child: Icon(icon, size: 15, color: Palette.muted),
+          ),
+        ),
+        TextSpan(text: words),
+      ],
+    ),
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      height: 1.5,
+      fontWeight: quiet ? FontWeight.w400 : FontWeight.w500,
+      color: quiet ? Palette.muted : Palette.text,
+    ),
+  );
+}
+
 /// One audience request. [decider] shows the minister's actions, otherwise
 /// the requester's.
 class AudienceCard extends ConsumerWidget {
@@ -117,6 +146,7 @@ class AudienceCard extends ConsumerWidget {
     required this.request,
     required this.decider,
     this.full = false,
+    this.bare = false,
   });
   final AudienceRequest request;
   final bool decider;
@@ -124,6 +154,9 @@ class AudienceCard extends ConsumerWidget {
   /// True inside the detail sheet. On phones the list shows a light card
   /// (who, what, when, one action) and a tap opens the full one.
   final bool full;
+
+  /// In its own window: no box around it, the facts are in one.
+  final bool bare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -142,7 +175,7 @@ class AudienceCard extends ConsumerWidget {
       if (decider && r.status == AudienceStatus.pending) ...[
         PillButton(
           label: r.isMeeting ? l.convokeAction : l.accept,
-          height: 44,
+          height: compactCards(context) && !full ? 40 : 44,
           icon: Icon(
             r.isMeeting ? AppIcons.usersFour : AppIcons.check,
             size: 18,
@@ -218,22 +251,39 @@ class AudienceCard extends ConsumerWidget {
     final quietStatus = decider && r.status == AudienceStatus.pending;
     final statusPill = Pill(
       label: audienceStatusName(l, r.status),
-      icon: audienceIcon(r.status),
       color: color,
-      filled: true,
     );
 
-    final card = Container(
-      decoration: boxed(
-        context,
-        BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: Palette.border),
-          color: Palette.card,
-          boxShadow: Elevation.card,
+    final facts = <Widget>[
+      if (r.isOpen && r.scheduledStart == null && r.preferred.isNotEmpty)
+        DetailFact(
+          label: l.wishedTimes,
+          value: [for (final t in r.preferred) when(context, t)].join('\n'),
         ),
-      ),
-      padding: const EdgeInsets.all(Space.l - 4),
+      if (r.requesterNote != null && r.status == AudienceStatus.pending)
+        DetailFact(label: l.requesterAsks, value: isolate(r.requesterNote!)),
+      if (r.note != null)
+        DetailFact(
+          label: l.noteFrom(officeName(l, r.decidedBy ?? '')),
+          value: isolate(r.note!),
+        ),
+    ];
+
+    final card = Container(
+      decoration: bare
+          ? null
+          : boxed(
+              context,
+              BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: Palette.border),
+                color: Palette.card,
+                boxShadow: Elevation.card,
+              ),
+            ),
+      padding: bare
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 21, vertical: 21),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,13 +319,17 @@ class AudienceCard extends ConsumerWidget {
                       NameText(
                         r.fromName,
                         style: text.titleMedium?.copyWith(
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,
-                        style: text.bodySmall?.copyWith(color: Palette.muted),
-                        maxLines: 1,
+                        style: text.bodySmall?.copyWith(
+                          color: Palette.muted,
+                          fontSize: isPhoneWidth(context) ? null : 14,
+                        ),
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -320,14 +374,13 @@ class AudienceCard extends ConsumerWidget {
           if (r.isMeeting) ...[
             Row(
               children: [
-                Icon(AppIcons.usersFour, size: 14, color: Palette.accent),
-                const SizedBox(width: Space.xs),
+                Icon(AppIcons.usersFour, size: 15, color: Palette.accent),
+                const SizedBox(width: Space.s),
                 Text(
                   l.meetingRequestBadge.toUpperCase(),
                   style: text.labelSmall?.copyWith(
+                    fontSize: 11,
                     color: Palette.accent,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
                   ),
                 ),
               ],
@@ -337,15 +390,18 @@ class AudienceCard extends ConsumerWidget {
           NameText(
             r.subject,
             maxLines: compact ? 2 : null,
-            style: text.titleLarge?.copyWith(height: 1.25),
+            style: text.titleLarge?.copyWith(
+              fontWeight: Weights.name,
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 8),
           // Urgency and length as one quiet line; dates stay as chips.
           DefaultTextStyle.merge(
             style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             child: Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.s,
+              spacing: 14,
+              runSpacing: r.isOpen && isPhoneWidth(context) ? 12 : Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (pillBelow && !quietStatus) statusPill,
@@ -355,27 +411,37 @@ class AudienceCard extends ConsumerWidget {
                     children: [
                       Icon(
                         AppIconsFill.lightning,
-                        size: 14,
+                        size: 15,
                         color: Palette.alert,
                       ),
-                      const SizedBox(width: Space.xs),
+                      const Padding(padding: EdgeInsets.only(left: 5)),
                       Text(
                         l.audienceUrgent,
-                        style: TextStyle(color: Palette.alert),
+                        style: TextStyle(color: Palette.alert, height: 1.5),
                       ),
                     ],
                   ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(AppIcons.timer, size: 14, color: Palette.muted),
-                    const SizedBox(width: Space.xs),
-                    Text(
-                      duration(l, Duration(minutes: r.minutes)),
-                      style: TextStyle(color: Palette.muted),
-                    ),
-                  ],
+                _Fact(
+                  AppIcons.timer,
+                  duration(l, Duration(minutes: r.minutes)),
                 ),
+                if (r.status == AudienceStatus.accepted &&
+                    r.scheduledStart != null)
+                  _Fact(
+                    AppIcons.calendarBlank,
+                    l.acceptedFor(when(context, r.scheduledStart!)),
+                    quiet: true,
+                  )
+                else if (r.status == AudienceStatus.proposed &&
+                    r.scheduledStart != null)
+                  _Fact(
+                    AppIcons.calendarBlank,
+                    l.proposedFor(when(context, r.scheduledStart!)),
+                    quiet: true,
+                  )
+                else if (r.isOpen && !bare)
+                  for (final t in compact ? r.preferred.take(1) : r.preferred)
+                    _Fact(AppIcons.calendarBlank, when(context, t)),
               ],
             ),
           ),
@@ -387,7 +453,7 @@ class AudienceCard extends ConsumerWidget {
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (final id in compact ? r.organIds.take(1) : r.organIds)
+                for (final id in r.organIds)
                   if (organs[id] != null) OrganChip(organ: organs[id]!),
                 for (final id in r.attendeeIds)
                   if (people[id] != null)
@@ -402,65 +468,18 @@ class AudienceCard extends ConsumerWidget {
               ],
             ),
           ],
-          if (r.isOpen || r.scheduledStart != null)
-            const SizedBox(height: Space.sm),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: 6,
-            children: [
-              if (r.status == AudienceStatus.accepted &&
-                  r.scheduledStart != null)
-                Pill(
-                  label: l.acceptedFor(when(context, r.scheduledStart!)),
-                  icon: AppIconsFill.calendarCheck,
-                  color: color,
-                  filled: true,
-                )
-              else if (r.status == AudienceStatus.proposed &&
-                  r.scheduledStart != null)
-                Pill(
-                  label: l.proposedFor(when(context, r.scheduledStart!)),
-                  icon: AppIcons.clockClockwise,
-                  color: color,
-                  filled: true,
-                )
-              else if (r.isOpen)
-                for (final t in compact ? r.preferred.take(1) : r.preferred)
-                  // Icon and date in one text, so a long date wraps under
-                  // large system text instead of overflowing.
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              end: Space.xs,
-                            ),
-                            child: Icon(
-                              AppIcons.calendarBlank,
-                              size: 16,
-                              color: Palette.muted,
-                            ),
-                          ),
-                        ),
-                        TextSpan(text: when(context, t)),
-                      ],
-                    ),
-                    style: text.bodySmall?.copyWith(
-                      color: Palette.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-            ],
-          ),
+          if (bare && facts.isNotEmpty) ...[
+            const SizedBox(height: Space.m),
+            DetailBox(rows: facts),
+          ],
           if (!compact &&
+              !bare &&
               r.requesterNote != null &&
               r.status == AudienceStatus.pending) ...[
             const SizedBox(height: Space.m),
             _Quote(label: l.requesterAsks, text: r.requesterNote!),
           ],
-          if (!compact && r.note != null) ...[
+          if (!compact && !bare && r.note != null) ...[
             const SizedBox(height: Space.m),
             _Quote(
               label: l.noteFrom(officeName(l, r.decidedBy ?? '')),
@@ -468,7 +487,7 @@ class AudienceCard extends ConsumerWidget {
             ),
           ],
           if (compact && primary != null) ...[
-            const SizedBox(height: Space.m),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 Expanded(
@@ -507,6 +526,167 @@ class AudienceCard extends ConsumerWidget {
   }
 }
 
+/// One's own request: where it stands, what the office answered, and what is
+/// left to answer.
+class MyRequestCard extends ConsumerWidget {
+  const MyRequestCard({super.key, required this.request});
+  final AudienceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final r = request;
+    final service = ref.read(staffServiceProvider);
+    final people = ref.watch(_peopleByIdProvider);
+    final organs = ref.watch(organMapProvider);
+    final facts = text.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: Palette.text,
+    );
+    return Container(
+      decoration: cardDecoration(context),
+      padding: const EdgeInsets.all(Space.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isolate(r.subject),
+            style: text.titleLarge?.copyWith(
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (r.isMeeting &&
+              (r.organIds.isNotEmpty || r.attendeeIds.isNotEmpty)) ...[
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final id in r.organIds)
+                  if (organs[id] != null) OrganChip(organ: organs[id]!),
+                for (final id in r.attendeeIds)
+                  if (people[id] != null)
+                    GoldAvatar(
+                      initials: people[id]!.initials,
+                      size: 32,
+                      photo: photoProvider(people[id]!.photoUrl),
+                      semanticLabel: people[id]!.fullName,
+                    ),
+              ],
+            ),
+          ],
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (r.status != AudienceStatus.pending)
+                Pill(
+                  label: audienceStatusName(l, r.status),
+                  color: audienceColor(r.status),
+                ),
+              if (r.urgent)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIconsFill.lightning,
+                      size: 14,
+                      color: Palette.alert,
+                    ),
+                    const SizedBox(width: Space.xs),
+                    Text(
+                      l.audienceUrgent,
+                      style: facts?.copyWith(color: Palette.alert),
+                    ),
+                  ],
+                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(AppIcons.timer, size: 16, color: Palette.muted),
+                  const SizedBox(width: Space.xs),
+                  Text(duration(l, Duration(minutes: r.minutes)), style: facts),
+                ],
+              ),
+            ],
+          ),
+          if (r.scheduledStart != null &&
+              (r.status == AudienceStatus.accepted ||
+                  r.status == AudienceStatus.proposed)) ...[
+            const SizedBox(height: Space.s),
+            _Fact(
+              AppIcons.calendarBlank,
+              quiet: true,
+
+              r.status == AudienceStatus.accepted
+                  ? l.acceptedFor(when(context, r.scheduledStart!))
+                  : l.proposedFor(when(context, r.scheduledStart!)),
+            ),
+          ] else if (r.status == AudienceStatus.pending)
+            for (final t in r.preferred.take(1)) ...[
+              const SizedBox(height: Space.s),
+              _Fact(AppIcons.calendarBlank, quiet: true, when(context, t)),
+            ],
+          const SizedBox(height: Space.s),
+          Text(
+            '${r.hostId == Office.sg.hostId ? l.officeSg : l.officeMinister} · '
+            '${l.requestedAt(when(context, r.createdAt))}',
+            style: text.bodySmall,
+          ),
+          if (r.note != null) ...[
+            const SizedBox(height: Space.s),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: Palette.inner,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                isolate(r.note!),
+                style: text.bodySmall?.copyWith(color: Palette.text),
+              ),
+            ),
+          ],
+          if (r.status == AudienceStatus.proposed) ...[
+            const SizedBox(height: Space.sm),
+            PillButton(
+              label: l.confirmTime,
+              height: 44,
+              icon: const Icon(AppIcons.check, size: 18),
+              onPressed: () async {
+                await service.confirmProposal(r);
+                if (context.mounted) toast(context, l.audienceAccepted);
+              },
+            ),
+            const SizedBox(height: Space.s),
+            PillButton(
+              label: l.askAnotherTime,
+              kind: PillKind.ghost,
+              height: 44,
+              icon: const Icon(AppIcons.clockCounterClockwise, size: 18),
+              onPressed: () => showAskAnotherTime(context, r),
+            ),
+          ] else if (r.status == AudienceStatus.pending) ...[
+            const SizedBox(height: Space.sm),
+            PillButton(
+              label: l.cancelRequest,
+              kind: PillKind.ghost,
+              height: 44,
+              onPressed: () => service.cancel(r),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// The full audience request in a sheet, kept live so actions update it.
 Future<void> showAudienceSheet(
   BuildContext context,
@@ -523,9 +703,12 @@ Future<void> showAudienceSheet(
   }
   await showDetailSheet<void>(
     context: context,
+    title: initial.isMeeting
+        ? AppLocalizations.of(context).meetingRequestBadge
+        : AppLocalizations.of(context).audienceDetailTitle,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.m),
-      child: _LiveAudience(initial: initial, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      child: _LiveAudience(initial: initial, decider: decider, bare: true),
     ),
   );
 }
@@ -533,22 +716,27 @@ Future<void> showAudienceSheet(
 /// The pane content beside a split list.
 Widget audiencePane(AudienceRequest item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: Space.xl),
-      child: _LiveAudience(initial: item, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      child: _LiveAudience(initial: item, decider: decider, bare: true),
     );
 
 /// The full card, kept live so actions update it.
 class _LiveAudience extends ConsumerWidget {
-  const _LiveAudience({required this.initial, required this.decider});
+  const _LiveAudience({
+    required this.initial,
+    required this.decider,
+    this.bare = false,
+  });
   final AudienceRequest initial;
   final bool decider;
+  final bool bare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(decider ? audiencesProvider : myAudiencesProvider);
     final r =
         list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
-    return AudienceCard(request: r, decider: decider, full: true);
+    return AudienceCard(request: r, decider: decider, full: true, bare: bare);
   }
 }
 
@@ -623,6 +811,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   final _times = <DateTime>[];
   Office _to = Office.minister;
   bool _busy = false;
+  bool _tried = false;
 
   @override
   void dispose() {
@@ -646,7 +835,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final ready = _subject.text.trim().isNotEmpty && !_busy;
+    final missing = _tried && _subject.text.trim().isEmpty;
     return FormDialog(
       title: l.requestAudience,
       icon: AppIcons.handWaving,
@@ -659,8 +848,11 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         PillButton(
           label: l.sendRequest,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
-          onPressed: ready
-              ? () async {
+          onPressed: _busy
+              ? null
+              : () async {
+                  setState(() => _tried = true);
+                  if (_subject.text.trim().isEmpty) return;
                   setState(() => _busy = true);
                   await ref
                       .read(staffServiceProvider)
@@ -683,8 +875,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                     l.requestSent(headOf(l, _to)),
                     icon: AppIcons.paperPlaneTilt,
                   );
-                }
-              : null,
+                },
         ),
       ],
       child: Column(
@@ -697,18 +888,20 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           ),
           TextField(
             controller: _subject,
-            autofocus: true,
-            maxLines: 3,
-            minLines: 2,
+            autofocus: !isPhoneWidth(context),
+            maxLines: 5,
+            minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.audienceSubject,
               hintText: l.audienceSubjectHint,
+              errorText: missing ? l.errMeetingSubject : null,
             ),
           ),
           const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
+          SwitchBox(
+            title: l.audienceUrgent,
+            value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
@@ -719,14 +912,9 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             runSpacing: chipLines(context),
             children: [
               for (final m in const [15, 30, 45, 60])
-                ChoiceChip(
-                  label: Text(duration(l, Duration(minutes: m))),
+                Choice(
+                  label: duration(l, Duration(minutes: m)),
                   selected: _minutes == m,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.onInk : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                   onSelected: (_) => setState(() => _minutes = m),
                 ),
             ],
@@ -787,12 +975,17 @@ class WithWhom extends ConsumerWidget {
         children: [
           FormLabel(l.requestWithWhom),
           const SizedBox(height: Space.s),
-          Segmented<Office>(
-            value: value,
-            onChanged: onChanged,
-            segments: [
-              Segment(Office.minister, l.officeMinister, icon: AppIcons.crown),
-              Segment(Office.sg, l.officeSg, icon: AppIcons.briefcase),
+          ChipLines(
+            children: [
+              for (final (o, label) in [
+                (Office.minister, l.officeMinister),
+                (Office.sg, l.officeSg),
+              ])
+                Choice(
+                  label: label,
+                  selected: value == o,
+                  onSelected: (_) => onChanged(o),
+                ),
             ],
           ),
         ],
@@ -889,6 +1082,9 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
         ),
         PillButton(
           label: label,
+          kind: widget.decision == AudienceStatus.declined
+              ? PillKind.danger
+              : PillKind.gold,
           onPressed: _busy || (needsTime && _time == null)
               ? null
               : () async {
@@ -934,10 +1130,14 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(r.fromName, style: text.titleLarge),
-                const SizedBox(height: 4),
                 Text(
-                  r.subject,
+                  r.fromName,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${r.subject} · ${duration(l, Duration(minutes: r.minutes))}',
                   style: text.bodyMedium?.copyWith(color: Palette.muted),
                 ),
               ],
@@ -951,24 +1151,13 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
               spacing: Space.s,
               runSpacing: chipLines(context),
               children: [
-                if (d == AudienceStatus.accepted)
-                  for (final t in r.preferred)
-                    ChoiceChip(
-                      label: Text(when(context, t)),
-                      selected: _time == t,
-                      showCheckmark: false,
-                      labelStyle: TextStyle(
-                        color: _time == t ? Palette.onInk : Palette.text,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) => setState(() => _time = t),
-                    ),
-                ActionChip(
-                  avatar: Icon(
-                    AppIcons.calendarBlank,
-                    size: 16,
-                    color: Palette.gold,
+                for (final t in r.preferred)
+                  Choice(
+                    label: when(context, t),
+                    selected: _time == t,
+                    onSelected: (_) => setState(() => _time = t),
                   ),
+                ActionChip(
                   label: Text(
                     _time != null && !r.preferred.contains(_time)
                         ? when(context, _time!)
@@ -982,8 +1171,8 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
           const SizedBox(height: Space.l),
           TextField(
             controller: _note,
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             decoration: InputDecoration(
               labelText: l.optionalNote,
               hintText: l.optionalNoteHint,
@@ -1026,7 +1215,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: l.askAnotherTime,
-      icon: AppIcons.clockClockwise,
+      icon: AppIcons.clockCounterClockwise,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1076,8 +1265,8 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
           const SizedBox(height: Space.l),
           TextField(
             controller: _note,
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             decoration: InputDecoration(labelText: l.optionalNote),
           ),
         ],
@@ -1204,9 +1393,9 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           ),
           TextField(
             controller: _subject,
-            autofocus: true,
-            maxLines: 3,
-            minLines: 2,
+            autofocus: !isPhoneWidth(context),
+            maxLines: 5,
+            minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.meetingTitleLabel,
@@ -1241,8 +1430,9 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ),
           ),
           const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
+          SwitchBox(
+            title: l.audienceUrgent,
+            value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
@@ -1253,14 +1443,9 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             runSpacing: chipLines(context),
             children: [
               for (final m in const [30, 60, 90, 120])
-                ChoiceChip(
-                  label: Text(duration(l, Duration(minutes: m))),
+                Choice(
+                  label: duration(l, Duration(minutes: m)),
                   selected: _minutes == m,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.onInk : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                   onSelected: (_) => setState(() => _minutes = m),
                 ),
             ],

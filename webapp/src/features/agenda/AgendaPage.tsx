@@ -44,7 +44,9 @@ export function AgendaPage() {
   const head = useHead();
   const today = useToday();
   const hijri = useHijri();
-  const phone = useMedia('(max-width: 767px)');
+  /** A phone on its side: the phone's bar, the day as a list, the week and month in full. */
+  const low = useMedia('(max-height: 560px) and (min-width: 560px) and (max-width: 1023px)');
+  const phone = useMedia('(max-width: 767px)') || low;
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState<Date | true | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -52,7 +54,7 @@ export function AgendaPage() {
 
   const asked = params.get('v') as View | null;
   const wanted: View = asked && asked in views ? asked : 'day';
-  const view = wanted === (phone ? 'week' : 'list') ? 'day' : wanted;
+  const view = wanted === (phone && !low ? 'week' : 'list') ? 'day' : wanted;
   const day = fromValues(params.get('d') ?? '', '00:00') ?? today;
   const opened = params.get('id');
   const set = (next: { v?: View; d?: Date; id?: string | null }) =>
@@ -144,10 +146,11 @@ export function AgendaPage() {
         <span className="grow" />
         {phone ? (
           <>
+            {low && filter}
             <Menu
               label={t('agendaView')}
               items={[
-                ...(['day', 'list', 'month', 'year'] as const).map((v) => ({
+                ...(['day', low ? 'week' : 'list', 'month', 'year'] as const).map((v) => ({
                   label: t(views[v][0]),
                   icon: views[v][1],
                   checked: v === view,
@@ -190,15 +193,24 @@ export function AgendaPage() {
         {() =>
           view === 'year' ? (
             <YearView year={day.getFullYear()} onMonth={(d) => set({ v: 'month', d })} />
-          ) : phone ? (
+          ) : phone && !(low && (view === 'month' || view === 'week')) ? (
             <>
               {view === 'month' ? (
                 <PhoneMonth day={day} items={items} onDay={(d) => set({ d })} />
               ) : (
                 <WeekStrip day={day} on={on} onDay={(d) => set({ d })} />
               )}
-              <PhoneDay day={day} items={on(day)} onOpen={open} filter={filter} hijriShown={view !== 'month'}>
-                {view === 'day' && <Timeline days={[day]} items={on(day)} onOpen={open} onAdd={setAdding} onDay={() => {}} />}
+              <PhoneDay
+                day={day}
+                items={on(day)}
+                onOpen={open}
+                filter={low ? null : filter}
+                low={low}
+                hijriShown={view !== 'month'}
+              >
+                {view === 'day' && !low && (
+                  <Timeline days={[day]} items={on(day)} onOpen={open} onAdd={setAdding} onDay={() => {}} />
+                )}
               </PhoneDay>
             </>
           ) : view === 'month' ? (

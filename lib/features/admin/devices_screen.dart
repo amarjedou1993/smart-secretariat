@@ -7,8 +7,8 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -37,35 +37,44 @@ class DevicesScreen extends ConsumerWidget {
         return a.name.compareTo(b.name);
       });
 
+    final phone = isPhoneWidth(context);
+    final add = PillButton(
+      label: l.addTablet,
+      icon: const Icon(AppIcons.plus, size: 20),
+      onPressed: () => context.go('/admin/accounts'),
+    );
+
     return AppShell(
       location: '/admin/devices',
       title: l.navDevices,
       subtitle: l.devicesSubtitle,
-      actions: [
-        PillButton(
-          label: l.addTablet,
-          icon: const Icon(AppIcons.plus, size: 20),
-          onPressed: () => context.go('/admin/accounts'),
-        ),
-      ],
+      actions: phone ? const [] : [add],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
+          if (phone) PageTools([add]),
           if (failedEmpty(async))
             LoadError(onRetry: () => ref.invalidate(devicesProvider))
           else if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 3, height: 120)
           else if (devices.isEmpty)
-            EmptyState(
-              icon: AppIcons.deviceTablet,
-              message: '${l.devicesEmpty}\n${l.devicesHint}',
-              art: EmptyArt.night,
-            )
+            EmptyState(icon: AppIcons.deviceTablet, message: l.devicesEmpty)
           else ...[
-            Reveal(
-              child: _Summary(online: online, total: devices.length),
+            HeadingLine(
+              SectionHeading(
+                label: l.adminDevicesOnline,
+                tone: BoxTone.waiting,
+                icon: AppIconsFill.deviceTablet,
+                trailing: Text(
+                  l.devicesOfTotal(online, devices.length),
+                  style: text.titleSmall?.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: Palette.muted,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: Space.l),
             LayoutBuilder(
               builder: (context, box) {
                 final cols = box.maxWidth >= 1100
@@ -74,7 +83,7 @@ class DevicesScreen extends ConsumerWidget {
                 final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
                 return Wrap(
                   spacing: Space.m,
-                  runSpacing: Space.m,
+                  runSpacing: isPhoneWidth(context) ? 14 : Space.m,
                   children: [
                     for (var i = 0; i < sorted.length; i++)
                       SizedBox(
@@ -88,53 +97,9 @@ class DevicesScreen extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: Space.l),
-            Row(
-              children: [
-                Icon(AppIcons.info, size: 16, color: Palette.muted),
-                const SizedBox(width: Space.s),
-                Expanded(child: Text(l.devicesHint, style: text.bodySmall)),
-              ],
-            ),
+            const Padding(padding: EdgeInsets.only(top: 14)),
+            PageHint(l.devicesHint, icon: AppIcons.info),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary({required this.online, required this.total});
-  final int online;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final all = online == total;
-    final color = all ? _online : Palette.alert;
-    return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.deviceTablet, color: color, size: 48),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Text(l.devicesOnline(online, total), style: text.titleLarge),
-          ),
-          // One segment per device: green when live.
-          for (var i = 0; i < total; i++)
-            Container(
-              width: 12,
-              height: 12,
-              margin: const EdgeInsetsDirectional.only(start: Space.xs),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < online ? _online : Palette.stroke,
-                border: Border.all(color: i < online ? _online : Palette.ghost),
-              ),
-            ),
         ],
       ),
     );
@@ -153,37 +118,52 @@ class _DeviceCard extends StatelessWidget {
     final d = device;
     final on = d.isOnline(now);
     final color = on ? _online : Palette.alert;
+    final ago = now.difference(d.lastSeen).inMinutes;
     final since = _since(context, l, d.lastSeen, now);
     return Container(
-      padding: const EdgeInsets.all(Space.card),
+      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              _TabletGlyph(on: on),
-              const SizedBox(width: Space.m),
+              IconBadge(
+                d.role == Role.wallScreen
+                    ? AppIcons.television
+                    : AppIcons.deviceTablet,
+                size: 40,
+              ),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    NameText(d.name, style: text.titleMedium),
-                    Text(roleName(l, d.role), style: text.bodySmall),
+                    NameText(
+                      d.name,
+                      style: text.titleMedium?.copyWith(fontSize: 15),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      roleName(l, d.role),
+                      style: text.bodySmall?.copyWith(height: 1.25),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Space.m),
+          const SizedBox(height: Space.sm),
           Pill(
-            label: on ? l.deviceOnline : l.deviceOffline(since),
+            label: on
+                ? '${l.deviceOnline} · ${l.minutesAgo(ago < 1 ? 1 : ago).toLowerCase()}'
+                : l.deviceOffline(since),
             icon: on ? AppIconsFill.circle : AppIcons.wifiSlash,
             color: color,
           ),
           const SizedBox(height: Space.m),
           Divider(height: 1, color: Palette.stroke),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 7)),
           if (d.platform != null)
             _Fact(icon: AppIcons.androidLogo, text: d.platform!),
           _Fact(
@@ -211,44 +191,6 @@ class _DeviceCard extends StatelessWidget {
   }
 }
 
-/// A small tablet with a status light; the light breathes while online.
-class _TabletGlyph extends StatelessWidget {
-  const _TabletGlyph({required this.on});
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = on ? _online : Palette.alert;
-    return SizedBox(
-      width: 52,
-      height: 52,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          IconBadge(
-            AppIcons.deviceTablet,
-            color: on ? Palette.gold : Palette.muted,
-            size: 52,
-          ),
-          PositionedDirectional(
-            end: 0,
-            bottom: 2,
-            child: Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color,
-                border: Border.all(color: Palette.night, width: 2),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.text});
   final IconData icon;
@@ -256,17 +198,22 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: Space.xs),
+    padding: const EdgeInsets.only(top: 7),
     child: Row(
       children: [
         Icon(icon, size: 16, color: Palette.muted),
-        SizedBox(width: Space.s),
+        const Padding(padding: EdgeInsets.only(left: 5)),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
+            strutStyle: const StrutStyle(
+              fontSize: 13,
+              height: 1.4,
+              forceStrutHeight: true,
+            ),
           ),
         ),
       ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -11,7 +13,6 @@ import '../../app/summons.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ornaments.dart';
@@ -69,7 +70,8 @@ class MySpaceScreen extends ConsumerWidget {
       subtitle: l.mySpaceSubtitle,
       child: LayoutBuilder(
         builder: (context, box) {
-          final wide = box.maxWidth >= 900;
+          final wide =
+              box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000;
           final profile = Reveal(
             child: _ProfileCard(
               me: me,
@@ -82,28 +84,28 @@ class MySpaceScreen extends ConsumerWidget {
               ? const SizedBox.shrink()
               : Reveal(
                   index: 3,
-                  child: DetailBox(
-                    indent: 68,
-                    rows: [
-                      ActionRow(
-                        icon: AppIconsFill.handWaving,
-                        tone: BoxTone.waiting,
+                  child: Column(
+                    children: [
+                      _Ask(
+                        main: true,
+                        icon: AppIcons.handWaving,
                         title: l.requestAudience,
-                        subtitle: l.requestAudienceBody,
+                        body: l.requestAudienceBody,
                         onTap: me == null
                             ? null
                             : () => showAudienceRequestForm(context, me),
                       ),
-                      if (hasMeetings)
-                        ActionRow(
-                          icon: AppIconsFill.usersFour,
-                          tone: BoxTone.people,
+                      if (hasMeetings) ...[
+                        const SizedBox(height: Space.sm),
+                        _Ask(
+                          icon: AppIcons.usersFour,
                           title: l.requestMeeting,
-                          subtitle: l.requestMeetingHint,
+                          body: l.requestMeetingHint,
                           onTap: me == null
                               ? null
                               : () => showMeetingRequestForm(context, me),
                         ),
+                      ],
                     ],
                   ),
                 );
@@ -142,17 +144,13 @@ class MySpaceScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Space.m),
               if (requests.isEmpty)
-                EmptyState(
-                  icon: AppIcons.handWaving,
-                  message: l.noRequests,
-                  art: EmptyArt.night,
-                ),
+                EmptyState(icon: AppIcons.handWaving, message: l.noRequests),
               ShowMore<AudienceRequest>(
                 items: [...open, ...past],
                 pageSize: 5,
                 builder: (context, r, _) => Padding(
                   padding: const EdgeInsets.only(bottom: Space.m),
-                  child: AudienceCard(request: r, decider: false),
+                  child: MyRequestCard(request: r),
                 ),
               ),
             ],
@@ -182,11 +180,7 @@ class MySpaceScreen extends ConsumerWidget {
                   ],
                 ),
                 if (hasRequests)
-                  (
-                    l.mySpaceTabRequests,
-                    open.isEmpty ? null : open.length,
-                    [requestCta, ...requestList],
-                  ),
+                  (l.mySpaceTabRequests, null, [requestCta, ...requestList]),
                 (
                   l.mySpaceTabFollow,
                   openInstructions == 0 ? null : openInstructions,
@@ -205,7 +199,7 @@ class MySpaceScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 400,
+                width: math.min(400, box.maxWidth * .5),
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [
@@ -216,7 +210,7 @@ class MySpaceScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Space.xl),
+              const SizedBox(width: Space.l),
               Expanded(
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
@@ -248,11 +242,12 @@ class _SpaceTabs extends StatefulWidget {
 }
 
 class _SpaceTabsState extends State<_SpaceTabs> {
-  late int _tab = widget.initial;
+  /// Chosen by a tap; until then, where something waits.
+  int? _tab;
 
   @override
   Widget build(BuildContext context) {
-    final tab = _tab.clamp(0, widget.tabs.length - 1);
+    final tab = (_tab ?? widget.initial).clamp(0, widget.tabs.length - 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -264,7 +259,7 @@ class _SpaceTabsState extends State<_SpaceTabs> {
           value: tab,
           onChanged: (v) => setState(() => _tab = v),
         ),
-        const SizedBox(height: Space.m),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         Expanded(
           child: UnderBar(
             child: AnimatedSwitcher(
@@ -329,12 +324,7 @@ class _ProfileCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.m,
-              Space.m,
-              Space.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(19, 18, 19, Space.m),
             child: Row(
               children: [
                 Semantics(
@@ -348,24 +338,24 @@ class _ProfileCard extends ConsumerWidget {
                       children: [
                         GoldAvatar(
                           initials: me?.initials ?? '?',
-                          size: 72,
+                          size: 84,
                           photo: photoProvider(pending?.photo ?? me?.photoUrl),
                         ),
                         PositionedDirectional(
                           end: -2,
                           bottom: -2,
                           child: Container(
-                            width: 28,
-                            height: 28,
+                            width: 30,
+                            height: 30,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Palette.card,
-                              border: Border.all(color: Palette.border),
+                              color: Palette.ink,
+                              border: Border.all(color: Palette.card, width: 2),
                             ),
                             child: Icon(
                               AppIcons.camera,
                               size: 14,
-                              color: Palette.text,
+                              color: Palette.onInk,
                             ),
                           ),
                         ),
@@ -380,23 +370,29 @@ class _ProfileCard extends ConsumerWidget {
                     children: [
                       Text(
                         greeting,
-                        style: text.bodySmall?.copyWith(color: Palette.muted),
+                        style: text.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          color: Palette.muted,
+                        ),
                       ),
                       NameText(
                         name,
-                        maxLines: 2,
+                        maxLines: 3,
                         style: text.headlineSmall?.copyWith(
+                          fontSize: 22,
                           fontWeight: FontWeight.w600,
-                          height: 1.2,
+                          height: 1.25,
                         ),
                       ),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       if (me != null)
                         Text(
                           ar ? me!.titleAr : me!.titleFr,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium?.copyWith(
-                            color: Palette.accent,
+                            color: Palette.link,
+                            height: 1.4,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -438,34 +434,108 @@ class _ProfileCard extends ConsumerWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.xs,
-              Space.m,
-              Space.m,
-            ),
+            padding: const EdgeInsets.fromLTRB(23, 14, 23, 23),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l.myStatus,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                  style: text.titleSmall?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: Space.s),
-                Segmented<Presence?>(
-                  value: presence,
-                  onChanged: (p) {
-                    if (me != null) service.setPresence(p!);
-                  },
-                  segments: [
-                    for (final p in Presence.values)
-                      Segment(p, presenceName(l, p), icon: presenceIcon(p)),
+                const Padding(padding: EdgeInsets.only(top: 10)),
+                Row(
+                  children: [
+                    for (final (i, p) in Presence.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: Space.s),
+                      Expanded(
+                        child: _PresenceTile(
+                          presence: p,
+                          chosen: presence == p,
+                          onTap: me == null
+                              ? null
+                              : () => service.setPresence(p),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// « Au bureau », « En réunion », « Absent »: a lamp over its word, its
+/// colour on the frame once chosen.
+class _PresenceTile extends StatelessWidget {
+  const _PresenceTile({
+    required this.presence,
+    required this.chosen,
+    required this.onTap,
+  });
+  final Presence presence;
+  final bool chosen;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = presenceColor(presence);
+    final shape = BorderRadius.circular(12);
+    return Semantics(
+      selected: chosen,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: shape,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(minHeight: 68),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.xs,
+              vertical: Space.s,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              color: chosen
+                  ? Color.alphaBlend(color.withValues(alpha: .1), Palette.card)
+                  : Palette.card,
+              border: Border.all(
+                color: chosen ? color : Palette.edge,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                Text(
+                  presenceName(l, presence),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -503,9 +573,9 @@ class _Calls extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (calls.isEmpty)
-              Text(
-                l.noCallsToday,
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
+              EmptyState(
+                icon: AppIcons.megaphoneSimple,
+                message: l.noCallsToday,
               )
             else
               for (final s in calls.take(4))
@@ -536,6 +606,88 @@ class _Calls extends ConsumerWidget {
                     ],
                   ),
                 ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What one can ask the office for: the audience in blue, the meeting in
+/// white.
+class _Ask extends StatelessWidget {
+  const _Ask({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+    this.main = false,
+  });
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback? onTap;
+  final bool main;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final fg = main ? Palette.onInk : Palette.text;
+    return Pressable(
+      radius: Radii.boxPhone,
+      semanticLabel: title,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(Space.m),
+        decoration: main
+            ? cardDecoration(context)
+                  .copyWith(color: Palette.ink, border: const Border())
+            : cardDecoration(context),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: main
+                    ? Palette.onInk.withValues(alpha: .14)
+                    : Palette.soft(Palette.link),
+              ),
+              child: Icon(icon, size: 24, color: main ? fg : Palette.link),
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: text.titleLarge?.copyWith(
+                      fontSize: 16,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                  Text(
+                    body,
+                    style: text.bodySmall?.copyWith(
+                      height: 1.4,
+                      color: main ? fg : Palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Space.sm),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? AppIcons.caretLeft
+                  : AppIcons.caretRight,
+              size: 18,
+              color: fg,
+            ),
           ],
         ),
       ),

@@ -315,6 +315,9 @@ abstract interface class DeviceRepository {
 abstract interface class SettingsRepository {
   Stream<AppSettings> watch();
   Future<void> save(AppSettings settings);
+
+  /// When the data was last copied to safety, if this installation says.
+  Stream<DateTime?> watchBackup();
 }
 
 /// Bodies under the ministry's supervision (organismes sous tutelle).

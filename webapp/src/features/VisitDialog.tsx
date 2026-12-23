@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTodayAppointments, useVisitorCategories } from '../app/data';
+import { useModules, useTodayAppointments, useVisitorCategories } from '../app/data';
 import { useSession } from '../app/session';
 import { isVisit } from '../data/events';
 import type { Visit } from '../data/models';
@@ -7,6 +7,7 @@ import { useI18n } from '../i18n';
 import { Button, Chips, Dialog, Field, FieldGroup, categoryIcon, useSubmit } from '../ui/kit';
 import { OfficeSwitch } from '../ui/tools';
 import { CategoryDetail, UrgencyChoice } from './events';
+import { type DelegateRow, delegatesOf, VipFields } from './vip';
 
 /** A visitor at the desk: from today's appointments in one tap, or typed. */
 export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => void }) {
@@ -22,9 +23,13 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
   const [categoryId, setCategory] = useState<string | null>(null);
   const [detail, setDetail] = useState('');
   const [urgent, setUrgent] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [delegation, setDelegation] = useState<DelegateRow[]>([]);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
-  const needsDetail = !!list.find((c) => c.id === categoryId)?.needsDetail;
+  const category = list.find((c) => c.id === categoryId);
+  const needsDetail = !!category?.needsDetail;
+  const vip = useModules()('protocol') && category?.alert === 'special';
   const linked = expected.some((a) => a.id === appointmentId);
 
   const save = () => {
@@ -38,6 +43,8 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
           organisation,
           purpose,
           urgent,
+          photo: vip ? photo : null,
+          delegation: vip ? delegatesOf(delegation) : [],
           categoryDetail: needsDetail ? detail : '',
           appointmentId: linked ? appointmentId! : undefined,
         }),
@@ -102,6 +109,7 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
         />
         {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
+        {vip && <VipFields photo={photo} onPhoto={setPhoto} rows={delegation} onRows={setDelegation} />}
         <FieldGroup>
           <Field
             label={t('organisationLabel')}

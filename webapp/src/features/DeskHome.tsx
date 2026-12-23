@@ -31,6 +31,7 @@ import { FigureTile, Ring, StatTile, WeekBars } from '../ui/figures';
 import { BoxTitle, Empty, Loaded, Pill, Tile } from '../ui/kit';
 import { lookOf } from './events';
 import { Hello, useProgramme } from './home';
+import { VisitorPhoto } from './vip';
 
 const quick: Record<string, string> = {
   '/agenda': 'quickAgendaBody',
@@ -111,7 +112,7 @@ function Waiting() {
         <span className="initials" aria-hidden>
           {waiting.slice(0, 4).map((v) => (
             <span key={v.id} className="avatar">
-              {initialsOf(v.visitorName)}
+              {v.photo ? <VisitorPhoto photo={v.photo} /> : initialsOf(v.visitorName)}
             </span>
           ))}
         </span>

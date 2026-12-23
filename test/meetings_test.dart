@@ -81,11 +81,20 @@ void main() {
       find.byType(TextField).first,
       'Bilan de la Nuit des musées',
     );
-    for (final name in [
-      'Ahmed Salem Ould Mohamed',
-      'Sidi Mohamed Ould Brahim',
+    // Six people first; the others are found by name.
+    for (final (typed, name) in [
+      ('ahmed s', 'Ahmed Salem Ould Mohamed'),
+      ('sidi m', 'Sidi Mohamed Ould Brahim'),
     ]) {
-      await tester.ensureVisible(findText(name).last);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Filtrer par nom ou fonction'),
+        typed,
+      );
+      await tester.pumpAndSettle();
+      await Scrollable.ensureVisible(
+        tester.element(findText(name).last),
+        alignment: .5,
+      );
       await tester.pumpAndSettle();
       await tester.tap(findText(name).last);
     }

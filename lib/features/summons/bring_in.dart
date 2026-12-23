@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/speeches.dart';
 import '../../app/summons.dart';
+import '../../app/staff.dart' show presenceProvider;
+import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -38,14 +42,18 @@ class BringIn extends ConsumerWidget {
         const gap = Space.s;
         // Phones: narrow tiles, up to three in one row, so what waits for a
         // decision stays on the first screen.
-        final tall = !list && box.maxWidth < 220.0 * targets.length;
+        final tall =
+            box.maxWidth < 150 ||
+            (!list && box.maxWidth < 220.0 * targets.length);
         final columns = list
             ? 1
             : tall
-            ? targets.length.clamp(
-                2,
-                (box.maxWidth / (dense ? 84 : 96)).floor().clamp(2, 4),
-              )
+            ? math
+                  .max(2, targets.length)
+                  .clamp(
+                    1,
+                    (box.maxWidth / (dense ? 90 : 96)).floor().clamp(1, 4),
+                  )
             : targets.length;
         final width = ((box.maxWidth - gap * (columns - 1)) / columns)
             .floorToDouble();
@@ -115,13 +123,26 @@ class _TargetState extends ConsumerState<_Target> {
     final status = open == null
         ? (widget.tall || isLowScreen(context) ? l.bringInShort : l.bringInHint)
         : summonStatusName(l, open);
+    final presence = p == null
+        ? null
+        : ref.watch(presenceProvider).value?[p.id];
     final face = p == null
-        ? IconBadge(AppIcons.desk, size: widget.tall ? 40 : 44)
-        : GoldAvatar(
-            initials: p.initials,
-            // Its ring adds 4 on each side.
-            size: widget.tall ? 32 : 44,
-            photo: photoProvider(p.photoUrl),
+        ? IconBadge(AppIcons.desk, size: widget.tall ? 32 : 44)
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              GoldAvatar(
+                initials: p.initials,
+                size: widget.tall ? 32 : 44,
+                photo: photoProvider(p.photoUrl),
+              ),
+              if (presence != null)
+                PositionedDirectional(
+                  end: -2,
+                  bottom: -2,
+                  child: PresenceDot(presence),
+                ),
+            ],
           );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,7 +153,10 @@ class _TargetState extends ConsumerState<_Target> {
           widget.tall ? '$title\n' : title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: text.titleSmall,
+          style: text.titleSmall?.copyWith(
+            fontWeight: Weights.name,
+            height: 1.3,
+          ),
         ),
         // Narrow tiles: the bell says « call », words come with an answer.
         if (!widget.tall || open != null)
@@ -154,7 +178,7 @@ class _TargetState extends ConsumerState<_Target> {
     );
     final action = open == null
         ? SizedBox.square(
-            dimension: widget.tall ? 48 : 36,
+            dimension: widget.tall ? 32 : 36,
             child: Center(
               child: _sending
                   ? const SizedBox.square(
@@ -178,7 +202,7 @@ class _TargetState extends ConsumerState<_Target> {
         constraints: const BoxConstraints(minHeight: 72),
         // Narrow: the action sits in the corner, so that its 48 px fit.
         padding: widget.tall
-            ? const EdgeInsetsDirectional.only(start: Space.s, bottom: Space.s)
+            ? const EdgeInsets.symmetric(horizontal: 11, vertical: 12)
             : const EdgeInsets.all(Space.sm),
         decoration: cardDecoration(
           context,
@@ -190,23 +214,18 @@ class _TargetState extends ConsumerState<_Target> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Stack(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.s),
-                        child: face,
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.topEnd,
-                        child: action,
-                      ),
+                      face,
+                      // Its 48 px run into the corner of the tile.
+                      open == null
+                          ? Bleed(end: 6, child: action)
+                          : Bleed(vertical: 8, end: Space.sm, child: action),
                     ],
                   ),
-                  const SizedBox(height: Space.s),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.xs),
-                    child: words,
-                  ),
+                  const SizedBox(height: Space.sm),
+                  words,
                 ],
               )
             : Row(

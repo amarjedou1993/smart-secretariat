@@ -208,6 +208,8 @@ void main() {
       await speak(tester, 3);
       expect(rec.started, 3);
       expect(find.byType(VoiceBar), findsNWidgets(3));
+      // Six people first, the others on demand.
+      await _tap(tester, find.textContaining('Afficher').last);
       await _tap(tester, findText('Sidi Mohamed Ould Brahim').last);
       await _tap(tester, findText('Envoyer').last);
       final sent = app.c

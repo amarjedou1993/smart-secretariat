@@ -232,36 +232,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               (ModulePack.cabinet, l.packCabinet),
               (ModulePack.full, l.packFull),
             ])
-              ChoiceChip(
-                label: Text(label),
+              Choice(
+                label: label,
                 selected: pack == p,
-                showCheckmark: false,
                 onSelected: (_) => _setPack(p),
               ),
             if (pack == null)
-              ChoiceChip(
-                label: Text(l.packCustom),
-                selected: true,
-                showCheckmark: false,
-                onSelected: (_) {},
-              ),
+              Choice(label: l.packCustom, selected: true, onSelected: (_) {}),
           ],
         ),
+        const Padding(padding: EdgeInsets.only(top: 14)),
+        PageHint(l.moduleCore, icon: AppIcons.lockSimple),
         const SizedBox(height: Space.m),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(AppIcons.lockSimple, size: 16, color: Palette.muted),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(
-                l.moduleCore,
-                style: text.bodySmall?.copyWith(color: Palette.muted),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.s),
         DetailBox(
           indent: 56,
           rows: [
@@ -275,8 +257,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   value: !_off.contains(m),
                   onChanged: (v) => _toggle(m, v),
-                  secondary: ToneIcon(icon, _toneOfModule(m)),
-                  title: Text(title, style: text.titleMedium),
+                  secondary: IconBadge(
+                    icon,
+                    color: _toneOfModule(m).ink,
+                    size: 40,
+                  ),
+                  title: Text(
+                    title,
+                    style: text.titleMedium?.copyWith(fontSize: 15),
+                  ),
                   subtitle: Text(body, style: text.bodySmall),
                 ),
               ),
@@ -400,10 +389,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GroupTitle(title),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 if (hint != null) ...[
-                  const SizedBox(height: Space.xs),
-                  Text(hint, style: text.bodySmall),
+                  const Padding(padding: EdgeInsets.only(top: 2)),
+                  Text(
+                    hint,
+                    style: text.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                      color: Palette.muted,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -527,10 +532,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   runSpacing: chipLines(context),
                   children: [
                     for (final m in const [5, 10, 15, 30])
-                      ChoiceChip(
-                        label: Text(l.minutesShort(m)),
+                      Choice(
+                        label: l.minutesShort(m),
                         selected: _reminder == m,
-                        showCheckmark: false,
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
                           setState(() => _reminder = m);
@@ -585,21 +589,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 padding: const EdgeInsetsDirectional.only(
                                   end: Space.s,
                                 ),
-                                child: ChoiceChip(
-                                  avatar: Icon(
-                                    icon,
-                                    size: 16,
-                                    color: i == at
-                                        ? Palette.onInk
-                                        : Palette.gold,
-                                  ),
-                                  label: Text(title),
+                                child: Choice(
+                                  label: title,
                                   selected: i == at,
-                                  showCheckmark: false,
                                   onSelected: (_) {
                                     HapticFeedback.selectionClick();
                                     setState(() => _section = i);
                                   },
+                                  icon: icon,
                                 ),
                               ),
                           ],

@@ -45,20 +45,6 @@ String soundName(AppLocalizations l, String s) => switch (s) {
   _ => l.soundSilent,
 };
 
-/// « Sons des alertes »: one line per kind of alert. A tap opens its
-/// sounds; each one plays as it is chosen.
-/// Each kind of alert in its subject's colour.
-BoxTone _tone(AlertType t) => switch (t) {
-  AlertType.vip => BoxTone.people,
-  AlertType.urgent => BoxTone.agenda,
-  AlertType.meeting => BoxTone.progress,
-  AlertType.protocol => BoxTone.waiting,
-  AlertType.summons => BoxTone.instructions,
-  AlertType.call => BoxTone.done,
-  AlertType.folder => BoxTone.folders,
-  AlertType.update => BoxTone.past,
-};
-
 Future<void> showSoundSettings(BuildContext context) => showAppDialog<void>(
   context: context,
   builder: (_) => const _SoundSettings(),
@@ -86,23 +72,17 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
       return Semantics(
         inMutuallyExclusiveGroup: true,
         checked: on,
-        child: ChoiceChip(
-          avatar: Icon(
-            s == silentSound ? AppIcons.speakerSlash : AppIcons.speakerHigh,
-            size: 16,
-            color: on ? Palette.onInk : Palette.muted,
-          ),
-          label: Text(soundName(l, s)),
-          // Inside a white box, so grey.
-          backgroundColor: Palette.fill,
+        child: Choice(
+          label: soundName(l, s),
           selected: on,
-          showCheckmark: false,
           onSelected: (_) {
             HapticFeedback.selectionClick();
             final a = ref.read(announcerProvider);
             s == silentSound ? a.stop() : a.play(s);
             ref.read(soundServiceProvider).choose(t, s);
           },
+          icon: s == silentSound ? AppIcons.speakerSlash : AppIcons.speakerHigh,
+          backgroundColor: Palette.fill,
         ),
       );
     }
@@ -115,93 +95,93 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
         children: [
           Text(l.soundsSubtitle, style: text.bodyMedium),
           const SizedBox(height: Space.m),
-          DetailBox(
-            indent: Space.m + 32 + Space.sm,
-            rows: [
-              for (final t in AlertType.values)
-                Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        button: true,
-                        expanded: _open == t,
-                        child: InkWell(
-                          onTap: () =>
-                              setState(() => _open = _open == t ? null : t),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.m,
-                              vertical: Space.sm,
-                            ),
-                            child: Row(
-                              children: [
-                                ToneIcon(alertTypeIcon(t), _tone(t), size: 32),
-                                const SizedBox(width: Space.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        alertTypeName(l, t),
-                                        style: text.titleSmall,
-                                      ),
-                                      Text(
-                                        soundName(l, sounds[t]!),
-                                        style: text.bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                AnimatedRotation(
-                                  turns: _open == t ? .5 : 0,
-                                  duration: Duration(
-                                    milliseconds: still ? 0 : 200,
-                                  ),
-                                  child: Icon(
-                                    AppIcons.caretUpDown,
-                                    size: 18,
-                                    color: Palette.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
+          for (final (n, t) in AlertType.values.indexed) ...[
+            if (n > 0) const SizedBox(height: Space.s),
+            Container(
+              decoration: cardDecoration(context),
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      button: true,
+                      expanded: _open == t,
+                      child: InkWell(
+                        onTap: () =>
+                            setState(() => _open = _open == t ? null : t),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.m,
+                            vertical: Space.sm,
                           ),
-                        ),
-                      ),
-                      AnimatedSize(
-                        duration: Duration(milliseconds: still ? 1 : 220),
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment.topCenter,
-                        child: _open != t
-                            ? const SizedBox(width: double.infinity)
-                            : Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  Space.m,
-                                  0,
-                                  Space.m,
-                                  Space.m,
-                                ),
-                                child: Wrap(
-                                  spacing: Space.s,
-                                  runSpacing: Space.s,
+                          child: Row(
+                            children: [
+                              IconBadge(alertTypeIcon(t), size: 40),
+                              const SizedBox(width: Space.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    for (final s in [
-                                      ...alertSounds,
-                                      silentSound,
-                                    ])
-                                      choice(t, s),
+                                    Text(
+                                      alertTypeName(l, t),
+                                      style: text.titleSmall?.copyWith(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      soundName(l, sounds[t]!),
+                                      style: text.bodySmall,
+                                    ),
                                   ],
                                 ),
                               ),
+                              AnimatedRotation(
+                                turns: _open == t ? .5 : 0,
+                                duration: Duration(
+                                  milliseconds: still ? 0 : 200,
+                                ),
+                                child: Icon(
+                                  AppIcons.caretDown,
+                                  size: 18,
+                                  color: Palette.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    AnimatedSize(
+                      duration: Duration(milliseconds: still ? 1 : 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: _open != t
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                Space.m,
+                                0,
+                                Space.m,
+                                Space.m,
+                              ),
+                              child: Wrap(
+                                spacing: Space.s,
+                                runSpacing: Space.s,
+                                children: [
+                                  for (final s in [...alertSounds, silentSound])
+                                    choice(t, s),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            ),
+          ],
         ],
       ),
     );

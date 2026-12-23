@@ -8,8 +8,6 @@ import '../../app/staff.dart' show staffPeopleProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
-import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -83,7 +81,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
           if (canCall) ...[
             if (!_keypad) ...[
               Align(alignment: AlignmentDirectional.centerStart, child: choice),
-              const SizedBox(height: Space.l),
+              Padding(padding: EdgeInsets.only(top: phone ? 24 : Space.l)),
             ],
           ],
           if (_keypad && canCall)
@@ -98,48 +96,16 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                   icon: AppIconsFill.phone,
                 ),
                 note: l.callsHint,
-                // Phones: one line per person, as in Apple's Phone. Wider: a
-                // grid that fills the width, up to four across.
-                child: phone
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, (line, name, _)) in quick.indexed)
-                            GroupedItem(
-                              index: i,
-                              child: _QuickRow(
-                                line: line,
-                                name: lineName(l, line, name),
-                              ),
-                            ),
-                        ],
-                      )
-                    : LayoutBuilder(
-                        builder: (context, box) {
-                          final cols = (box.maxWidth / 220).floor().clamp(2, 4);
-                          final w =
-                              (box.maxWidth - Space.m * (cols - 1)) / cols;
-                          return Wrap(
-                            spacing: Space.m,
-                            runSpacing: Space.m,
-                            children: [
-                              for (final (i, (line, name, _)) in quick.indexed)
-                                SizedBox(
-                                  width: w,
-                                  child: Reveal(
-                                    index: i,
-                                    child: _QuickLine(
-                                      line: line,
-                                      name: lineName(l, line, name),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
+                // One line per person, as in Apple's Phone; two columns
+                // where the page has room.
+                child: RowGrid(
+                  children: [
+                    for (final (line, name, _) in quick)
+                      _QuickRow(line: line, name: lineName(l, line, name)),
+                  ],
+                ),
               ),
-              SizedBox(height: lookBoxed ? Space.l : Space.xl2),
+              SizedBox(height: sectionGap(context, Space.l)),
             ],
             BoxSection(
               rows: true,
@@ -150,11 +116,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                 icon: AppIconsFill.clock,
               ),
               child: calls.isEmpty
-                  ? EmptyState(
-                      icon: AppIcons.phone,
-                      message: l.callsEmpty,
-                      art: EmptyArt.night,
-                    )
+                  ? EmptyState(icon: AppIcons.phone, message: l.callsEmpty)
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -170,84 +132,6 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _QuickLine extends ConsumerWidget {
-  const _QuickLine({required this.line, required this.name});
-  final String line;
-  final String name;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return SizedBox(
-      child: Pressable(
-        radius: cardRadius(context),
-        semanticLabel: '${l.callAction} · $name',
-        onTap: () => ref
-            .read(callControllerProvider.notifier)
-            .call(line: line, name: name),
-        child: Container(
-          padding: const EdgeInsets.all(Space.card),
-          decoration: cardDecoration(context),
-          child: Column(
-            children: [
-              LineAvatar(line: line, name: name, size: 64),
-              const SizedBox(height: Space.sm),
-              SizedBox(
-                height: 40,
-                child: Center(
-                  child: NameText(
-                    name,
-                    maxLines: 2,
-                    center: true,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
-                      color: Palette.text,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: Space.sm),
-              Container(
-                height: 40,
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: Space.m),
-                // Green like a phone's call key, soft so it stays calm.
-                decoration: BoxDecoration(
-                  color: Palette.okSoft,
-                  borderRadius: BorderRadius.circular(Radii.button),
-                ),
-                // Full width, and the word shrinks rather than « Appel… ».
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(AppIconsFill.phone, size: 16, color: Palette.ok),
-                      const SizedBox(width: Space.s),
-                      Text(
-                        l.callAction,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Palette.ok,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -271,7 +155,7 @@ class _QuickRow extends ConsumerWidget {
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
+            horizontal: 17,
             vertical: Space.sm,
           ),
           child: Row(
@@ -291,15 +175,7 @@ class _QuickRow extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: Space.sm),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Palette.okSoft,
-                ),
-                child: Icon(AppIconsFill.phone, size: 20, color: Palette.ok),
-              ),
+              const CallRound(),
             ],
           ),
         ),
@@ -330,7 +206,7 @@ class _CallRow extends ConsumerWidget {
     final talked = c.talked;
     final busy = ref.watch(callControllerProvider.select((s) => s != null));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       decoration: lookBoxed
           ? cardDecoration(context, shadow: false)
           : BoxDecoration(
@@ -340,19 +216,22 @@ class _CallRow extends ConsumerWidget {
             ),
       child: Row(
         children: [
-          LineAvatar(line: line, name: name, size: 40),
-          const SizedBox(width: Space.m),
+          LineAvatar(line: line, name: name, size: 44),
+          const SizedBox(width: Space.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 NameText(
                   name,
-                  style: text.bodyLarge?.copyWith(
-                    color: missed ? Palette.alert : null,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: missed ? Palette.alert : Palette.text,
                   ),
                 ),
-                const SizedBox(height: Space.xs),
                 Row(
                   children: [
                     Icon(icon, size: 16, color: color),
@@ -381,7 +260,8 @@ class _CallRow extends ConsumerWidget {
                 : () => ref
                       .read(callControllerProvider.notifier)
                       .call(line: line, name: name),
-            icon: Icon(AppIconsFill.phone, color: Palette.ok),
+            padding: EdgeInsets.zero,
+            icon: Opacity(opacity: busy ? .5 : 1, child: const CallRound()),
           ),
         ],
       ),

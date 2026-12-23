@@ -26,7 +26,13 @@ export const isWeakPin = (pin: string) => {
 };
 
 /** The super-admin's part of the Api, over a plain document store. */
-export function adminCommands({ store, clock, list, audit, createIdentity }: Tools): Pick<
+export function adminCommands({
+  store,
+  clock,
+  list,
+  audit,
+  createIdentity,
+}: Tools): Pick<
   Api,
   | 'accounts'
   | 'devices'
@@ -38,6 +44,7 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
   | 'revokeAccount'
   | 'saveSettings'
   | 'saveVisitorCategory'
+  | 'deleteVisitorCategory'
 > {
   return {
     accounts: () => (next, fail) =>
@@ -57,8 +64,7 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
       ),
     devices: () => list<Device>({ collection: 'devices' }),
     audit: () => list<AuditEntry>({ collection: 'audit', orderBy: ['at', 'desc'], limit: 500 }),
-    lastBackup: () => (next, fail) =>
-      store.watchDoc('meta', 'backup', (d) => next((d?.at as Date | undefined) ?? null), fail),
+    lastBackup: () => (next, fail) => store.watchDoc('meta', 'backup', (d) => next((d?.at as Date | undefined) ?? null), fail),
 
     minPassword: 8,
     async createAccount(d) {
@@ -103,9 +109,7 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
     async revokeAccount(a) {
       await store.commit([
         { kind: 'delete', collection: 'users', id: a.uid },
-        ...(a.enrolmentCode
-          ? [{ kind: 'delete' as const, collection: 'deviceCodes', id: a.enrolmentCode }]
-          : []),
+        ...(a.enrolmentCode ? [{ kind: 'delete' as const, collection: 'deviceCodes', id: a.enrolmentCode }] : []),
       ]);
       audit('accounts', 'accountRevoked', a.displayName);
     },
@@ -117,10 +121,12 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
       const data = { ...d, nameFr: d.nameFr.trim(), nameAr: d.nameAr.trim() };
       await store.commit([
         id
-          ? { kind: 'patch', collection: 'visitorCategories', id, data }
+          ? // Written whole: « Annuler » also brings a deleted one back.
+            { kind: 'merge', collection: 'visitorCategories', id, data }
           : { kind: 'set', collection: 'visitorCategories', id: store.newId('visitorCategories'), data },
       ]);
       audit('settings', 'categorySaved', data.nameFr);
     },
+    deleteVisitorCategory: (id) => store.commit([{ kind: 'delete', collection: 'visitorCategories', id }]),
   };
 }

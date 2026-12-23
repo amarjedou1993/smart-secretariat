@@ -958,10 +958,14 @@ class _Greeting extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                date,
+                toBeginningOfSentenceCase(date),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.titleSmall?.copyWith(color: Palette.muted),
+                style: text.titleSmall?.copyWith(
+                  color: Palette.muted,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
               const SizedBox(height: Space.xs),
               FittedBox(
@@ -984,7 +988,7 @@ class _Greeting extends ConsumerWidget {
         const SizedBox(width: Space.sm),
         PillButton(
           label: l.boardEdit,
-          kind: PillKind.outline,
+          kind: PillKind.soft,
           height: 44,
           icon: const Icon(AppIcons.squaresFour, size: 18),
           onPressed: onEdit,
@@ -1064,10 +1068,13 @@ class _EditBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Space.m),
-        RoundIconButton(
-          icon: AppIcons.arrowCounterClockwise,
-          tooltip: l.boardUndo,
-          onPressed: onUndo,
+        Opacity(
+          opacity: onUndo == null ? .4 : 1,
+          child: RoundIconButton(
+            icon: AppIcons.arrowCounterClockwise,
+            tooltip: l.boardUndo,
+            onPressed: onUndo,
+          ),
         ),
         const SizedBox(width: Space.xs),
         AppMenu(
@@ -1087,7 +1094,7 @@ class _EditBar extends StatelessWidget {
         const SizedBox(width: Space.sm),
         PillButton(
           label: l.boardAdd,
-          kind: PillKind.outline,
+          kind: PillKind.soft,
           height: 48,
           icon: const Icon(AppIcons.plus, size: 18),
           onPressed: onAdd,

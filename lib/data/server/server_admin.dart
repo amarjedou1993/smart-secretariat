@@ -294,6 +294,10 @@ class ServerSettingsRepository implements SettingsRepository {
   @override
   Future<void> save(AppSettings s) =>
       _api.put('/api/settings', {...s.toMap(), 'sounds': _sounds});
+
+  // Backups are made and checked beside the server, not told to it.
+  @override
+  Stream<DateTime?> watchBackup() => Stream.value(null);
 }
 
 class ServerOrganRepository implements OrganRepository {

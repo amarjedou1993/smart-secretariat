@@ -1,23 +1,7 @@
 import type { Api } from '../api';
-import type {
-  AudienceRequest,
-  Instruction,
-  Meeting,
-  PhotoRequest,
-  Presence,
-  SignFolder,
-} from '../models';
-import type { ServerLink } from './link';
+import type { AudienceRequest, Instruction, Meeting, PhotoRequest, Presence, SignFolder } from '../models';
+import { type ServerLink, stored } from './link';
 import { newest } from './reception';
-
-/** A stored picture stays; a new one is sent first, and the record points to it. */
-export async function stored(link: ServerLink, photo?: string | null): Promise<string | null> {
-  if (!photo) return null;
-  if (!photo.startsWith('data:')) return photo;
-  const [head, body] = photo.split(',');
-  const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
-  return link.upload('portrait', new Blob([bytes], { type: head.slice(5).split(';')[0] }));
-}
 
 /** « Mon espace », audience requests, instructions, parapheurs and meetings. */
 export function staffCommands(link: ServerLink) {
@@ -29,8 +13,7 @@ export function staffCommands(link: ServerLink) {
   const instructions = (path: string, query?: Record<string, string>) =>
     link.watch(
       ['instructions'],
-      async () =>
-        (await link.get<Instruction[]>(path, query)).map((i) => ({ ...i, title: i.title ?? '' })).sort(newest),
+      async () => (await link.get<Instruction[]>(path, query)).map((i) => ({ ...i, title: i.title ?? '' })).sort(newest),
       { empty: [] },
     );
   const meeting = (m: Meeting): Meeting => ({ ...m, inviteeIds: m.invitees.map((i) => i.personId) });
@@ -39,10 +22,8 @@ export function staffCommands(link: ServerLink) {
       empty: [],
     });
   const folder = (f: SignFolder, step: string, body?: object) => link.post(`/api/folders/${f.id}/${step}`, body);
-  const audience = (r: AudienceRequest, step: string, body?: object) =>
-    link.post(`/api/audiences/${r.id}/${step}`, body);
-  const instruction = (i: Instruction, step: string, body?: object) =>
-    link.post(`/api/instructions/${i.id}/${step}`, body);
+  const audience = (r: AudienceRequest, step: string, body?: object) => link.post(`/api/audiences/${r.id}/${step}`, body);
+  const instruction = (i: Instruction, step: string, body?: object) => link.post(`/api/instructions/${i.id}/${step}`, body);
 
   return {
     // ---- One's own space -----------------------------------------------------
@@ -61,13 +42,16 @@ export function staffCommands(link: ServerLink) {
       ),
     setPresence: (status) => link.put('/api/presence/mine', { status }),
     photoRequests: () =>
-      list<PhotoRequest>('photoRequests', '/api/photo-requests', undefined, (a, b) => a.requestedAt.getTime() - b.requestedAt.getTime()),
-    myPhoto: () =>
-      link.watch(
-        ['photoRequests'],
-        async () => (await link.get<PhotoRequest[]>('/api/photo-requests/mine')).at(0) ?? null,
-        { empty: null },
+      list<PhotoRequest>(
+        'photoRequests',
+        '/api/photo-requests',
+        undefined,
+        (a, b) => a.requestedAt.getTime() - b.requestedAt.getTime(),
       ),
+    myPhoto: () =>
+      link.watch(['photoRequests'], async () => (await link.get<PhotoRequest[]>('/api/photo-requests/mine')).at(0) ?? null, {
+        empty: null,
+      }),
     submitPhoto: async (_, photo) => link.put('/api/photo-requests/mine', { photo: await stored(link, photo) }),
     withdrawPhoto: (personId) => link.delete(`/api/photo-requests/${personId}`),
     approvePhoto: (r) => link.post(`/api/photo-requests/${r.personId}/approve`),
@@ -93,7 +77,7 @@ export function staffCommands(link: ServerLink) {
         hostId,
         ...d,
         fromDirectorateId: from.id,
-        photo: existing?.photo ?? null,
+        photo: await stored(link, d.photo, undefined, hostId),
         version: existing?.version ?? 0,
       };
       if (existing) await link.put(`/api/folders/${existing.id}`, form);

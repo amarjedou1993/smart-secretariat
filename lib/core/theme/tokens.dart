@@ -90,7 +90,7 @@ abstract final class Palette {
   static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
 
   /// Apple's soft second button: a wash of the blue under blue words.
-  static Color get tintSoft => gold.withValues(alpha: _s.isDark ? .22 : .10);
+  static Color get tintSoft => soft(gold, _s.isDark ? .22 : .10);
   static Color get accent => _s.accent;
   static Color get accentSoft => _s.accentSoft;
   static Color get urgent => _s.urgent;
@@ -102,9 +102,10 @@ abstract final class Palette {
   static Color get violet => _s.violet;
   static Color get scrim => _s.scrim;
 
-  /// A soft wash of [c] on the current box (badges, chips, icon tiles).
+  /// A soft wash of [c] on a white box (badges, chips, icon tiles). Solid,
+  /// so that it is as clear on the grey page as on the box.
   static Color soft(Color c, [double alpha = .12]) =>
-      c.withValues(alpha: alpha);
+      Color.alphaBlend(c.withValues(alpha: alpha), _s.card);
 
   // ---- Older names, mapped ----
   /// Page background.
@@ -262,6 +263,8 @@ abstract final class Elevation {
 const typeScale = <double>[
   11, 13, 14, 15, 16, 17, 18, 21, 24, 30, //
   26, 34, // phone titles, figures of the coloured boxes
+  19, 20, 22, // names in a detail, as on the web
+  12, 28, 32, 36, 40, // sidebar, tablet titles and figures, hall screen
   38, 46, 72,
 ];
 
@@ -287,6 +290,12 @@ const lookOrnaments = bool.fromEnvironment('LOOK_ORNAMENTS');
 
 const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: true);
 
+abstract final class Weights {
+  /// Names in a list: 550, between medium and semibold. Flutter counts in
+  /// hundreds, so pubspec.yaml files that cut under 800.
+  static const name = FontWeight.w800;
+}
+
 abstract final class Fonts {
   /// Display serif for titles, times and names.
   static const serif = lookSansTitles ? 'InterDisplay' : 'EBGaramond';
@@ -295,6 +304,9 @@ abstract final class Fonts {
   /// whose licence does not allow it in an Android or web app; the
   /// Display cut above is for large sizes, as SF Pro Display is.
   static const sans = 'Inter';
+
+  /// The titles and figures of a phone: Inter's cut for 26 points.
+  static const title = 'InterTitle';
 
   /// Arabic text.
   static const arabic = 'NotoKufiArabic';
@@ -332,7 +344,7 @@ abstract final class Radii {
   static const menu = 26.0;
 
   /// Boxes on phones.
-  static const boxPhone = 24.0;
+  static const boxPhone = 22.0;
 }
 
 /// Minimum interactive size (accessibility).

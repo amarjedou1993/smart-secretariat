@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -147,8 +149,16 @@ List<NavDest> _navAll(
 ) => [
   if (role?.onlyMySpace ?? false)
     NavDest('/', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace)
-  else
-    NavDest('/', AppIcons.squaresFour, AppIconsFill.squaresFour, l.navHome),
+  // The front desk lives in the waiting room.
+  else if (role != Role.reception)
+    NavDest(
+      '/',
+      AppIcons.squaresFour,
+      AppIconsFill.squaresFour,
+      (role?.isPrincipal ?? false) ? l.navNow : l.navHome,
+    ),
+  if (role?.isPrincipal ?? false)
+    NavDest('/decide', AppIcons.tray, AppIconsFill.tray, l.navDecide),
   if (role == Role.secretaryGeneral)
     NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
   if (role?.handlesAudiences ?? false)
@@ -262,6 +272,15 @@ List<NavDest> _navAll(
   if (role?.canManageDirectory ?? false)
     NavDest(
       '/admin/organs',
+      AppIcons.buildings,
+      AppIconsFill.buildings,
+      l.navOrgans,
+      group: NavGroup.resources,
+    )
+  // The principals read it; their secretariat keeps it.
+  else if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/organs',
       AppIcons.buildings,
       AppIconsFill.buildings,
       l.navOrgans,
@@ -412,6 +431,7 @@ class AppShell extends ConsumerWidget {
               subtitle: subtitle,
               actions: actions,
               showHeader: showHeader,
+              person: location == '/',
               // A landscape phone or a short window: the title folds away
               // on scroll so the content keeps the height.
               compact: MediaQuery.sizeOf(context).height < 520,
@@ -441,6 +461,7 @@ class AppShell extends ConsumerWidget {
                 subtitle: subtitle,
                 actions: actions,
                 showHeader: showHeader,
+                person: location == '/',
                 compact: box.maxWidth < 700 || box.maxHeight < 520,
                 child: child,
               );
@@ -474,7 +495,7 @@ class AppShell extends ConsumerWidget {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: _BottomNav(dests: dests, selected: selected),
+                    child: _BottomNav(dests: dests, here: location),
                   ),
                 ],
               );
@@ -593,7 +614,7 @@ class ModeSwitchLink extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: Palette.gold),
+            Icon(icon, size: 20, color: Palette.muted),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
@@ -603,7 +624,7 @@ class ModeSwitchLink extends ConsumerWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.labelLarge?.copyWith(color: Palette.gold),
+                    style: text.labelLarge?.copyWith(color: Palette.text),
                   ),
                   Text(
                     hint,
@@ -743,13 +764,14 @@ class _PhoneHeader extends StatelessWidget {
     required this.folded,
     required this.action,
     this.low = false,
-    this.tools = const [],
+    this.person = false,
   });
 
-  /// A phone on its side: one line for good. The page's own bar, when it
-  /// has one, takes the title's place (the tab says where one is).
+  /// The page is the whole app of the person: their initials close the line.
+  final bool person;
+
+  /// A phone on its side: the title shares the line of the tools.
   final bool low;
-  final List<Widget> tools;
   final String title;
   final bool folded;
   final PillButton? action;
@@ -767,7 +789,7 @@ class _PhoneHeader extends StatelessWidget {
         fontSize: size,
         height: 1.15,
         fontWeight: FontWeight.w700,
-        letterSpacing: rtl ? null : -.6,
+        letterSpacing: rtl ? null : -.35,
       ),
     );
     return Column(
@@ -776,22 +798,8 @@ class _PhoneHeader extends StatelessWidget {
         Row(
           children: [
             const _BackArrow(),
-            if (low && tools.isNotEmpty)
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  label: title,
-                  explicitChildNodes: true,
-                  child: Wrap(
-                    spacing: Space.s,
-                    runSpacing: Space.s,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: tools,
-                  ),
-                ),
-              )
-            else if (low)
-              Expanded(child: Semantics(header: true, child: heading(21)))
+            if (low)
+              Expanded(child: Semantics(header: true, child: heading(28)))
             else
               Expanded(
                 child: AnimatedOpacity(
@@ -804,6 +812,7 @@ class _PhoneHeader extends StatelessWidget {
               ),
             if (low) const SizedBox(width: Space.s),
             const HeaderTools(),
+            if (person) ...[const SizedBox(width: Space.s), const UserDot()],
             if (action != null) ...[
               const SizedBox(width: Space.s),
               Semantics(
@@ -843,12 +852,7 @@ class _PhoneHeader extends StatelessWidget {
           child: folded
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.xs,
-                    Space.s,
-                    Space.xs,
-                    0,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(Space.xs, 10, Space.xs, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -871,7 +875,11 @@ class _Page extends StatefulWidget {
     required this.showHeader,
     required this.compact,
     required this.child,
+    this.person = false,
   });
+
+  /// See [_PhoneHeader.person].
+  final bool person;
 
   /// Phones: the small line above the title (« SUIVI »).
   final String? kicker;
@@ -895,6 +903,13 @@ class _PageState extends State<_Page> {
     if (!widget.compact || !widget.showHeader) return false;
     if (n.metrics.axis != Axis.vertical) return false;
     final y = n.metrics.pixels;
+    // On its side the whole header leaves with the page, as long as the page
+    // stays longer than the room it gains.
+    if (!_collapsed &&
+        isLowScreen(context) &&
+        n.metrics.maxScrollExtent < 180) {
+      return false;
+    }
     // Hysteresis: fold past 32 px, unfold back near the top, so the
     // header never flickers while the list moves.
     if (!_collapsed && y > 32) {
@@ -913,7 +928,17 @@ class _PageState extends State<_Page> {
     // A phone on its side: title, action and tools share one line.
     final low = compact && tonedTitles(context) && isLowScreen(context);
     final phone = compact && tonedTitles(context) && isPhoneWidth(context);
-    final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
+    // An upright tablet has no sidebar: its page is drawn a size down.
+    final upright = MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
+    final pad = phone
+        ? Space.m
+        : low
+        ? Space.l
+        : compact
+        ? 20.0
+        : upright
+        ? Space.xl2
+        : Space.xl;
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
     final pills = widget.actions.whereType<PillButton>().toList();
@@ -925,19 +950,20 @@ class _PageState extends State<_Page> {
       for (final a in widget.actions)
         if (a != round) a,
     ];
-    final inLine = low && widget.showHeader && actions.isNotEmpty;
     const motion = Duration(milliseconds: 220);
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
     final big = compact
         ? text.displaySmall?.copyWith(fontSize: long ? 24 : 30, height: 1.15)
+        : upright
+        ? text.displaySmall?.copyWith(fontSize: 28, height: 1.2)
         : text.displaySmall;
     final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         pad,
         low
-            ? Space.s
+            ? 14
             : compact
             ? Space.m
             : Space.l,
@@ -948,14 +974,41 @@ class _PageState extends State<_Page> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader && phone)
-            _PhoneHeader(title: widget.title, folded: folded, action: round)
-          else if (widget.showHeader && low)
             _PhoneHeader(
               title: widget.title,
-              folded: true,
-              low: true,
+              folded: folded,
               action: round,
-              tools: actions,
+              person: widget.person,
+            )
+          else if (widget.showHeader && low)
+            AnimatedSize(
+              duration: motion,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.bottomCenter,
+              child: folded
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PhoneHeader(
+                          title: widget.title,
+                          folded: true,
+                          low: true,
+                          person: widget.person,
+                          action: round,
+                        ),
+                        if (actions.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Wrap(
+                              spacing: Space.s,
+                              runSpacing: Space.s,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: actions,
+                            ),
+                          ),
+                      ],
+                    ),
             )
           else if (widget.showHeader) ...[
             Row(
@@ -986,6 +1039,8 @@ class _PageState extends State<_Page> {
                           widget.subtitle!,
                           style: text.bodyMedium?.copyWith(
                             color: Palette.muted,
+                            fontSize: 15,
+                            height: 1.3,
                           ),
                         ),
                       ],
@@ -995,10 +1050,14 @@ class _PageState extends State<_Page> {
                 // Title, day/night and bell only, as in Apple's apps: the
                 // clock lives on the home page.
                 const HeaderTools(),
+                if (widget.person && upright) ...[
+                  const SizedBox(width: Space.s),
+                  const UserDot(),
+                ],
               ],
             ),
           ],
-          if (actions.isNotEmpty && !inLine) ...[
+          if (actions.isNotEmpty && !(low && widget.showHeader)) ...[
             AnimatedContainer(
               duration: motion,
               height: folded ? Space.s : Space.l,
@@ -1017,9 +1076,9 @@ class _PageState extends State<_Page> {
             height: phone && !widget.showHeader
                 ? 0
                 : low
-                ? Space.sm
+                ? (folded ? 0 : 14)
                 : compact
-                ? (folded ? Space.s : Space.m)
+                ? (folded ? Space.s : (phone ? 20 : Space.m))
                 : Space.l,
           ),
           Expanded(
@@ -1122,7 +1181,8 @@ class HeaderClock extends ConsumerWidget {
               hhmm,
               style: TextStyle(
                 fontFamily: Fonts.sans,
-                fontSize: 30,
+                fontSize: showDate ? 30 : 46,
+                letterSpacing: showDate ? 0 : -1.8,
                 fontWeight: FontWeight.w200,
                 height: 1,
                 color: Palette.text,
@@ -1163,7 +1223,7 @@ class _Sidebar extends ConsumerWidget {
       curve: Curves.easeOutCubic,
       // Boxed: the margin comes out of the same 280 px, so pages keep
       // their width.
-      width: collapsed ? _Rail.width : (lookBoxed ? 280 - Space.sm : 280),
+      width: collapsed ? _Rail.width : _wide(context),
       clipBehavior: Clip.antiAlias,
       // Boxed look: the sidebar floats as a box of its own, like the
       // sidebars of Apple's apps.
@@ -1201,6 +1261,13 @@ class _Sidebar extends ConsumerWidget {
     );
   }
 
+  /// Big tablets, where the text is a size up, give the sidebar more room.
+  static double _wide(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final full = size.width >= 1000 && size.height >= 700 ? 300.0 : 280.0;
+    return lookBoxed ? full - Space.sm : full;
+  }
+
   Widget _full(
     BuildContext context,
     WidgetRef ref,
@@ -1210,7 +1277,7 @@ class _Sidebar extends ConsumerWidget {
   ) {
     // The card's own width (boxed: the margin comes out of 280 px), so the
     // rows keep the same inset on both sides.
-    final w = lookBoxed ? 280 - Space.sm : 280.0;
+    final w = _wide(context);
     return OverflowBox(
       alignment: AlignmentDirectional.topStart,
       minWidth: w,
@@ -1225,7 +1292,7 @@ class _Sidebar extends ConsumerWidget {
               child: Row(
                 children: [
                   AppMonogram(size: 40),
-                  SizedBox(width: 12),
+                  SizedBox(width: Space.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1235,7 +1302,10 @@ class _Sidebar extends ConsumerWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             ar ? l.appName : 'Smart Secretariat',
-                            style: text.titleLarge,
+                            style: text.titleLarge?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                             maxLines: 1,
                           ),
                         ),
@@ -1246,14 +1316,18 @@ class _Sidebar extends ConsumerWidget {
                                 Localizations.localeOf(context).languageCode ==
                                     'ar',
                               ),
-                          style: text.bodySmall?.copyWith(fontSize: 11),
+                          style: text.bodySmall?.copyWith(fontSize: 12),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  _FoldButton(),
+                  // Its thumb room runs over the row's own margin.
+                  Transform.translate(
+                    offset: Offset(ar ? -Space.s : Space.s, 0),
+                    child: _FoldButton(),
+                  ),
                 ],
               ),
             ),
@@ -1298,8 +1372,8 @@ class _FoldButton extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Points the way the sidebar will move.
     final towardsStart = !collapsed;
-    // A small soft square with the sidebar glyph, as in Apple's apps:
-    // quiet beside the brand, still a full thumb to tap.
+    // The bare sidebar glyph, as in Apple's apps: quiet beside the brand,
+    // still a full thumb to tap.
     return Tooltip(
       message: collapsed ? l.sidebarExpand : l.sidebarCollapse,
       child: Semantics(
@@ -1314,21 +1388,13 @@ class _FoldButton extends ConsumerWidget {
             width: 48,
             height: 48,
             child: Center(
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Palette.inner,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Transform.flip(
-                  // The panel side of the glyph sits on the sidebar's side.
-                  flipX: (towardsStart == rtl),
-                  child: Icon(
-                    AppIcons.sidebarSimple,
-                    size: 18,
-                    color: Palette.muted,
-                  ),
+              child: Transform.flip(
+                // The panel side of the glyph sits on the sidebar's side.
+                flipX: (towardsStart == rtl),
+                child: Icon(
+                  AppIcons.sidebarSimple,
+                  size: 20,
+                  color: Palette.muted,
                 ),
               ),
             ),
@@ -1478,9 +1544,7 @@ class _NavItem extends ConsumerWidget {
                       softWrap: false,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: Palette.text,
                       ),
                     ),
@@ -1510,7 +1574,12 @@ class _UserCard extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     if (user == null) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.s,
+        Space.s,
+        0,
+        Space.s,
+      ),
       decoration: boxed(
         context,
         BoxDecoration(
@@ -1523,7 +1592,7 @@ class _UserCard extends ConsumerWidget {
       child: Row(
         children: [
           GoldAvatar(initials: user.initials, size: 40),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.s),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1557,7 +1626,7 @@ class _UserCard extends ConsumerWidget {
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             tooltip: l.signOut,
-            icon: Icon(AppIcons.signOut, size: 20, color: Palette.muted),
+            icon: Icon(AppIcons.signOut, size: 20, color: Palette.text),
             onPressed: () {
               Navigator.of(context).maybePop();
               ref.read(authRepositoryProvider).signOut();
@@ -1572,16 +1641,18 @@ class _UserCard extends ConsumerWidget {
 /// Phone and tablet navigation. The last item opens the account sheet:
 /// person, sign-out, language, and the pages that do not fit the bar.
 class _BottomNav extends ConsumerWidget {
-  const _BottomNav({required this.dests, required this.selected});
+  const _BottomNav({required this.dests, required this.here});
 
   final List<NavDest> dests;
-  final int selected;
+
+  /// The page shown; one that is in no menu (« À décider ») lights « Menu ».
+  final String here;
 
   /// Apple's floating tab bar: a capsule with air on every side.
   static const _barHeight = 62.0;
 
   /// On its side the phone gets a slim bar, icon and name on one line.
-  static const _lowHeight = 48.0;
+  static const _lowHeight = 50.0;
 
   /// The bar and the air under it.
   static double spaceOf(BuildContext context) =>
@@ -1597,7 +1668,6 @@ class _BottomNav extends ConsumerWidget {
       user?.role,
       simple: simpleNavOf(ref, user?.role),
     );
-    final here = dests.isEmpty ? '' : dests[selected].path;
     final overflowSelected = !shown.any((d) => d.path == here);
     final counts = ref.watch(navCountsProvider);
     final shownPaths = {for (final d in shown) d.path};
@@ -1678,14 +1748,17 @@ class _BottomNav extends ConsumerWidget {
                 Flexible(
                   flex: low ? 1 : 0,
                   child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: low ? 13 : 11,
-                        fontWeight: FontWeight.w600,
-                        color: on ? Palette.gold : Palette.text,
+                    // Large text: a name a little smaller, never cut.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: low ? 13 : 11,
+                          fontWeight: FontWeight.w600,
+                          color: on ? Palette.gold : Palette.text,
+                        ),
                       ),
                     ),
                   ),
@@ -1718,7 +1791,7 @@ class _BottomNav extends ConsumerWidget {
           child: Align(
             heightFactor: 1,
             child: Container(
-              constraints: BoxConstraints(maxWidth: low ? 640 : 560),
+              constraints: const BoxConstraints(maxWidth: 560),
               height: low ? _lowHeight : _barHeight,
               margin: EdgeInsets.fromLTRB(
                 Space.m,
@@ -1831,8 +1904,12 @@ class _BottomNav extends ConsumerWidget {
                       _UserCard(),
                       // Simple / full mode first: no scrolling to find it. The
                       // menu stays open and its pages change in place.
+                      if (role != Role.wallScreen) ...[
+                        const SizedBox(height: Space.xs),
+                        const SearchLauncher(menu: true),
+                        const SizedBox(height: Space.sm),
+                      ],
                       const _ModeSegments(),
-                      SizedBox(height: Space.sm),
                       OfficeSwitch(),
                       if (overflow.isNotEmpty) ...[
                         SizedBox(height: Space.m),
@@ -1951,6 +2028,37 @@ class HeaderTools extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Who is signed in, as initials at the end of the first line; a tap offers
+/// the way out.
+class UserDot extends ConsumerWidget {
+  const UserDot({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    if (user == null) return const SizedBox.shrink();
+    return AppMenu(
+      items: [
+        AppMenuItem(
+          label: l.signOut,
+          icon: AppIcons.signOut,
+          onTap: () => ref.read(authRepositoryProvider).signOut(),
+        ),
+      ],
+      builder: (context, toggle) => Pressable(
+        radius: 999,
+        semanticLabel: user.displayName,
+        onTap: toggle,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: GoldAvatar(initials: user.initials, size: 44),
+        ),
+      ),
+    );
+  }
 }
 
 /// Round header button showing the current look (sun, moon, half or
@@ -2089,7 +2197,11 @@ class Pill extends StatelessWidget {
     this._color,
     this.icon,
     this.filled = false,
+    this.plain = false,
   });
+
+  /// A fact rather than a state: black on grey.
+  final bool plain;
 
   final String label;
   final Color? _color;
@@ -2099,21 +2211,23 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The words lean a little toward the page's ink so they keep 4.5:1
-    // on their own tint, whatever the hue.
-    final ink = Color.lerp(color, Palette.text, .25)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      constraints: const BoxConstraints(minHeight: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: color.withValues(alpha: filled ? .16 : .12),
+        color: plain ? Palette.innerHigh : Palette.soft(color),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 8),
+            if (icon == AppIconsFill.circle)
+              // A lamp: its colour is the message, the word says the rest.
+              Icon(icon, size: 8, color: color)
+            else
+              Icon(icon, size: 14, color: plain ? Palette.text : color),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 7)),
           ],
           Flexible(
             child: Text(
@@ -2123,7 +2237,8 @@ class Pill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: ink,
+                height: 1.4,
+                color: plain ? Palette.text : color,
               ),
             ),
           ),
@@ -2183,16 +2298,27 @@ class SearchField extends StatelessWidget {
         autofocus: autofocus,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
-          prefixIcon: Icon(
-            AppIcons.magnifyingGlass,
-            color: Palette.text,
-            size: 18,
+          hintStyle: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            color: Palette.muted,
           ),
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: Space.m,
+              end: Space.sm,
+            ),
+            child: Icon(
+              AppIcons.magnifyingGlass,
+              color: Palette.muted,
+              size: 18,
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(minHeight: 48),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
@@ -2209,7 +2335,7 @@ class SearchField extends StatelessWidget {
                 ),
           fillColor: onWhite ? Palette.innerHigh : Palette.card,
           hoverColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 13),
           border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
           enabledBorder: _searchEdge(
             onWhite ? Colors.transparent : Palette.edge,
@@ -2227,289 +2353,6 @@ class SearchField extends StatelessWidget {
       );
 }
 
-/// One column of [TableFrame]: header label and relative width.
-class TCol {
-  const TCol(this.label, {this.flex = 1, this.minWidth = 0, this.end = false});
-  final String label;
-  final int flex;
-
-  /// Hidden when the table is narrower than this.
-  final double minWidth;
-  final bool end;
-}
-
-/// Glass table with a header row and hairline-separated rows. Cells of
-/// columns whose [TCol.minWidth] exceeds the width are dropped.
-class TableFrame extends StatefulWidget {
-  const TableFrame({
-    super.key,
-    required this.columns,
-    required this.rowCount,
-    required this.cell,
-    this.onTapRow,
-    this.empty,
-    this.pageSize = 10,
-  });
-
-  final List<TCol> columns;
-  final int rowCount;
-  final Widget Function(BuildContext context, int row, int col) cell;
-  final ValueChanged<int>? onTapRow;
-  final Widget? empty;
-
-  /// Rows per page; a pager shows under the table when there are more.
-  final int pageSize;
-
-  @override
-  State<TableFrame> createState() => _TableFrameState();
-}
-
-class _TableFrameState extends State<TableFrame> {
-  int _page = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final columns = widget.columns;
-    final cell = widget.cell;
-    final onTapRow = widget.onTapRow;
-    final empty = widget.empty;
-    final pages = (widget.rowCount / widget.pageSize).ceil();
-    // A search can shrink the list under the current page.
-    final page = _page.clamp(0, pages == 0 ? 0 : pages - 1);
-    final first = page * widget.pageSize;
-    final rowCount = (widget.rowCount - first).clamp(0, widget.pageSize);
-    // On a phone's side the whole table scrolls, its head and its pages with
-    // it: fixed, they would leave room for a single row.
-    final low = isLowScreen(context);
-    Widget rows(Widget w) => low ? w : Flexible(child: w);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final visible = [
-          for (var i = 0; i < columns.length; i++)
-            if (box.maxWidth >= columns[i].minWidth) i,
-        ];
-        Widget line(List<Widget> cells) => Row(children: cells);
-        Widget wrapCell(int c, Widget w) => Expanded(
-          flex: columns[c].flex,
-          child: Align(
-            alignment: columns[c].end
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: w,
-          ),
-        );
-        final table = Container(
-          decoration: boxed(
-            context,
-            BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: Palette.border),
-              color: Palette.card,
-              boxShadow: Elevation.card,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Phones: the rows speak for themselves.
-              if (box.maxWidth >= 600)
-                Container(
-                  height: 48,
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.m,
-                    Space.sm,
-                    Space.m,
-                    0,
-                  ),
-                  child: line([
-                    for (final c in visible)
-                      wrapCell(
-                        c,
-                        Text(
-                          columns[c].label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Palette.muted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
-                              ),
-                        ),
-                      ),
-                  ]),
-                ),
-              rows(
-                rowCount == 0 && empty != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(Space.xl),
-                        child: Center(child: empty),
-                      )
-                    : Material(
-                        type: MaterialType.transparency,
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          physics: low
-                              ? const NeverScrollableScrollPhysics()
-                              : null,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: Space.xs,
-                          ),
-                          itemCount: rowCount,
-                          separatorBuilder: (_, _) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: Space.m,
-                            ),
-                            child: Divider(
-                              height: 1,
-                              color: Palette.line,
-                              endIndent: Space.m,
-                            ),
-                          ),
-                          itemBuilder: (context, i) => InkWell(
-                            onTap: onTapRow == null
-                                ? null
-                                : () => onTapRow(first + i),
-                            hoverColor: Palette.text.withValues(alpha: .04),
-                            splashColor: Palette.gold.withValues(alpha: .08),
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 72),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.m,
-                                vertical: Space.s,
-                              ),
-                              child: line([
-                                for (final c in visible)
-                                  wrapCell(c, cell(context, first + i, c)),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-              if (pages > 1)
-                Pager(
-                  page: page,
-                  pages: pages,
-                  from: first + 1,
-                  to: first + rowCount,
-                  total: widget.rowCount,
-                  onPage: (p) => setState(() => _page = p),
-                ),
-            ],
-          ),
-        );
-        return low
-            ? SingleChildScrollView(
-                // The last row and the pages clear the tab bar.
-                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-                child: table,
-              )
-            : Align(alignment: Alignment.topCenter, child: table);
-      },
-    );
-  }
-}
-
-/// "11–20 of 57", page numbers and arrows, under a table.
-class Pager extends StatelessWidget {
-  const Pager({
-    super.key,
-    required this.page,
-    required this.pages,
-    required this.from,
-    required this.to,
-    required this.total,
-    required this.onPage,
-  });
-  final int page;
-  final int pages;
-  final int from;
-  final int to;
-  final int total;
-  final ValueChanged<int> onPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final m = MaterialLocalizations.of(context);
-    // At most five numbers, centred on the current page.
-    final start = (page - 2).clamp(0, (pages - 5).clamp(0, pages));
-    final numbers = [
-      for (var i = start; i < (start + 5).clamp(0, pages); i++) i,
-    ];
-
-    Widget arrow(IconData icon, String tip, int? target) => IconButton(
-      tooltip: tip,
-      onPressed: target == null ? null : () => onPage(target),
-      icon: Icon(icon, size: 18),
-      color: Palette.gold,
-      disabledColor: Palette.muted.withValues(alpha: .4),
-    );
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.m,
-        vertical: Space.s,
-      ),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.stroke)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              latinDigits(l.pageRange(from, to, total)),
-              style: text.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          arrow(
-            rtl ? AppIcons.caretRight : AppIcons.caretLeft,
-            m.previousPageTooltip,
-            page > 0 ? page - 1 : null,
-          ),
-          for (final i in numbers)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Pressable(
-                radius: 99,
-                onTap: i == page ? null : () => onPage(i),
-                semanticLabel: '${i + 1}',
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i == page ? Palette.ink : Colors.transparent,
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: text.labelLarge?.copyWith(
-                      color: i == page ? Palette.onInk : Palette.text,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          arrow(
-            rtl ? AppIcons.caretLeft : AppIcons.caretRight,
-            m.nextPageTooltip,
-            page < pages - 1 ? page + 1 : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Long lists on any screen: the first [pageSize] items, then a "show
 /// more" button that adds the next ones, so a phone never loads hundreds
 /// of cards at once.
@@ -2520,7 +2363,14 @@ class ShowMore<T> extends StatefulWidget {
     required this.builder,
     this.pageSize = 10,
     this.keyOf,
+    this.perItem = 1,
+    this.total,
   });
+
+  /// How many things one item stands for (a row of two), and how many
+  /// there are in all: what « Show more » counts.
+  final int perItem;
+  final int? total;
   final List<T> items;
   final Widget Function(BuildContext context, T item, int index) builder;
   final int pageSize;
@@ -2541,7 +2391,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
     final l = AppLocalizations.of(context);
     final items = widget.items;
     final n = _shown.clamp(0, items.length);
-    final rest = items.length - n;
+    final rest = (widget.total ?? items.length) - n * widget.perItem;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2559,15 +2409,18 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
           for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
         if (rest > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.s),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.m,
+              vertical: Space.s,
+            ),
             child: Center(
               child: PillButton(
+                expand: true,
                 label: l.showMore(
-                  rest < widget.pageSize ? rest : widget.pageSize,
+                  math.min(rest, widget.pageSize * widget.perItem),
                 ),
                 kind: PillKind.outline,
                 height: 44,
-                icon: const Icon(AppIcons.caretDown, size: 18),
                 onPressed: () => setState(() => _shown += widget.pageSize),
               ),
             ),
@@ -2575,6 +2428,43 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
       ],
     );
   }
+}
+
+/// The rows of a white list box: one column on a phone, two where the page
+/// is wide, each cell under its own hairline. Long lists open little by
+/// little.
+class RowGrid extends StatelessWidget {
+  const RowGrid({super.key, required this.children, this.pageSize = 24});
+  final List<Widget> children;
+  final int pageSize;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final cols = box.maxWidth >= 700 ? 2 : 1;
+      final n = children.length;
+      return ShowMore<int>(
+        key: ValueKey(cols),
+        items: [for (var i = 0; i < n; i += cols) i],
+        pageSize: (pageSize / cols).ceil(),
+        perItem: cols,
+        total: n,
+        builder: (context, i, row) => cols == 1
+            ? GroupedItem(index: i, child: children[i])
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = i; c < i + cols; c++)
+                    Expanded(
+                      child: c < n
+                          ? GroupedItem(index: row, child: children[c])
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+      );
+    },
+  );
 }
 
 /// A window with a form: its title and ✕ on top, the fields in white on
@@ -2638,24 +2528,26 @@ class FormDialog extends StatelessWidget {
               ),
               // Phones: the buttons share the width and stay in reach of
               // the thumb, always visible under the scrolling form.
-              child: phone
-                  ? Row(
-                      children: [
-                        for (var i = 0; i < actions.length; i++) ...[
-                          if (i > 0) const SizedBox(width: Space.s),
-                          Expanded(
-                            flex: i == actions.length - 1 ? 3 : 2,
-                            child: actions[i],
-                          ),
+              child: QuietButtons(
+                child: phone
+                    ? Row(
+                        children: [
+                          for (var i = 0; i < actions.length; i++) ...[
+                            if (i > 0) const SizedBox(width: Space.s),
+                            Expanded(
+                              flex: i == actions.length - 1 ? 3 : 2,
+                              child: actions[i],
+                            ),
+                          ],
                         ],
-                      ],
-                    )
-                  : Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: Space.s,
-                      runSpacing: Space.s,
-                      children: actions,
-                    ),
+                      )
+                    : Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: Space.s,
+                        runSpacing: Space.s,
+                        children: actions,
+                      ),
+              ),
             ),
         ],
       ),
@@ -2829,9 +2721,9 @@ class _GroupHeader extends StatelessWidget {
       navGroupName(AppLocalizations.of(context), group).toUpperCase(),
       style: TextStyle(
         fontSize: 11,
-        letterSpacing: 1.4,
-        fontWeight: FontWeight.w600,
-        color: Palette.placeholder,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w700,
+        color: Palette.muted,
       ),
     ),
   );
@@ -2993,7 +2885,9 @@ BoxTone toneOfPage(String path) => switch (path) {
   '/calls' || '/admin/protocol' => BoxTone.done,
   '/summons' || '/performance' || '/admin/directory' => BoxTone.progress,
   '/audiences' || '/meetings' || '/directory' || '/me' => BoxTone.people,
-  '/admin/organs' || '/admin/visitor-categories' => BoxTone.waiting,
+  '/organs' ||
+  '/admin/organs' ||
+  '/admin/visitor-categories' => BoxTone.waiting,
   _ => BoxTone.past,
 };
 
@@ -3054,7 +2948,7 @@ class _MenuTile extends ConsumerWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         // At least 88 px; grows with large system text instead of clipping.
-        constraints: const BoxConstraints(minHeight: 88),
+        constraints: const BoxConstraints(minHeight: 92),
         padding: const EdgeInsets.fromLTRB(
           Space.xs,
           Space.sm,
@@ -3072,7 +2966,7 @@ class _MenuTile extends ConsumerWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                ToneIcon(dest.selectedIcon, tone, size: 40),
+                ToneIcon(dest.selectedIcon, tone, size: 44),
                 if (count != null && count.count > 0)
                   PositionedDirectional(
                     top: -6,
@@ -3083,7 +2977,7 @@ class _MenuTile extends ConsumerWidget {
             ),
             const SizedBox(height: Space.s),
             Text(
-              dest.short ?? dest.label,
+              dest.label,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -3143,9 +3037,9 @@ class NavBadge extends StatelessWidget {
         child: Text(
           count.count > 99 ? '99+' : '${count.count}',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: compact ? 11 : 13,
             height: 1,
-            fontWeight: FontWeight.w700,
+            fontWeight: compact ? FontWeight.w700 : FontWeight.w600,
             color: ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

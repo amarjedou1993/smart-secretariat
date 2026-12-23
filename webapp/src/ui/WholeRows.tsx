@@ -9,6 +9,7 @@ function useFit<T extends HTMLElement>(fit: (el: T) => void): RefObject<T | null
     const el = ref.current!;
     const seen = new ResizeObserver(() => fit(el));
     seen.observe(el);
+    for (const c of el.children) seen.observe(c);
     // The letters may arrive after the page.
     document.fonts?.ready.then(() => el.isConnected && fit(el));
     return () => seen.disconnect();

@@ -218,7 +218,7 @@ function OrganEditor({ existing: o, onClose }: { existing?: Organ; onClose: () =
           </Button>
         </fieldset>
         {o && (
-          <SwitchRow label={t('statusVisible')} hint={t('webOrganHide')} on={d.active} onChange={(active) => set({ active })} />
+          <SwitchRow label={t('statusVisible')} hint={t('organHideHint')} on={d.active} onChange={(active) => set({ active })} />
         )}
       </div>
     </Dialog>

@@ -44,6 +44,7 @@ import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
 import { Availability } from './home';
 import { VisitDialog } from './VisitDialog';
+import { DelegationBox, DelegationPill, VisitorPhoto } from './vip';
 
 /** Waiting longer than this is shown in red. */
 const longWait = 30 * 60_000;
@@ -252,7 +253,17 @@ function Queue({ day }: { day: Visit[] }) {
 }
 
 /** Who this visitor is, and what for. */
-export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visit[]; onClose: () => void }) {
+export function VisitSheet({
+  visit: v,
+  day,
+  onGive,
+  onClose,
+}: {
+  visit: Visit;
+  day: Visit[];
+  onGive?: () => void;
+  onClose: () => void;
+}) {
   const { t, hm, waited } = useI18n();
   const { api } = useSession();
   const act = useAct();
@@ -264,17 +275,42 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
       title={v.visitorName}
       onClose={onClose}
       foot={
-        <Button
-          flip
-          onClick={() => {
-            onClose();
-            void act(() => api.admit(v));
-          }}
-        >
-          {t('admit')}
-        </Button>
+        <>
+          <Button
+            icon={SignInIcon}
+            flip
+            onClick={() => {
+              onClose();
+              void act(() => api.admit(v));
+            }}
+          >
+            {t('admit')}
+          </Button>
+          {onGive && (
+            <Button
+              kind="soft"
+              icon={CalendarPlusIcon}
+              onClick={() => {
+                onClose();
+                onGive();
+              }}
+            >
+              {t('giveAppointment')}
+            </Button>
+          )}
+          <Button
+            kind="soft"
+            onClick={() => {
+              onClose();
+              void act(() => api.leave(v));
+            }}
+          >
+            {t('visitorLeft')}
+          </Button>
+        </>
       }
     >
+      <VisitorPhoto photo={v.photo} />
       <p className="chips">
         <CategoryPill category={category} detail={v.categoryDetail} />
         {v.urgent && <UrgentPill />}
@@ -288,6 +324,7 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
           [t('subjectLabel'), v.purpose],
         ]}
       />
+      <DelegationBox members={v.delegation} />
     </Dialog>
   );
 }
@@ -382,7 +419,7 @@ function VisitorRow({
     <>
       <button
         type="button"
-        className="rank"
+        className={`rank ${v.photo ? 'with-photo' : ''}`}
         aria-label={t('queuePosition', { n: index + 1 })}
         title={t('dragToReorder')}
         onPointerDown={onLift}
@@ -393,7 +430,7 @@ function VisitorRow({
           e.preventDefault();
         }}
       >
-        {index + 1}
+        <VisitorPhoto photo={v.photo} badge={index + 1} />
       </button>
       <div className="who">
         <h3 dir="auto">
@@ -404,6 +441,7 @@ function VisitorRow({
         <p className="org" dir="auto">
           {[v.organisation, kind].filter(Boolean).join('  ·  ')}
           {v.urgent && <UrgentPill />}
+          <DelegationPill members={v.delegation} />
         </p>
       </div>
       <div className="wait">
@@ -425,7 +463,14 @@ function VisitorRow({
       ) : (
         menu(<DotsSixVerticalIcon size={22} aria-hidden />, onLift)
       )}
-      {shown && <VisitSheet visit={v} day={day} onClose={() => setShown(false)} />}
+      {shown && (
+        <VisitSheet
+          visit={v}
+          day={day}
+          onGive={canManageAgenda(user.role) ? () => setGiving(true) : undefined}
+          onClose={() => setShown(false)}
+        />
+      )}
       {giving && (
         <AppointmentEditor
           preset={{

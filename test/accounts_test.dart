@@ -83,9 +83,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findText("Personne de l'annuaire"));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(findText('Sidi Mohamed Ould Brahim').last);
+    await tester.ensureVisible(findText('Aïchetou Mint Cheikh').last);
     await tester.pumpAndSettle();
-    await tester.tap(findText('Sidi Mohamed Ould Brahim').last);
+    await tester.tap(findText('Aïchetou Mint Cheikh').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).last, '4321');
     await tester.tap(findText('Enregistrer'));

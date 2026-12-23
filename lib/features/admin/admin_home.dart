@@ -18,8 +18,8 @@ final _adminAccountsProvider = StreamProvider<List<Account>>(
   (ref) => ref.watch(accountRepositoryProvider).watchAll(),
 );
 
-/// Super-administrator's home, as in the mockup: the state of the system in
-/// four figures, then the latest activity beside the devices.
+/// Super-administrator's home, as on the web: is everything running, in four
+/// figures, then who did what, beside the devices.
 class AdminOverview extends ConsumerWidget {
   const AdminOverview({super.key});
 
@@ -32,104 +32,84 @@ class AdminOverview extends ConsumerWidget {
     final audit = ref.watch(auditLogProvider).value ?? const [];
     final off = ref.watch(modulesOffProvider);
 
-    final pending = accounts.where((a) => a.enrolmentCode != null).length;
-    final online = devices.where((d) => d.isOnline(now)).length;
-    final offline = devices.where((d) => !d.isOnline(now)).toList();
-    final total = AppModule.values.length;
-    final today = audit
-        .where(
-          (e) =>
-              e.at.year == now.year &&
-              e.at.month == now.month &&
-              e.at.day == now.day,
-        )
-        .length;
+    final backup = ref.watch(lastBackupProvider).value;
 
-    final stats = [
-      (
-        AppIcons.usersThree,
-        '${accounts.length - pending}',
-        l.adminActiveAccounts,
-        l.adminPendingCodes(pending),
-        '/admin/accounts',
+    final pending = accounts.where((a) => a.enrolmentCode != null).length;
+    final quiet = devices.where((d) => !d.isOnline(now)).toList();
+    final online = devices.length - quiet.length;
+    final total = AppModule.values.length;
+
+    final tiles = [
+      _figure(
+        context,
+        icon: AppIconsFill.usersThree,
+        tone: BoxTone.progress,
+        value: '${accounts.length}',
+        label: l.adminActiveAccounts,
+        hint: l.adminPendingCodes(pending),
+        path: '/admin/accounts',
       ),
-      (
-        AppIcons.devices,
-        '$online / ${devices.length}',
-        l.adminDevicesOnline,
-        offline.isEmpty
+      _figure(
+        context,
+        icon: AppIconsFill.deviceTablet,
+        tone: BoxTone.waiting,
+        value: '\u2066$online / ${devices.length}\u2069',
+        label: l.adminDevicesOnline,
+        hint: devices.isEmpty
+            ? l.devicesEmpty
+            : quiet.isEmpty
             ? l.adminAllOnline
-            : offline.length == 1
-            ? l.adminOneOffline(offline.first.name)
-            : l.devicesOnline(online, devices.length),
-        '/admin/devices',
+            : quiet.length == 1
+            ? l.adminOneOffline(isolate(quiet.first.name))
+            : l.adminOffline(quiet.length),
+        path: '/admin/devices',
       ),
-      (
-        AppIcons.toggleRight,
-        '${total - off.length} / $total',
-        l.adminModulesOn,
-        off.isEmpty ? l.adminAllModules : l.adminModulesOffCount(off.length),
-        '/admin/settings',
+      _figure(
+        context,
+        icon: AppIconsFill.toggleRight,
+        tone: BoxTone.people,
+        value: '\u2066${total - off.length} / $total\u2069',
+        label: l.adminModulesOn,
+        hint: off.isEmpty
+            ? l.adminAllModules
+            : l.adminModulesOffCount(off.length),
+        path: '/admin/settings',
       ),
-      (
-        AppIcons.clipboardText,
-        '$today',
-        l.adminActionsToday,
-        l.adminInJournal,
-        '/admin/audit',
+      _figure(
+        context,
+        icon: AppIconsFill.shieldCheck,
+        tone: BoxTone.done,
+        value: backup == null ? '–' : hm(context, backup),
+        label: l.adminLastBackup,
+        hint: backup == null
+            ? l.adminBackupNone
+            : DateUtils.isSameDay(backup, now)
+            ? l.adminBackupToday
+            : dayAndTime(context, backup),
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 900;
-        final cols = box.maxWidth >= 900 ? 4 : 2;
-        final tiles = Column(
-          children: [
-            for (var r = 0; r < stats.length; r += cols) ...[
-              if (r > 0) const SizedBox(height: Space.s),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = r; i < r + cols && i < stats.length; i++) ...[
-                      if (i > r) const SizedBox(width: Space.s),
-                      Expanded(
-                        child: Reveal(
-                          index: 1 + i,
-                          child: _AdminStat(
-                            icon: stats[i].$1,
-                            value: stats[i].$2,
-                            label: stats[i].$3,
-                            hint: stats[i].$4,
-                            onTap: () => context.go(stats[i].$5),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ],
-        );
         final activity = BoxSection(
           rows: true,
-          heading: _Heading(
-            title: l.adminRecentActivity,
-            action: l.adminFullJournal,
-            onAction: () => context.go('/admin/audit'),
+          tallHeading: true,
+          heading: ToneTitle(
+            icon: AppIconsFill.clipboardText,
+            tone: BoxTone.instructions,
+            label: l.adminRecentActivity,
+            trailing: LinkButton(
+              label: l.adminFullJournal,
+              onPressed: () => context.go('/admin/audit'),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: audit.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(Space.l),
-                    child: Text(
-                      l.adminNoActivity,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: Palette.muted),
-                    ),
+                ? EmptyState(
+                    icon: AppIcons.clipboardText,
+                    message: l.auditEmpty,
                   )
                 : Column(
                     children: [
@@ -141,11 +121,25 @@ class AdminOverview extends ConsumerWidget {
                   ),
           ),
         );
+        // Those that went quiet are never left out.
+        final order = [...devices.where((d) => d.isOnline(now)), ...quiet];
+        final shown = order.sublist(order.length > 5 ? order.length - 5 : 0);
         final deviceBox = BoxSection(
           rows: true,
-          heading: _Heading(
-            title: l.navDevices,
-            count: devices.isEmpty ? null : '$online / ${devices.length}',
+          heading: ToneTitle(
+            icon: AppIconsFill.deviceTablet,
+            tone: BoxTone.waiting,
+            label: l.navDevices,
+            trailing: devices.isEmpty
+                ? null
+                : Text(
+                    '\u2066$online / ${devices.length}\u2069',
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: Palette.muted,
+                    ),
+                  ),
           ),
           footer: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -157,7 +151,7 @@ class AdminOverview extends ConsumerWidget {
             child: PillButton(
               label: l.adminCreateAccount,
               expand: true,
-              height: 52,
+              height: 48,
               icon: const Icon(AppIcons.plus, size: 18),
               onPressed: () => context.go('/admin/accounts'),
             ),
@@ -165,19 +159,15 @@ class AdminOverview extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: devices.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Space.l),
-                    child: Text(
-                      l.adminNoDevices,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: Palette.muted),
-                    ),
+                ? EmptyState(
+                    icon: AppIcons.deviceTablet,
+                    message: l.devicesEmpty,
                   )
                 : Column(
                     children: [
-                      for (var i = 0; i < devices.length && i < 5; i++) ...[
+                      for (var i = 0; i < shown.length; i++) ...[
                         if (i > 0) Divider(height: 1, color: Palette.border),
-                        _DeviceRow(device: devices[i], now: now),
+                        _DeviceRow(device: shown[i], now: now),
                       ],
                     ],
                   ),
@@ -186,9 +176,12 @@ class AdminOverview extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            tiles,
-            const SizedBox(height: Space.l),
-            if (wide)
+            Reveal(
+              index: 1,
+              child: ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
+            ),
+            SizedBox(height: sectionGap(context, Space.m)),
+            if (box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -199,7 +192,7 @@ class AdminOverview extends ConsumerWidget {
               )
             else ...[
               Reveal(index: 5, child: activity),
-              const SizedBox(height: Space.l),
+              SizedBox(height: sectionGap(context, Space.m)),
               Reveal(index: 6, child: deviceBox),
             ],
           ],
@@ -209,114 +202,29 @@ class AdminOverview extends ConsumerWidget {
   }
 }
 
-class _AdminStat extends StatelessWidget {
-  const _AdminStat({
-    required this.icon,
-    required this.value,
-    required this.label,
-    required this.hint,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String value;
-  final String label;
-  final String hint;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Semantics(
-      button: true,
-      label: '$label, $value. $hint',
-      excludeSemantics: true,
-      child: Pressable(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(
-            Space.l,
-            Space.m,
-            Space.m,
-            Space.m,
-          ),
-          decoration: cardDecoration(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 24, color: Palette.text),
-                  const SizedBox(width: Space.m),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Text(
-                        value,
-                        style: text.headlineMedium?.copyWith(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.m),
-              Text(
-                label,
-                style: text.titleMedium?.copyWith(fontSize: 16, height: 1.25),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: Space.xs),
-              Text(
-                hint,
-                style: text.bodySmall?.copyWith(color: Palette.muted),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading({required this.title, this.action, this.onAction, this.count});
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-  final String? count;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: boxTitleStyle(context),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-      if (count != null)
-        Text(
-          count!,
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: Palette.muted),
-        ),
-      if (action != null) LinkButton(label: action!, onPressed: onAction),
-    ],
-  );
-}
+/// One figure of the system, with the line that explains it.
+Widget _figure(
+  BuildContext context, {
+  required IconData icon,
+  required BoxTone tone,
+  required String value,
+  required String label,
+  required String hint,
+  String? path,
+}) => ToneTile(
+  icon: icon,
+  tone: tone,
+  value: value,
+  label: label,
+  detail: Text(
+    hint,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(height: 1.25, color: Palette.muted),
+  ),
+  onTap: path == null ? null : () => context.go(path),
+);
 
 class _DeviceRow extends StatelessWidget {
   const _DeviceRow({required this.device, required this.now});
@@ -339,27 +247,27 @@ class _DeviceRow extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 10,
-              height: 10,
+              width: 9,
+              height: 9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: on ? Palette.ok : Palette.urgent,
               ),
             ),
-            const SizedBox(width: Space.m),
+            const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     device.name,
-                    style: text.titleMedium,
+                    style: text.titleMedium?.copyWith(fontSize: 14),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     status,
-                    style: text.bodyMedium?.copyWith(color: Palette.muted),
+                    style: text.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

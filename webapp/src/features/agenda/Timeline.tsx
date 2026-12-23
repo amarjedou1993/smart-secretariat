@@ -1,5 +1,5 @@
 import { MosqueIcon, WarningCircleIcon } from '../../ui/icons';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -13,11 +13,14 @@ import { AppointmentPill, lookOf } from '../events';
 
 const snap = 15;
 const gutter = 64;
+/** How long a finger rests on an appointment before it lifts, as in Apple's calendar. */
+const hold = 420;
 
 interface Moving {
   id: string;
   start: Date;
   minutes: number;
+  resize: boolean;
 }
 
 /** One day or a week, hour by hour. Drag to move, pull the bottom to resize. */
@@ -49,10 +52,24 @@ export function Timeline({
   const [slot, setSlot] = useState<Date | null>(null);
   /** A drag ends with a click on the same block: that one opens nothing. */
   const dragged = useRef(false);
+  /** Under a finger, a lifted appointment moves and the page stays still. */
+  const lifted = useRef(false);
+  const letGo = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const box = scroll.current!;
+    const still = (e: TouchEvent) => {
+      if (lifted.current && e.cancelable) e.preventDefault();
+    };
+    box.addEventListener('touchmove', still, { passive: false });
+    return () => {
+      box.removeEventListener('touchmove', still);
+      letGo.current?.();
+    };
+  }, []);
 
   const shown = items.map((a) => (moving?.id === a.id ? { ...a, ...moving } : a));
   const first = Math.min(7, ...shown.map((a) => a.start.getHours()));
-  const last = Math.max(20, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
+  const last = Math.max(21, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
   const top = (d: Date) => ((minuteOfDay(d) - first * 60) / 60) * hour;
   const week = days.length > 1;
   const columns = `${gutter}px repeat(${days.length}, minmax(${week ? 104 : 0}px, 1fr))`;
@@ -68,19 +85,30 @@ export function Timeline({
 
   function drag(e: React.PointerEvent<HTMLElement>, a: Appointment) {
     dragged.current = false;
-    if (e.button !== 0 || e.pointerType === 'touch' || a.status !== 'scheduled') return;
+    if (e.button !== 0 || !e.isPrimary || a.status !== 'scheduled') return;
+    letGo.current?.();
+    const touch = e.pointerType === 'touch';
     const block = e.currentTarget;
-    const resize = !!(e.target as HTMLElement).closest('.grip');
+    const area = block.getBoundingClientRect();
+    // A finger covers the thin line of the lower edge: near it is enough.
+    const resize = touch
+      ? !phone && area.bottom - e.clientY < Math.min(22, area.height / 3)
+      : !!(e.target as HTMLElement).closest('.grip');
     const col = block.parentElement!.getBoundingClientRect().width;
     const box = scroll.current!;
-    const from = { x: e.clientX, y: e.clientY, scroll: box.scrollTop };
+    // On a phone the page itself scrolls.
+    const scrolled = () => box.scrollTop + window.scrollY;
+    const from = { x: e.clientX, y: e.clientY, scroll: scrolled() };
     const at = days.findIndex((d) => sameDay(d, a.start));
-    let next: Moving = { id: a.id, start: a.start, minutes: a.minutes };
-    const onMove = (m: PointerEvent) => {
-      const dx = (m.clientX - from.x) * (ar ? -1 : 1);
-      const dy = m.clientY - from.y + box.scrollTop - from.scroll;
-      if (!dragged.current && Math.hypot(dx, dy) < 5) return;
-      dragged.current = true;
+    const { pointerId } = e;
+    let finger = { x: e.clientX, y: e.clientY };
+    let next: Moving = { id: a.id, start: a.start, minutes: a.minutes, resize };
+    let timer = 0;
+    let frame = 0;
+
+    const follow = () => {
+      const dx = (finger.x - from.x) * (ar ? -1 : 1);
+      const dy = finger.y - from.y + scrolled() - from.scroll;
       const delta = Math.round(((dy / hour) * 60) / snap) * snap;
       if (resize) {
         next = {
@@ -89,23 +117,64 @@ export function Timeline({
         };
       } else {
         const to = Math.max(0, Math.min(days.length - 1, at + Math.round(dx / col)));
-        const minute = Math.max(first * 60, Math.min(minuteOfDay(a.start) + delta, last * 60 - a.minutes));
+        // The last quarter of an hour that still holds it whole.
+        const latest = Math.floor((last * 60 - a.minutes) / snap) * snap;
+        const minute = Math.max(first * 60, Math.min(minuteOfDay(a.start) + delta, latest));
         next = { ...next, start: atMinute(days[to], minute) };
       }
       setMoving(next);
     };
+    /** Held against an edge, the hours come by themselves. */
+    const roll = () => {
+      frame = requestAnimationFrame(roll);
+      const b = box.getBoundingClientRect();
+      const inside = box.scrollHeight > box.clientHeight + 1 && getComputedStyle(box).overflowY !== 'visible';
+      const edge = 56;
+      const above = Math.max(inside ? b.top : 0, 0) + edge - finger.y;
+      const below = finger.y - (Math.min(inside ? b.bottom : innerHeight, innerHeight) - edge);
+      const by = above > 0 ? -Math.min(12, above / 4) : below > 0 ? Math.min(12, below / 4) : 0;
+      if (!by) return;
+      const before = scrolled();
+      (inside ? box : window).scrollBy({ top: by, behavior: 'instant' });
+      if (scrolled() !== before) follow();
+    };
+    const lift = () => {
+      dragged.current = true;
+      lifted.current = touch;
+      if (touch) navigator.vibrate?.(12);
+      frame = requestAnimationFrame(roll);
+      setMoving(next);
+    };
+    const onMove = (m: PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      finger = { x: m.clientX, y: m.clientY };
+      const far = Math.hypot(finger.x - from.x, finger.y - from.y);
+      if (!dragged.current) {
+        // A finger that leaves before the hold is scrolling.
+        if (touch) return far > 10 ? stop() : undefined;
+        if (far < 5) return;
+        lift();
+      }
+      follow();
+    };
     const stop = () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      lifted.current = false;
+      letGo.current = null;
       removeEventListener('pointermove', onMove);
       removeEventListener('pointerup', drop);
       removeEventListener('pointercancel', cancel);
       // After the click that ends this drag.
       setTimeout(() => (dragged.current = false));
     };
-    const cancel = () => {
+    const cancel = (c?: PointerEvent) => {
+      if (c && c.pointerId !== pointerId) return;
       stop();
       setMoving(null);
     };
-    const drop = async () => {
+    const drop = async (u: PointerEvent) => {
+      if (u.pointerId !== pointerId) return;
       const moved = dragged.current;
       stop();
       if (!moved) return;
@@ -121,9 +190,10 @@ export function Timeline({
           () => api.reschedule({ ...a, start: next.start, minutes: next.minutes }, a.start, a.minutes),
         );
       }
-      setMoving(null);
+      setMoving((m) => (m?.id === a.id ? null : m));
     };
-    // On the window: the block itself is redrawn when it changes day.
+    if (touch) timer = window.setTimeout(lift, hold);
+    letGo.current = cancel;
     addEventListener('pointermove', onMove);
     addEventListener('pointerup', drop);
     addEventListener('pointercancel', cancel);
@@ -173,7 +243,7 @@ export function Timeline({
           {days.map((d) => {
             const today = sameDay(d, now);
             const prayer = fridayPrayer(d, settings);
-            const placed = lanes(shown.filter((a) => sameDay(a.start, d)).map((a) => ({ a, start: a.start, end: endOf(a) })));
+            const placed = lanes(items.filter((a) => sameDay(a.start, d)).map((a) => ({ a, start: a.start, end: endOf(a) })));
             return (
               <div
                 key={d.getTime()}
@@ -202,7 +272,12 @@ export function Timeline({
                     + {hm(slot)}
                   </div>
                 )}
-                {placed.map(({ item: { a }, lane, of }) => {
+                {placed.map(({ item: { a: kept }, lane: ownLane, of: ownOf }) => {
+                  // Lifted, it stays drawn from the day it comes from: a finger holds this very block.
+                  const held = moving?.id === kept.id ? moving : null;
+                  const a = held ? { ...kept, start: held.start, minutes: held.minutes } : kept;
+                  const across = held ? days.findIndex((x) => sameDay(x, a.start)) - days.indexOf(d) : 0;
+                  const [lane, of] = held && week && !held.resize ? [0, 1] : [ownLane, ownOf];
                   const height = Math.max(24, (a.minutes / 60) * hour - 3);
                   const c = cats.get(a.categoryId);
                   const look = lookOf(a, c, i18n);
@@ -212,15 +287,16 @@ export function Timeline({
                       key={a.id}
                       type="button"
                       className={`event tone-${look.tone} ${tiny ? 'tiny' : ''} ${a.status === 'done' ? 'done' : ''} ${
-                        moving?.id === a.id ? 'moving' : ''
+                        held ? 'moving' : ''
                       }`}
                       style={{
                         insetBlockStart: top(a.start) + 1,
                         height,
-                        insetInlineStart: `calc(${(lane / of) * 100}% + 4px)`,
+                        insetInlineStart: `calc(${(across + lane / of) * 100}% + 4px)`,
                         width: `calc(${100 / of}% - ${week ? 8 : 16}px)`,
                       }}
-                      onPointerDown={(e) => drag(e, a)}
+                      onPointerDown={(e) => drag(e, kept)}
+                      onContextMenu={(e) => lifted.current && e.preventDefault()}
                       onClick={() => !dragged.current && onOpen(a)}
                     >
                       <b className="clip" dir="auto">
@@ -239,6 +315,15 @@ export function Timeline({
                     </button>
                   );
                 })}
+                {moving && sameDay(moving.start, d) && (
+                  <span
+                    className={`cal-tag ${moving.resize ? 'end' : ''}`}
+                    style={{ insetBlockStart: moving.resize ? top(endOf(moving)) : top(moving.start) }}
+                    aria-hidden
+                  >
+                    {moving.resize ? hm(endOf(moving)) : week ? `${weekday(d)} ${hm(moving.start)}` : hm(moving.start)}
+                  </span>
+                )}
                 {today && minuteOfDay(now) >= first * 60 && minuteOfDay(now) < last * 60 && (
                   <div
                     className={`nowline ${week ? '' : 'timed'}`}

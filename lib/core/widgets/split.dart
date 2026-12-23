@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'modal.dart';
 
 /// What the detail pane shows: one item, by id.
 class SplitDetail {
@@ -24,7 +23,7 @@ class SplitPane extends StatefulWidget {
     required this.list,
     this.initial,
     this.placeholder,
-    this.minWidth = 900,
+    this.minWidth = 720,
     this.detailTop = 0,
   });
 
@@ -60,8 +59,12 @@ class _SplitPaneState extends State<SplitPane> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth < widget.minWidth) return widget.list;
-        final paneWidth = (box.maxWidth * .42).clamp(380.0, 540.0);
+        // An upright tablet keeps the list whole.
+        if (box.maxWidth < widget.minWidth ||
+            MediaQuery.sizeOf(context).width < 1000) {
+          return widget.list;
+        }
+        final paneWidth = (box.maxWidth * .42).clamp(320.0, 540.0);
         return ValueListenableBuilder<SplitDetail?>(
           valueListenable: _picked,
           builder: (context, picked, _) {
@@ -107,9 +110,9 @@ class _SplitScope extends InheritedWidget {
 }
 
 /// Inside a split list: the detail lives in the pane, so list cards stay
-/// light, like on a phone.
+/// light, like on a phone. An upright tablet reads the same cards.
 bool compactCards(BuildContext context) =>
-    isPhoneWidth(context) ||
+    MediaQuery.sizeOf(context).width < 1000 ||
     context.dependOnInheritedWidgetOfExactType<_SplitScope>() != null;
 
 /// The id of the item shown in the pane, to highlight its card.

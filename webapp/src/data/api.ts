@@ -19,6 +19,7 @@ import type {
   OfficeId,
   Organ,
   Person,
+  Delegate,
   PhotoRequest,
   Presence,
   Role,
@@ -36,10 +37,7 @@ import type {
 } from './models';
 
 export type Unsubscribe = () => void;
-export type Watch<T> = (
-  next: (value: T) => void,
-  fail: (error: unknown) => void,
-) => Unsubscribe;
+export type Watch<T> = (next: (value: T) => void, fail: (error: unknown) => void) => Unsubscribe;
 
 /** Why a sign-in or a command was refused; [code] picks the message. */
 export class ApiError extends Error {
@@ -71,6 +69,8 @@ export interface VisitDraft {
   appointmentId?: string;
   categoryDetail?: string;
   urgent?: boolean;
+  photo?: string | null;
+  delegation?: Delegate[];
 }
 
 export type AppointmentDraft = Pick<
@@ -97,6 +97,8 @@ export interface FolderDraft {
   priority: FolderPriority;
   dueAt: Date | null;
   note: string;
+  /** The first page, photographed. */
+  photo: string | null;
 }
 
 export interface AccountDraft {
@@ -265,6 +267,7 @@ export interface Api {
   /** Only the given settings change. */
   saveSettings(s: Partial<AppSettings>): Promise<void>;
   saveVisitorCategory(draft: CategoryDraft, id?: string): Promise<void>;
+  deleteVisitorCategory(id: string): Promise<void>;
 
   setAvailable(host: OfficeId, available: boolean): Promise<void>;
 
@@ -276,7 +279,8 @@ export interface Api {
   moveVisit(waiting: Visit[], v: Visit, index: number): Promise<void>;
 
   createAppointments(draft: AppointmentDraft, starts: Date[]): Promise<void>;
-  editAppointment(a: Appointment, draft: AppointmentDraft): Promise<void>;
+  /** With [wholeSeries], the later ones take the same details; each keeps its time. */
+  editAppointment(a: Appointment, draft: AppointmentDraft, wholeSeries?: boolean): Promise<void>;
   reschedule(a: Appointment, start: Date, minutes?: number): Promise<void>;
   completeAppointment(a: Appointment): Promise<void>;
   cancelAppointment(a: Appointment, wholeSeries?: boolean): Promise<void>;
@@ -304,11 +308,7 @@ export interface Api {
 
   /** Returns the ids, in the order of [InstructionDraft.to]. */
   sendInstruction(host: OfficeId, draft: InstructionDraft): Promise<string[]>;
-  reportInstruction(
-    i: Instruction,
-    status: 'acknowledged' | 'inProgress' | 'blocked' | 'done',
-    note: string,
-  ): Promise<void>;
+  reportInstruction(i: Instruction, status: 'acknowledged' | 'inProgress' | 'blocked' | 'done', note: string): Promise<void>;
   validateInstruction(i: Instruction): Promise<void>;
   sendBackInstruction(i: Instruction, note: string): Promise<void>;
   withdrawInstruction(i: Instruction): Promise<void>;

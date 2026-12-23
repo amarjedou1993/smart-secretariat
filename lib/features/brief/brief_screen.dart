@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/reception.dart';
 import '../../app/office_board.dart' show officeBoardOnProvider;
 import '../../app/protocol.dart';
 import '../protocol/protocol_ui.dart';
@@ -42,7 +43,7 @@ class BriefScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final b = ref.watch(morningBriefProvider);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= 1100;
     final programme = _ProgrammeCard(brief: b);
     final decide = _DecideCard(brief: b);
     final follow = _FollowCard(brief: b);
@@ -83,7 +84,7 @@ class BriefScreen extends ConsumerWidget {
             SizedBox(height: Space.m),
             Reveal(index: 1, child: _ReportReady()),
           ],
-          const SizedBox(height: Space.l),
+          SizedBox(height: isPhoneWidth(context) ? 24 : Space.l),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +112,7 @@ class BriefScreen extends ConsumerWidget {
               if (hasFollow) follow,
               if (protocol.isNotEmpty) protocolCard,
             ].indexed) ...[
-              if (i > 0) const SizedBox(height: Space.m),
+              if (i > 0) SizedBox(height: sectionGap(context, Space.m)),
               Reveal(index: i + 1, child: w),
             ],
           ],
@@ -122,9 +123,10 @@ class BriefScreen extends ConsumerWidget {
 }
 
 /// "Bonjour" until 17:00, then "Bonsoir": the brief can be reopened late.
-String briefGreeting(AppLocalizations l, DateTime now) =>
+String briefGreeting(AppLocalizations l, DateTime now, Office office) =>
     '${greetingFor(l, now)}'
-    '${l.localeName == 'ar' ? '، ' : ', '}${l.ministerAddress}';
+    '${l.localeName == 'ar' ? '، ' : ', '}'
+    '${office == Office.sg ? l.sgAddress : l.ministerAddress}';
 
 class _Masthead extends ConsumerStatefulWidget {
   const _Masthead({required this.brief});
@@ -154,7 +156,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
           : [
               l.briefDecideCount(b.toDecide),
               if (b.folders.isNotEmpty) l.briefSignCount(b.folders.length),
-              l.briefLateCount(b.late.length),
+              if (b.late.isNotEmpty) l.briefLateCount(b.late.length),
             ].map(isolate).join(' · '),
       // Read on the ink hero band.
       style: text.bodyLarge?.copyWith(
@@ -167,10 +169,16 @@ class _MastheadState extends ConsumerState<_Masthead> {
         AppIcons.calendarBlank,
         b.appointments.length,
         l.briefFactAppointments,
-        Palette.gold,
+        Palette.muted,
         '/agenda',
       ),
-      _Fact(AppIcons.crown, b.vip.length, l.briefFactVip, _vipGold, '/agenda'),
+      _Fact(
+        AppIcons.crown,
+        b.vip.length,
+        l.briefFactVip,
+        Palette.muted,
+        '/agenda',
+      ),
       _Fact(
         AppIcons.usersFour,
         b.meetings.length,
@@ -210,12 +218,13 @@ class _MastheadState extends ConsumerState<_Masthead> {
     // Weather feel): greeting, date, the day as a ribbon, then the figures
     // in a calm white box below.
     final hero = Container(
-      padding: EdgeInsets.all(phone ? Space.card : Space.xl),
+      padding: phone
+          ? const EdgeInsets.symmetric(horizontal: 20, vertical: 22)
+          : const EdgeInsets.all(Space.xl),
       decoration: BoxDecoration(
         color: Palette.hero,
         borderRadius: BorderRadius.circular(Radii.box),
         border: Scheme.current.isDark ? Border.all(color: Palette.edge) : null,
-        boxShadow: Elevation.lifted,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,21 +242,23 @@ class _MastheadState extends ConsumerState<_Masthead> {
             const SizedBox(height: Space.s),
           ],
           Text(
-            briefGreeting(l, b.now),
+            briefGreeting(l, b.now, ref.watch(officeProvider)),
             style: (phone ? text.headlineMedium : text.displaySmall)?.copyWith(
               color: onInk,
               fontWeight: FontWeight.w600,
-              fontSize: phone ? 21 : 38,
+              fontSize: phone ? 21 : 36,
             ),
           ),
           const SizedBox(height: Space.xs),
           Text(
             date,
             style: (phone ? text.bodySmall : text.titleMedium)?.copyWith(
+              fontSize: phone ? null : 15,
               color: soft,
+              fontWeight: phone ? FontWeight.w500 : null,
             ),
           ),
-          SizedBox(height: phone ? Space.m : Space.l),
+          const SizedBox(height: Space.l),
           ExcludeSemantics(
             child: _DayRibbon(
               now: b.now,
@@ -257,19 +268,19 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ),
           ),
           if (next != null) ...[
-            const SizedBox(height: Space.m),
+            const SizedBox(height: Space.l),
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: '${l.homeNextAppointment} · ',
-                    style: TextStyle(color: soft),
+                    style: TextStyle(color: soft, fontWeight: FontWeight.w500),
                   ),
                   TextSpan(
                     text: '${hm(context, next.start)}  ',
                     style: TextStyle(
                       color: Palette.accentOnHero,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   TextSpan(text: isolate(next.visitorName)),
@@ -279,6 +290,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               overflow: TextOverflow.ellipsis,
               style: text.bodyLarge?.copyWith(
                 color: onInk,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -332,7 +344,7 @@ class _DayRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 44,
+    height: 46,
     width: double.infinity,
     child: CustomPaint(
       painter: _RibbonPainter(
@@ -344,6 +356,7 @@ class _DayRibbon extends StatelessWidget {
         rtl: Directionality.of(context) == TextDirection.rtl,
         onInk: Palette.onHero,
         accent: Palette.accentOnHero,
+        ground: Palette.hero,
       ),
     ),
   );
@@ -359,6 +372,7 @@ class _RibbonPainter extends CustomPainter {
     required this.rtl,
     required this.onInk,
     required this.accent,
+    required this.ground,
   });
   final DateTime now;
   final List<DateTime> dots;
@@ -368,6 +382,7 @@ class _RibbonPainter extends CustomPainter {
   final bool rtl;
   final Color onInk;
   final Color accent;
+  final Color ground;
 
   static const _from = 8;
   static const _to = 19;
@@ -375,7 +390,7 @@ class _RibbonPainter extends CustomPainter {
   double _x(DateTime t, double w) {
     final h = t.hour + t.minute / 60;
     final f = ((h - _from) / (_to - _from)).clamp(0.0, 1.0);
-    final x = 8 + f * (w - 16);
+    final x = 6 + f * (w - 12);
     return rtl ? w - x : x;
   }
 
@@ -384,48 +399,50 @@ class _RibbonPainter extends CustomPainter {
     final w = size.width;
     const y = 12.0;
     final track = Paint()
-      ..color = onInk.withValues(alpha: .18)
+      ..color = onInk.withValues(alpha: .24)
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(8, y), Offset(w - 8, y), track);
+    canvas.drawLine(Offset(9, y), Offset(w - 9, y), track);
     final nowX = _x(now, w);
     final done = Paint()
       ..color = accent
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(rtl ? w - 8 : 8, y), Offset(nowX, y), done);
+    canvas.drawLine(Offset(rtl ? w - 9 : 9, y), Offset(nowX, y), done);
     for (final t in meetings) {
-      canvas.drawCircle(
-        Offset(_x(t, w), y),
-        6,
-        Paint()
-          ..color = onInk
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
+      canvas.drawCircle(Offset(_x(t, w), y), 6, Paint()..color = onInk);
+      canvas.drawCircle(Offset(_x(t, w), y), 3, Paint()..color = ground);
     }
     for (final t in dots) {
       final isVip = vipTimes.contains(t);
       canvas.drawCircle(
         Offset(_x(t, w), y),
-        isVip ? 7 : 5,
+        isVip ? 8 : 6,
         Paint()..color = isVip ? accent : onInk,
       );
       if (isVip) {
         canvas.drawCircle(
           Offset(_x(t, w), y),
-          10,
+          9.5,
           Paint()
-            ..color = accent.withValues(alpha: .35)
+            ..color = ground
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
+            ..strokeWidth = 3,
+        );
+        canvas.drawCircle(
+          Offset(_x(t, w), y),
+          11.75,
+          Paint()
+            ..color = accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
         );
       }
     }
     // Now: a small upright mark.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(nowX, y), width: 4, height: 22),
+        Rect.fromCenter(center: Offset(nowX, y), width: 3, height: 22),
         const Radius.circular(2),
       ),
       Paint()..color = onInk,
@@ -437,15 +454,17 @@ class _RibbonPainter extends CustomPainter {
           text: h.toString().padLeft(2, '0'),
           style: TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: onInk.withValues(alpha: .6),
+            fontWeight: FontWeight.w400,
+            color: onInk.withValues(alpha: .72),
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
       final x = _x(DateTime(now.year, now.month, now.day, h), w);
-      tp.paint(canvas, Offset(x - tp.width / 2, y + 14));
+      // The first one starts with the line.
+      final left = h > _from ? x - tp.width / 2 : (rtl ? x - tp.width : x);
+      tp.paint(canvas, Offset(left, y + 16));
     }
   }
 
@@ -480,10 +499,7 @@ class _FactTile extends StatelessWidget {
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
         padding: isPhoneWidth(context)
-            ? const EdgeInsets.symmetric(
-                horizontal: Space.s,
-                vertical: Space.sm,
-              )
+            ? const EdgeInsetsDirectional.fromSTEB(11, 12, 10, 12)
             : const EdgeInsets.all(Space.m),
         // A soft grey tile, as in the mockups' figures box.
         decoration: cardDecoration(context),
@@ -500,12 +516,12 @@ class _FactTile extends StatelessWidget {
                       f.value,
                       style: TextStyle(
                         fontFamily: Fonts.serif,
-                        fontSize: 30,
+                        fontSize: isPhoneWidth(context) ? 30 : 32,
                         height: 1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -.6,
                         color: quiet ? Palette.placeholder : Palette.text,
-                        fontFeatures: [FontFeature.liningFigures()],
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -515,6 +531,7 @@ class _FactTile extends StatelessWidget {
                   f.icon,
                   color: quiet ? Palette.muted : f.color,
                   size: 28,
+                  iconSize: 20,
                 ),
               ],
             ),
@@ -527,6 +544,7 @@ class _FactTile extends StatelessWidget {
                 f.label,
                 style: text.bodySmall?.copyWith(
                   color: Palette.muted,
+                  fontSize: isPhoneWidth(context) ? null : 14,
                   fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
@@ -547,8 +565,16 @@ class _Panel extends StatelessWidget {
     required this.title,
     required this.children,
     this.route,
+    this.count,
     required this.tone,
+    this.rail = false,
   });
+
+  /// Its rows hang on a rail of hours.
+  final bool rail;
+
+  /// Beside the title when no page holds the rest.
+  final int? count;
 
   final IconData icon;
   final String title;
@@ -562,28 +588,35 @@ class _Panel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(
+        HeadingLine(
           ToneTitle(
             label: title,
             tone: tone,
             icon: icon,
             trailing: route == null
-                ? null
+                ? (count == null || count == 0 ? null : BoxCount(count!))
                 : LinkButton(
                     label: l.seeAll,
                     onPressed: () => context.go(route!),
                   ),
           ),
         ),
-        const SizedBox(height: Space.s),
         GlassCard(
-          padding: EdgeInsets.symmetric(
-            horizontal: isPhoneWidth(context) ? Space.m : Space.card,
-            vertical: Space.sm,
-          ),
+          padding: rail
+              ? const EdgeInsets.fromLTRB(11, 9, 11, 1)
+              : EdgeInsets.symmetric(
+                  horizontal: isPhoneWidth(context) ? 17 : Space.card,
+                  vertical: 1,
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+            children: [
+              for (final (i, c) in children.indexed) ...[
+                if (i > 0 && c is _LineRow)
+                  Divider(height: 1, thickness: 1, color: Palette.line),
+                c,
+              ],
+            ],
           ),
         ),
       ],
@@ -608,9 +641,10 @@ class _ProgrammeCard extends ConsumerWidget {
       tone: BoxTone.agenda,
       title: l.briefProgramme,
       route: '/agenda',
+      rail: items.isNotEmpty,
       children: [
         if (items.isEmpty)
-          _Quiet(l.briefNoProgramme)
+          EmptyState(icon: AppIcons.sunHorizon, message: l.briefNoProgramme)
         else
           for (var i = 0; i < items.length; i++)
             _ProgrammeRow(
@@ -620,6 +654,7 @@ class _ProgrammeCard extends ConsumerWidget {
                   : null,
               past: !_end(items[i]).isAfter(now),
               current: i == next && !_start(items[i]).isAfter(now),
+              first: i == 0,
               last: i == items.length - 1,
             ),
       ],
@@ -639,6 +674,7 @@ class _ProgrammeRow extends StatelessWidget {
     required this.category,
     required this.past,
     required this.current,
+    required this.first,
     required this.last,
   });
 
@@ -646,6 +682,7 @@ class _ProgrammeRow extends StatelessWidget {
   final VisitorCategory? category;
   final bool past;
   final bool current;
+  final bool first;
   final bool last;
 
   @override
@@ -670,110 +707,150 @@ class _ProgrammeRow extends StatelessWidget {
             l.briefMeetingTag,
             if (meeting!.location != null) meeting.location!,
           ].map(isolate).join(' · ');
-    return Opacity(
-      opacity: past ? .5 : 1,
-      child: Pressable(
-        onTap: () => context.go(meeting != null ? '/meetings' : '/agenda'),
-        radius: Radii.field,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 56,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: Space.sm),
-                  child: Text(
-                    hm(context, start),
-                    style: text.titleMedium?.copyWith(
-                      color: current ? Palette.gold : Palette.text,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+    final shape = BorderRadius.circular(Radii.field);
+    return Pressable(
+      onTap: () => context.go(meeting != null ? '/meetings' : '/agenda'),
+      radius: Radii.field,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: phone ? 8 : 12,
+          children: [
+            SizedBox(
+              width: phone ? 46 : 52,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Text(
+                  hm(context, start),
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                  style: text.titleMedium?.copyWith(
+                    fontSize: 16,
+                    height: 1.35,
+                    fontWeight: past ? FontWeight.w500 : FontWeight.w600,
+                    color: past ? Palette.muted : Palette.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
-              // The rail: a dot per item, joined by a hairline.
-              SizedBox(
-                width: 24,
+            ),
+            // The rail: a dot per item, on one line through the day.
+            SizedBox(
+              width: 14,
+              child: CustomPaint(
+                painter: _RailPainter(
+                  first: first,
+                  last: last,
+                  big: current,
+                  dot: Palette.ink,
+                  line: Palette.line,
+                  ground: Palette.card,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.only(bottom: Space.s),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 10,
+                ),
+                // The one going on now sits on a soft tile.
+                decoration: BoxDecoration(
+                  borderRadius: shape,
+                  color: current ? Palette.inner : null,
+                  border: Border.all(
+                    color: current ? Palette.placeholder : Colors.transparent,
+                  ),
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: Space.m),
-                    Container(
-                      width: current ? 12 : 10,
-                      height: current ? 12 : 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: past ? Palette.ghost : color,
-                      ),
-                    ),
-                    if (!last)
-                      Expanded(
-                        child: Container(
-                          width: 1,
-                          margin: const EdgeInsets.only(top: Space.xs),
-                          color: Palette.line,
+                    Row(
+                      children: [
+                        if (vip) ...[
+                          Icon(AppIconsFill.crown, size: 16, color: _vipGold),
+                          const Padding(padding: EdgeInsets.only(left: 6)),
+                        ],
+                        if (meeting != null) ...[
+                          Icon(AppIcons.usersFour, size: 16, color: color),
+                          const Padding(padding: EdgeInsets.only(left: 6)),
+                        ],
+                        Expanded(
+                          child: NameText(
+                            title,
+                            maxLines: 2,
+                            style: text.titleMedium?.copyWith(
+                              fontSize: phone ? 15 : 17,
+                              height: 1.4,
+                              fontWeight: past ? FontWeight.w500 : Weights.name,
+                              color: past ? Palette.muted : Palette.text,
+                            ),
+                          ),
                         ),
+                        if (current && !phone)
+                          Pill(label: l.briefNow, color: Palette.gold)
+                        else if (past)
+                          Text(l.briefDone, style: text.bodySmall),
+                      ],
+                    ),
+                    if (detail.isNotEmpty || (current && phone))
+                      Text(
+                        [
+                          if (current && phone) l.briefNow,
+                          if (detail.isNotEmpty) detail,
+                        ].join(' · '),
+                        style: text.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: Space.sm),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.sm,
-                    vertical: Space.s,
-                  ),
-                  // The one going on now sits on a soft tile.
-                  decoration: current
-                      ? BoxDecoration(
-                          borderRadius: BorderRadius.circular(Radii.field),
-                          color: Palette.inner,
-                        )
-                      : null,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (vip) ...[
-                            Icon(AppIconsFill.crown, size: 16, color: _vipGold),
-                            const SizedBox(width: Space.xs),
-                          ],
-                          if (meeting != null) ...[
-                            Icon(AppIcons.usersFour, size: 16, color: color),
-                            const SizedBox(width: Space.xs),
-                          ],
-                          Expanded(
-                            child: NameText(title, style: text.titleMedium),
-                          ),
-                          if (current && !phone)
-                            Pill(label: l.briefNow, color: Palette.gold)
-                          else if (past)
-                            Text(l.briefDone, style: text.bodySmall),
-                        ],
-                      ),
-                      if (detail.isNotEmpty || (current && phone))
-                        Text(
-                          [
-                            if (current && phone) l.briefNow,
-                            if (detail.isNotEmpty) detail,
-                          ].join(' · '),
-                          style: text.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// The line of the day and the round mark of one of its hours.
+class _RailPainter extends CustomPainter {
+  const _RailPainter({
+    required this.first,
+    required this.last,
+    required this.big,
+    required this.dot,
+    required this.line,
+    required this.ground,
+  });
+  final bool first;
+  final bool last;
+  final bool big;
+  final Color dot;
+  final Color line;
+  final Color ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const y = 25.0;
+    final x = size.width / 2;
+    canvas
+      ..drawRect(
+        Rect.fromLTRB(x - 1, first ? y : 0, x + 1, last ? y : size.height),
+        Paint()..color = line,
+      )
+      ..drawCircle(Offset(x, y), (big ? 7 : 5) + 3, Paint()..color = ground)
+      ..drawCircle(Offset(x, y), big ? 7 : 5, Paint()..color = dot);
+  }
+
+  @override
+  bool shouldRepaint(_RailPainter old) =>
+      old.first != first ||
+      old.last != last ||
+      old.big != big ||
+      old.dot != dot;
 }
 
 class _DecideCard extends StatelessWidget {
@@ -787,14 +864,14 @@ class _DecideCard extends StatelessWidget {
     final rows = <Widget>[
       for (final r in b.requests.take(4))
         _LineRow(
-          icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
-          color: r.urgent ? _late : Palette.accent,
+          icon: AppIcons.handWaving,
+          color: r.urgent ? _late : Palette.info,
+          kicker: r.isMeeting ? l.homeKindMeetingRequest : l.homeKindAudience,
           title: r.subject,
           detail: [
             r.fromName,
-            if (r.isMeeting) l.meetingRequestBadge,
+            waitedFor(l, b.now.difference(r.createdAt)),
           ].map(isolate).join(' · '),
-          tag: r.urgent ? l.audienceUrgent : null,
           onTap: () => context.go('/audiences'),
         ),
       for (final i in b.toValidate.take(3))
@@ -802,15 +879,17 @@ class _DecideCard extends StatelessWidget {
           icon: AppIcons.sealCheck,
           color: _calm,
           title: instructionName(l, i),
-          detail: '${l.briefToValidate} · ${i.toName}',
+          kicker: l.briefToValidate,
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
       for (final d in b.decisions.take(3))
         _LineRow(
-          icon: AppIcons.gavel,
-          color: Palette.gold,
+          icon: AppIcons.usersFour,
+          color: Palette.accent,
+          kicker: l.briefDecisionToAssign,
           title: d.decision.text,
-          detail: '${l.briefDecisionToAssign} · ${d.meeting.title}',
+          detail: d.meeting.title,
           onTap: () => context.go('/meetings'),
         ),
     ];
@@ -818,7 +897,7 @@ class _DecideCard extends StatelessWidget {
       icon: AppIconsFill.scales,
       title: l.briefToDecide,
       tone: BoxTone.instructions,
-      route: b.requests.isEmpty ? null : '/audiences',
+      count: b.toDecide,
       children: rows.isEmpty ? [_Quiet(l.briefDecideCount(0))] : rows,
     );
   }
@@ -837,8 +916,12 @@ class _SignCard extends StatelessWidget {
     final rows = <Widget>[
       for (final f in b.folders.take(4))
         _LineRow(
-          icon: folderPriorityIcon(f.priority),
-          color: folderPriorityColor(f.priority),
+          icon: f.priority == FolderPriority.normal
+              ? AppIcons.signature
+              : folderPriorityIcon(f.priority),
+          color: f.priority == FolderPriority.normal
+              ? Palette.muted
+              : folderPriorityColor(f.priority),
           title: f.subject,
           // How long it waits first: the directorate is the long part.
           detail:
@@ -873,19 +956,22 @@ class _FollowCard extends StatelessWidget {
     final rows = <Widget>[
       for (final i in b.late.take(4))
         _LineRow(
-          icon: AppIcons.hourglassMedium,
+          icon: AppIcons.clipboardText,
           color: _late,
+          kicker: l.briefLateBy(
+            today.difference(DateUtils.dateOnly(i.dueAt!)).inDays,
+          ),
           title: instructionName(l, i),
-          detail:
-              '${i.toName} · ${l.briefLateBy(today.difference(DateTime(i.dueAt!.year, i.dueAt!.month, i.dueAt!.day)).inDays)}',
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
       for (final i in b.dueToday.take(3))
         _LineRow(
-          icon: AppIcons.clock,
-          color: Palette.gold,
+          icon: AppIcons.clipboardText,
+          color: Palette.accent,
+          kicker: l.briefDueAt(hm(context, i.dueAt!)),
           title: instructionName(l, i),
-          detail: '${i.toName} · ${l.briefDueAt(hm(context, i.dueAt!))}',
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
     ];
@@ -915,41 +1001,28 @@ class _ProtocolCard extends StatelessWidget {
       icon: AppIconsFill.flagBanner,
       tone: BoxTone.people,
       title: l.briefProtocol,
+      route: '/protocol',
       children: [
-        Text(l.briefProtocolHint, style: text.bodySmall),
-        const SizedBox(height: Space.s),
-        for (final e in events.take(6))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.s),
-            child: Row(
-              children: [
-                Icon(
-                  protocolIcon(e.day.kind),
-                  size: 20,
-                  color: protocolColor(e.day.kind),
-                ),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      NameText(
-                        protocolTitle(l, e.day, ar),
-                        style: text.titleSmall,
-                      ),
-                      Text(_weekday(context, e.date), style: text.bodySmall),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: Space.s),
-                Pill(
-                  label: protocolWhen(l, e.date, now),
-                  color: DateUtils.isSameDay(e.date, now)
-                      ? Palette.gold
-                      : Palette.muted,
-                ),
-              ],
+        Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 4),
+          child: Text(
+            l.briefProtocolHint,
+            style: text.bodyMedium?.copyWith(
+              height: 1.35,
+              color: Palette.muted,
             ),
+          ),
+        ),
+        for (final e in events.take(5))
+          _LineRow(
+            icon: protocolIcon(e.day.kind),
+            color: protocolColor(e.day.kind),
+            title: protocolTitle(l, e.day, ar),
+            detail: [
+              protocolWhen(l, e.date, now),
+              _weekday(context, e.date),
+            ].map(isolate).join(' · '),
+            onTap: () => context.go('/protocol'),
           ),
       ],
     );
@@ -971,7 +1044,11 @@ class _LineRow extends StatelessWidget {
     required this.detail,
     required this.onTap,
     this.tag,
+    this.kicker,
   });
+
+  /// What it is, over the title (« Réunion demandée »).
+  final String? kicker;
 
   final IconData icon;
   final Color color;
@@ -988,16 +1065,33 @@ class _LineRow extends StatelessWidget {
       onTap: onTap,
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.s),
+        padding: const EdgeInsets.only(top: 12, bottom: 11),
         child: Row(
           children: [
-            IconBadge(icon, color: color, size: 36),
-            const SizedBox(width: Space.s),
+            IconBadge(icon, color: color, size: 40),
+            const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  NameText(title, style: text.titleSmall, maxLines: 2),
+                  if (kicker != null)
+                    Text(
+                      kicker!.toUpperCase(),
+                      style: text.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: isArabic(context) ? 0 : 1,
+                      ),
+                    ),
+                  NameText(
+                    title,
+                    style: text.titleSmall?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                  ),
                   // Phones: the urgency opens the second line, so the title
                   // keeps the whole width.
                   Text.rich(
@@ -1008,7 +1102,7 @@ class _LineRow extends StatelessWidget {
                             text: '$tag · ',
                             style: TextStyle(
                               color: color,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         TextSpan(text: detail),
@@ -1030,7 +1124,7 @@ class _LineRow extends StatelessWidget {
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft
                   : AppIcons.caretRight,
-              size: 16,
+              size: 18,
               color: Palette.muted,
             ),
           ],

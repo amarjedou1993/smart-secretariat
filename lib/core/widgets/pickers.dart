@@ -1,12 +1,13 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/reception/reception_ui.dart' show dayAndTime;
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'app_shell.dart' show FormDialog;
+import 'app_shell.dart' show FormDialog, latinDigits;
 import 'boxes.dart';
 import 'modal.dart';
 import 'ui.dart';
@@ -71,22 +72,195 @@ class _WhenSheetState extends State<_WhenSheet> {
       ],
       child: Column(
         children: [
-          Container(
-            decoration: cardDecoration(context),
-            padding: const EdgeInsets.only(bottom: Space.s),
-            child: CalendarDatePicker(
-              initialDate: _day,
-              firstDate: first,
-              lastDate: DateTime(widget.initial.year + 2),
-              onDateChanged: (d) {
-                HapticFeedback.selectionClick();
-                setState(() => _day = d);
-              },
-            ),
+          MonthPick(
+            value: _day,
+            first: first,
+            last: DateTime(widget.initial.year + 2),
+            onChanged: (d) => setState(() => _day = d),
           ),
           const SizedBox(height: Space.sm),
           TimeWheels(value: _time, onChanged: (t) => _time = t),
         ],
+      ),
+    );
+  }
+}
+
+/// A month to pick a day from: its name, two arrows, then the days.
+class MonthPick extends StatefulWidget {
+  const MonthPick({
+    super.key,
+    required this.value,
+    required this.first,
+    required this.last,
+    required this.onChanged,
+  });
+  final DateTime value;
+  final DateTime first;
+  final DateTime last;
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  State<MonthPick> createState() => _MonthPickState();
+}
+
+class _MonthPickState extends State<MonthPick> {
+  late DateTime _month = DateTime(widget.value.year, widget.value.month);
+
+  void _turn(int by) {
+    HapticFeedback.selectionClick();
+    setState(() => _month = DateTime(_month.year, _month.month + by));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = MaterialLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final name = latinDigits(DateFormat.yMMMM(locale).format(_month));
+    final today = DateUtils.dateOnly(DateTime.now());
+    final days = DateUtils.getDaysInMonth(_month.year, _month.month);
+    // Weeks start on Monday, as on the calendar's pages.
+    final lead = _month.weekday - 1;
+    final monday = DateTime(2024);
+
+    Widget arrow(IconData icon, String label, int by, bool on) => IconButton(
+      tooltip: label,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      padding: EdgeInsets.zero,
+      onPressed: on ? () => _turn(by) : null,
+      icon: Icon(
+        icon,
+        size: 20,
+        color: on ? Palette.text : Palette.placeholder,
+      ),
+    );
+
+    Widget day(int n) {
+      if (n < 1 || n > days) return const SizedBox.shrink();
+      final d = DateTime(_month.year, _month.month, n);
+      final on = DateUtils.isSameDay(d, widget.value);
+      final off = d.isBefore(widget.first) || d.isAfter(widget.last);
+      final now = DateUtils.isSameDay(d, today);
+      return Semantics(
+        button: !off,
+        selected: on,
+        label: loc.formatFullDate(d),
+        excludeSemantics: true,
+        child: InkResponse(
+          radius: 24,
+          onTap: off
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  widget.onChanged(d);
+                },
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? Palette.ink : Colors.transparent,
+                ),
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    '$n',
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: 1.1,
+                      fontWeight: on || now ? FontWeight.w700 : FontWeight.w400,
+                      color: on
+                          ? Palette.onInk
+                          : off
+                          ? Palette.placeholder
+                          : now
+                          ? Palette.alert
+                          : Palette.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: cardDecoration(context),
+      padding: const EdgeInsets.fromLTRB(Space.sm, Space.s, Space.sm, Space.sm),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const SizedBox(width: Space.s),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      name[0].toUpperCase() + name.substring(1),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+                arrow(
+                  rtl ? AppIcons.caretRight : AppIcons.caretLeft,
+                  loc.previousMonthTooltip,
+                  -1,
+                  _month.isAfter(
+                    DateTime(widget.first.year, widget.first.month),
+                  ),
+                ),
+                arrow(
+                  rtl ? AppIcons.caretLeft : AppIcons.caretRight,
+                  loc.nextMonthTooltip,
+                  1,
+                  DateTime(_month.year, _month.month + 1).isBefore(widget.last),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 4, 0, 6),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          DateFormat(
+                            'ccccc',
+                            locale,
+                          ).format(monday.add(Duration(days: i))).toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Palette.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            for (var w = 0; w * 7 < lead + days; w++)
+              Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(child: day(w * 7 + i - lead + 1)),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -168,8 +342,8 @@ class _TimeWheelsState extends State<TimeWheels> {
             height: 40,
             margin: const EdgeInsets.symmetric(horizontal: Space.sm),
             decoration: BoxDecoration(
-              color: Palette.fill,
-              borderRadius: BorderRadius.circular(10),
+              color: Palette.inner,
+              borderRadius: BorderRadius.circular(99),
             ),
           ),
           // A time always reads hours then minutes, in Arabic too.
@@ -296,37 +470,51 @@ class _WheelState extends State<_Wheel> {
                   scrollbars: false,
                   dragDevices: PointerDeviceKind.values.toSet(),
                 ),
-                child: ListWheelScrollView.useDelegate(
-                  controller: _scroll,
-                  itemExtent: 40,
-                  diameterRatio: 1.4,
-                  physics: const FixedExtentScrollPhysics(),
-                  onSelectedItemChanged: (i) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _at = i);
-                    widget.onChanged(widget.values[i % widget.values.length]);
-                  },
-                  childDelegate: ListWheelChildLoopingListDelegate(
-                    children: [
-                      for (final v in widget.values)
-                        Center(
-                          child: Text(
-                            '$v'.padLeft(2, '0'),
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: v == widget.value
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: v == widget.value
-                                  ? Palette.text
-                                  : Palette.muted,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black,
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    stops: [0, .34, .66, 1],
+                  ).createShader(r),
+                  child: ListWheelScrollView.useDelegate(
+                    controller: _scroll,
+                    itemExtent: 40,
+                    diameterRatio: 4,
+                    physics: const FixedExtentScrollPhysics(),
+                    onSelectedItemChanged: (i) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _at = i);
+                      widget.onChanged(widget.values[i % widget.values.length]);
+                    },
+                    childDelegate: ListWheelChildLoopingListDelegate(
+                      children: [
+                        for (final v in widget.values)
+                          Center(
+                            child: Text(
+                              '$v'.padLeft(2, '0'),
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: v == widget.value
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: v == widget.value
+                                    ? Palette.text
+                                    : Palette.muted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -376,7 +564,7 @@ class DateTimeField extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      label ?? '${l.dateLabel} · ${l.timeLabel}',
+                      label ?? l.meetingWhen,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),

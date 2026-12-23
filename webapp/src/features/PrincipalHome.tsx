@@ -64,7 +64,7 @@ function Today() {
     <section className="part">
       <div className="box-head">
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
-          {[t('homeToday'), rows.length].filter(Boolean).join(' · ')}
+          {t('homeToday')}
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}

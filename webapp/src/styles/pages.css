@@ -60,8 +60,10 @@
 .brief-row > span:nth-child(2) { flex: 1; min-width: 0; }
 .brief-row b { display: block; font-weight: 500; line-height: 1.35; }
 .brief-row small { display: block; color: var(--muted); font-size: 0.8125rem; }
-.brief-row small.kicker { font-size: 0.6875rem; color: var(--tone); }
+.brief-row small.kicker { font-size: max(0.6875rem, 11px); color: var(--tone); }
 .panel-hint { padding: 0 8px 10px; font-size: 0.875rem; }
+.box > .panel-hint { padding: 14px 16px 2px; }
+.box > .panel-hint + .rows > li:first-child::before { display: none; }
 ul + .panel-hint { padding: 12px 8px 4px; }
 .panel-empty { display: flex; gap: 9px; align-items: center; padding: 6px 8px 12px; color: var(--muted); }
 .panel-empty svg { color: var(--ok); }
@@ -334,3 +336,16 @@ dialog:has(> .calling) { background: var(--call-base); }
   .report dl > div { grid-template-columns: minmax(0, 1fr) 76px; }
 }
 
+
+/* One phone, one look with the app. */
+.figure { align-items: flex-start; }
+.box.expected { padding: 0; overflow: clip; }
+.box > .posts + .btn { width: calc(100% - 32px); margin: 12px 16px 16px; }
+.page-edit { display: flex; gap: 16px; align-items: flex-start; }
+.page-edit .sheet-thumb { width: 72px; height: 98px; border-radius: 10px; }
+.page-edit > div { flex: 1; min-width: 0; }
+.page-edit p { margin-block: 4px 8px; font-size: 0.875rem; line-height: 1.4; }
+/* Three answers stand one above the other. */
+.dlg-foot:has(> :nth-child(3)) { flex-direction: column; gap: 8px; }
+.dlg-foot:has(> :nth-child(3)) > .btn { flex: none; min-height: 48px; }
+.invitees > li:has(.link) { flex-wrap: wrap; }

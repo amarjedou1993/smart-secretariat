@@ -6,22 +6,16 @@ import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show Motion;
 
-/// What an empty list means, shown as a small badge on the illustration:
-/// a free day ([dawn]), no one waiting ([tea]), all clear ([night]).
-enum EmptyArt { dawn, tea, night }
-
 /// Spot illustration for an empty list, in the Ivoire language: two white
 /// cards fanned behind an ink tile that carries the page's own icon, on a
 /// soft halo, with a few amber sparkles. Built from the scheme, so it reads
 /// the same by day and by night.
 class EmptySpot extends StatelessWidget {
-  const EmptySpot({super.key, required this.icon, this.art, this.scale = 1});
+  const EmptySpot({super.key, required this.icon, this.scale = 1});
 
   /// The page's own icon (meetings, calls, bell…).
   final IconData icon;
 
-  /// Adds the meaning badge on the tile.
-  final EmptyArt? art;
   final double scale;
 
   static const _w = 200.0, _h = 136.0;
@@ -53,12 +47,6 @@ class EmptySpot extends StatelessWidget {
   }
 
   Widget _scene() {
-    final (badgeIcon, badgeColor) = switch (art) {
-      EmptyArt.night => (AppIcons.check, Palette.ok),
-      EmptyArt.dawn => (AppIcons.sun, Palette.accent),
-      EmptyArt.tea => (AppIcons.coffee, Palette.accent),
-      null => (null, Palette.accent),
-    };
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
@@ -107,22 +95,21 @@ class EmptySpot extends StatelessWidget {
           ),
           child: Icon(icon, size: 30, color: Palette.onInk),
         ),
-        if (badgeIcon != null)
-          Positioned(
-            left: _w / 2 + 18,
-            top: _h / 2 - 46,
-            child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Palette.card,
-                border: Border.all(color: Palette.border),
-                boxShadow: Elevation.card,
-              ),
-              child: Icon(badgeIcon, size: 15, color: badgeColor),
+        Positioned(
+          left: _w / 2 + 18,
+          top: _h / 2 - 46,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Palette.card,
+              border: Border.all(color: Palette.border),
+              boxShadow: Elevation.card,
             ),
+            child: Icon(AppIcons.check, size: 15, color: Palette.ok),
           ),
+        ),
         // Amber sparkles.
         const Positioned(left: 40, top: 14, child: _Sparkle(11)),
         const Positioned(right: 30, bottom: 16, child: _Sparkle(9)),

@@ -115,15 +115,18 @@ class _OpenPosts extends StatelessWidget {
                   Divider(
                     height: 1,
                     thickness: 1,
-                    indent: _rowIndent,
+                    indent: Space.m,
                     endIndent: Space.m,
                     color: Palette.line,
                   ),
                 _ContactRow(
-                  avatar: Icon(
-                    AppIcons.userCircleDashed,
-                    size: 48,
-                    color: Palette.placeholder,
+                  avatar: SizedBox(
+                    width: 32,
+                    child: Icon(
+                      AppIcons.userCircleDashed,
+                      size: 28,
+                      color: Palette.muted,
+                    ),
                   ),
                   title: ar ? o.post.titleAr : o.post.titleFr,
                   detail: ar ? o.directorate.nameAr : o.directorate.nameFr,
@@ -172,12 +175,7 @@ class _ContactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final row = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.m,
-        Space.sm,
-        Space.sm,
-        Space.sm,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(17, Space.sm, 9, Space.sm),
       child: Row(
         children: [
           Expanded(
@@ -195,7 +193,7 @@ class _ContactRow extends StatelessWidget {
                       children: [
                         Text(
                           isolate(title),
-                          maxLines: 2,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleMedium?.copyWith(
                             fontSize: 15,
@@ -206,7 +204,7 @@ class _ContactRow extends StatelessWidget {
                         if (detail != null)
                           Text(
                             detail!,
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(height: 1.35),
                           ),
@@ -277,21 +275,12 @@ class _RankBox extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.s,
-                Space.m,
-                Space.sm,
-              ),
+              padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 18),
               child: ToneTitle(
                 label: title,
                 tone: tone,
                 icon: icon,
-                trailing: Text(
-                  '$count',
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: Palette.muted),
-                ),
+                trailing: BoxCount(count),
               ),
             ),
           ),
@@ -539,7 +528,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                     detail: [
                       if (o.headName != null) isolate(o.headName!),
                       l.organPeople(o.people.length),
-                    ].join('  ·  '),
+                    ].join(' · '),
                     trailing: const _Chevron(),
                     semanticLabel: o.name(ar),
                     onTap: () => showOrganSheet(context, o),
@@ -585,32 +574,48 @@ class _Chip extends StatelessWidget {
                 heightFactor: 1,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  height: 40,
+                  height: 42,
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  padding: const EdgeInsetsDirectional.only(start: 19, end: 9),
                   decoration: BoxDecoration(
                     color: selected ? Palette.ink : Palette.card,
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text.rich(
-                    TextSpan(
-                      text: label,
-                      children: [
-                        TextSpan(
-                          text: '  $count',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: selected ? Palette.onInk : Palette.text,
+                          fontSize: 14,
+                          height: 1.2,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 26),
+                        height: 26,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          color: selected
+                              ? Color.lerp(Palette.ink, Palette.hero, .34)
+                              : Palette.inner,
+                        ),
+                        child: Text(
+                          '$count',
                           style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: selected ? Palette.onInk : Palette.muted,
+                            color: selected ? Palette.onInk : Palette.text,
+                            fontSize: 13,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                    style: TextStyle(
-                      color: selected ? Palette.onInk : Palette.text,
-                      fontSize: 14,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -894,8 +899,11 @@ class _ActionTile extends StatelessWidget {
             const SizedBox(height: Space.xs),
             Text(
               label,
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600, color: tone.ink),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: tone.ink,
+              ),
             ),
           ],
         ),

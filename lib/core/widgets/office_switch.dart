@@ -6,7 +6,6 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'boxes.dart';
 import 'segmented.dart';
@@ -34,8 +33,8 @@ class OfficeSwitch extends ConsumerWidget {
     final pill = Segmented<Office>(
       value: office,
       segments: [
-        Segment(Office.minister, l.officeMinister, icon: AppIcons.crown),
-        Segment(Office.sg, l.officeSgShort, icon: AppIcons.briefcase),
+        Segment(Office.minister, l.officeMinister),
+        Segment(Office.sg, l.officeSgShort),
       ],
       onChanged: (o) => ref.read(officeProvider.notifier).set(o),
     );

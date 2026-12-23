@@ -1,5 +1,5 @@
 import { ApiError, type Unsubscribe, type Watch } from '../api';
-import type { AppUser } from '../models';
+import type { AppUser, OfficeId } from '../models';
 
 /** « This list changed », or « ready »: connected, so read everything again. */
 export interface LiveEvent {
@@ -96,7 +96,7 @@ export class ServerLink {
   delete = (path: string) => this.json<void>('DELETE', path);
 
   /** Sends a file; the record that points to its address comes after. */
-  async upload(kind: 'portrait' | 'speech' | 'voice', data: Blob, hostId?: string): Promise<string> {
+  async upload(kind: 'portrait' | 'visit' | 'folder' | 'speech' | 'voice', data: Blob, hostId?: string): Promise<string> {
     const form = new FormData();
     form.append('file', data, kind);
     const r = await this.send('POST', '/api/files', form, { kind, hostId }, uploadWithin);
@@ -300,4 +300,22 @@ async function codeOf(r: Response): Promise<string> {
   }
   // The proxy answers while the server restarts.
   return r.status >= 502 && r.status <= 504 ? 'network' : 'failed';
+}
+
+/** A stored picture stays; a new one is sent first, and the record points to it. */
+export async function stored(
+  link: ServerLink,
+  photo?: string | null,
+  visitOf?: OfficeId,
+  folderOf?: OfficeId,
+): Promise<string | null> {
+  if (!photo) return null;
+  if (!photo.startsWith('data:')) return photo;
+  const [head, body] = photo.split(',');
+  const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  return link.upload(
+    visitOf ? 'visit' : folderOf ? 'folder' : 'portrait',
+    new Blob([bytes], { type: head.slice(5).split(';')[0] }),
+    visitOf ?? folderOf,
+  );
 }

@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/boxes.dart' show AppSwitch;
 import '../../l10n/app_localizations.dart';
 
 Color get availableColor => Palette.ok;
@@ -35,7 +36,10 @@ class MinisterAvailability extends ConsumerWidget {
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
       height: h,
-      padding: EdgeInsetsDirectional.only(start: 6, end: canSwitch ? 6 : 14),
+      padding: EdgeInsetsDirectional.only(
+        start: large ? Space.s : 5,
+        end: canSwitch ? 5 : 14,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
         // Soft tint, no frame: the dot and the switch carry the colour,
@@ -47,8 +51,8 @@ class MinisterAvailability extends ConsumerWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 280),
-            width: h - 12,
-            height: h - 12,
+            width: large ? 28 : 24,
+            height: large ? 28 : 24,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             child: Icon(
               available ? AppIcons.check : AppIcons.minus,
@@ -60,22 +64,25 @@ class MinisterAvailability extends ConsumerWidget {
           Flexible(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // A narrow phone or large text: smaller, never cut.
+              child: FittedBox(
                 key: ValueKey(available),
-                style: TextStyle(
-                  fontSize: large ? 15 : 13,
-                  fontWeight: FontWeight.w600,
-                  color: Palette.text,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.text,
+                  ),
                 ),
               ),
             ),
           ),
           if (canSwitch) ...[
-            const SizedBox(width: 12),
-            _MiniSwitch(on: available, color: color),
+            const SizedBox(width: Space.s),
+            AppSwitch(value: available),
           ],
         ],
       ),
@@ -105,42 +112,4 @@ class MinisterAvailability extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _MiniSwitch extends StatelessWidget {
-  const _MiniSwitch({required this.on, required this.color});
-  final bool on;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 240),
-    width: 38,
-    height: 22,
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(99),
-      // A full colour track when on, as on the phone's own switches, so
-      // its state never reads as "off".
-      color: on ? color : Palette.innerHigh,
-      border: Border.all(color: on ? color : Palette.border),
-    ),
-    child: AnimatedAlign(
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutBack,
-      alignment: on
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: Container(
-        width: 16,
-        height: 16,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          // A white knob on the green track, as on the phone's own switch.
-          color: BoxTone.onFill,
-          boxShadow: Elevation.floating,
-        ),
-      ),
-    ),
-  );
 }

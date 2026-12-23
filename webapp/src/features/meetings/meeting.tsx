@@ -395,20 +395,15 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
           title={t('cancelMeeting')}
           onClose={close}
           foot={
-            <>
-              <Button kind="ghost" onClick={close}>
-                {t('back')}
-              </Button>
-              <Button
-                kind="danger"
-                onClick={() => {
-                  close();
-                  void act(() => api.cancelMeeting(m), t('meetingCancelled'));
-                }}
-              >
-                {t('cancelMeeting')}
-              </Button>
-            </>
+            <Button
+              kind="danger"
+              onClick={() => {
+                close();
+                void act(() => api.cancelMeeting(m), t('meetingCancelled'));
+              }}
+            >
+              {t('cancelMeeting')}
+            </Button>
           }
         >
           <p>{t('cancelMeetingConfirm', { title: m.title })}</p>

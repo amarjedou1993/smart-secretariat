@@ -16,11 +16,10 @@ import '../../app/meetings.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/staff.dart';
-import '../../core/theme/app_theme.dart' show serifFeatures;
+
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
@@ -65,12 +64,14 @@ class PrincipalHome extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, page) {
           final phone = page.maxWidth < 600;
-          final wide = page.maxWidth >= 880;
+          final wide = page.maxWidth >= 760;
           final decide = _DecideSection();
           final today = const _TodaySection();
           return PageListView(
             padding: EdgeInsets.only(
-              top: phone ? 0 : Space.l,
+              top: phone || MediaQuery.sizeOf(context).width < 1000
+                  ? 0
+                  : Space.xl2,
               bottom: pageEndPadding(context),
             ),
             children: [
@@ -83,23 +84,23 @@ class PrincipalHome extends ConsumerWidget {
                   phone: phone,
                 ),
               ),
-              SizedBox(height: phone ? Space.m : Space.xl2),
+              SizedBox(height: sectionGap(context, Space.xl2)),
               const Reveal(index: 1, child: HomeNowCard()),
-              SizedBox(height: phone ? Space.sm : Space.xl2),
+              SizedBox(height: sectionGap(context, Space.xl2)),
               const Reveal(index: 2, child: _Calling()),
-              SizedBox(height: phone ? Space.sm : Space.xl),
+              SizedBox(height: sectionGap(context, Space.xl)),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(flex: 3, child: Reveal(index: 2, child: decide)),
-                    const SizedBox(width: Space.xl),
+                    const SizedBox(width: Space.l),
                     Expanded(flex: 2, child: Reveal(index: 3, child: today)),
                   ],
                 )
               else ...[
                 Reveal(index: 2, child: decide),
-                SizedBox(height: phone ? Space.sm : Space.xl2),
+                SizedBox(height: sectionGap(context, Space.xl2)),
                 Reveal(index: 3, child: today),
               ],
             ],
@@ -136,7 +137,11 @@ class _Top extends ConsumerWidget {
       ar: locale.startsWith('ar'),
     );
     final title = text.displaySmall?.copyWith(
-      fontSize: phone ? 30 : 38,
+      fontSize: phone
+          ? 30
+          : MediaQuery.sizeOf(context).width < 1000
+          ? 40
+          : 38,
       height: 1.12,
     );
     if (phone) {
@@ -159,11 +164,14 @@ class _Top extends ConsumerWidget {
               children: [
                 Text(
                   date,
-                  style: text.labelMedium?.copyWith(
+                  style: text.bodyMedium?.copyWith(
                     color: lookQuiet ? Palette.muted : Palette.gold,
-                    letterSpacing: .6,
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
+                const Padding(padding: EdgeInsets.only(top: 7)),
                 Text(greeting, style: title?.copyWith(color: Palette.muted)),
                 Text(
                   address,
@@ -180,9 +188,16 @@ class _Top extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [BigScreenButton(), HeaderTools()],
+                children: [
+                  const BigScreenButton(),
+                  const HeaderTools(),
+                  if (MediaQuery.sizeOf(context).width < 1000) ...[
+                    const SizedBox(width: Space.s),
+                    const UserDot(),
+                  ],
+                ],
               ),
               const SizedBox(height: Space.l),
               const HeaderClock(showDate: false),
@@ -279,7 +294,7 @@ class HomeNowCard extends ConsumerWidget {
         categoryIcon(cats[waiting.first.categoryId]),
         PillButton(
           label: l.admit,
-          height: 44,
+          height: isPhoneWidth(context) ? 44 : 48,
           icon: const Icon(AppIcons.signIn, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
@@ -336,7 +351,11 @@ class HomeNowCard extends ConsumerWidget {
         onTap: onTap,
       );
     }
+    final phone = isPhoneWidth(context);
     final body = Row(
+      crossAxisAlignment: phone
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Container(
           width: 52,
@@ -348,7 +367,7 @@ class HomeNowCard extends ConsumerWidget {
           ),
           child: Icon(icon, color: accent, size: 24),
         ),
-        const SizedBox(width: Space.m),
+        SizedBox(width: phone ? 14 : Space.m),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,11 +398,14 @@ class HomeNowCard extends ConsumerWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: Space.xs),
+              SizedBox(height: phone ? 1 : Space.xs),
               NameText(
                 title,
                 maxLines: 2,
-                style: text.headlineSmall?.copyWith(height: 1.15),
+                style: text.headlineSmall?.copyWith(
+                  fontSize: phone ? 17 : null,
+                  height: 1.2,
+                ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[
                 const SizedBox(height: Space.xs),
@@ -403,7 +425,11 @@ class HomeNowCard extends ConsumerWidget {
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.all(Space.card),
+      // On a phone, the page's own 18 and its hairline.
+      padding: EdgeInsets.symmetric(
+        horizontal: phone ? 19 : Space.card,
+        vertical: phone ? 19 : Space.card,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cardRadius(context)),
         // A plain white box: the colour lives in the small tile and the
@@ -428,11 +454,8 @@ class HomeNowCard extends ConsumerWidget {
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              body,
-              const SizedBox(height: Space.m),
-              a,
-            ],
+            spacing: 14,
+            children: [body, a],
           );
         },
       ),
@@ -580,8 +603,7 @@ class _Calling extends ConsumerWidget {
           VoiceInstructionCard(
             onTap: () => showNewInstruction(context, spoken: true),
           ),
-        if (spoken && calls)
-          SizedBox(height: isPhoneWidth(context) ? Space.sm : Space.l),
+        if (spoken && calls) SizedBox(height: sectionGap(context)),
         if (calls)
           BoxSection(
             heading: ToneTitle(
@@ -653,7 +675,7 @@ List<DecideItem> decideItems(BuildContext context, WidgetRef ref) {
           color: switch (f.priority) {
             FolderPriority.veryUrgent => Palette.alert,
             FolderPriority.urgent => Palette.accent,
-            FolderPriority.normal => Palette.gold,
+            FolderPriority.normal => Palette.muted,
           },
           kind: l.homeKindFolder,
           title: f.subject,
@@ -782,16 +804,17 @@ class _DecideSection extends ConsumerWidget {
                               child: Text(
                                 l.homeDecideMore(more),
                                 style: text.labelLarge?.copyWith(
+                                  fontSize: 15,
                                   color: Palette.gold,
                                 ),
                               ),
                             ),
-                            SizedBox(width: Space.xs),
+                            SizedBox(width: Space.s),
                             Icon(
                               isArabic(context)
-                                  ? AppIcons.arrowLeft
-                                  : AppIcons.arrowRight,
-                              size: 16,
+                                  ? AppIcons.caretLeft
+                                  : AppIcons.caretRight,
+                              size: 14,
                               color: Palette.gold,
                             ),
                           ],
@@ -810,21 +833,7 @@ class _DecideNone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return GlassCard(
-      padding: EdgeInsets.all(Space.card),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.sealCheck, color: Palette.muted),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Text(
-              l.homeDecideNone,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ),
-        ],
-      ),
-    );
+    return EmptyState(icon: AppIcons.sealCheck, message: l.homeDecideNone);
   }
 }
 
@@ -861,7 +870,7 @@ class _DecideList extends StatelessWidget {
                         Divider(
                           height: 1,
                           thickness: 1,
-                          indent: 72,
+                          indent: 70,
                           endIndent: Space.m,
                           color: Palette.stroke,
                         ),
@@ -870,10 +879,7 @@ class _DecideList extends StatelessWidget {
                   ),
               ],
             ),
-            if (footer != null) ...[
-              Divider(height: 1, thickness: 1, color: Palette.stroke),
-              footer!,
-            ],
+            ?footer,
           ],
         ),
       ),
@@ -904,7 +910,6 @@ class DecideScreen extends ConsumerWidget {
                   ? EmptyState(
                       icon: AppIcons.sealCheck,
                       message: l.homeDecideNone,
-                      art: EmptyArt.night,
                     )
                   : Reveal(child: _DecideList(items: items)),
             ),
@@ -929,14 +934,7 @@ class DecideRow extends ConsumerWidget {
     final it = item;
     final phone = narrow ?? MediaQuery.sizeOf(context).width < 600;
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
-    final action = phone
-        ? CapsuleButton(label: it.action, onPressed: it.onAction)
-        : PillButton(
-            label: it.action,
-            kind: PillKind.outline,
-            height: 40,
-            onPressed: it.onAction,
-          );
+    final action = CapsuleButton(label: it.action, onPressed: it.onAction);
     // The second way out: hand it to the secretariat.
     final more = IconButton(
       tooltip: l.delegateToDesk,
@@ -960,12 +958,14 @@ class DecideRow extends ConsumerWidget {
     return InkWell(
       onTap: it.onOpen,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          Space.m,
-          Space.sm,
-          Space.s,
-          Space.sm,
-        ),
+        padding: phone
+            ? const EdgeInsetsDirectional.fromSTEB(13, 14, Space.s, 10)
+            : const EdgeInsetsDirectional.fromSTEB(
+                Space.m,
+                Space.sm,
+                Space.s,
+                Space.sm,
+              ),
         child: Row(
           crossAxisAlignment: phone
               ? CrossAxisAlignment.start
@@ -979,22 +979,21 @@ class DecideRow extends ConsumerWidget {
                 children: [
                   Text(
                     it.kind.toUpperCase(),
-                    style: text.labelSmall?.copyWith(
-                      color: it.color,
-                      letterSpacing: 1,
-                    ),
+                    style: text.labelSmall?.copyWith(color: it.color),
                   ),
-                  const SizedBox(height: Space.xs),
                   NameText(
                     it.title,
                     maxLines: 2,
-                    style: text.titleMedium?.copyWith(height: 1.25),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: Weights.name,
+                      height: 1.25,
+                    ),
                   ),
                   const SizedBox(height: Space.xs),
                   meta,
                   // Always at the same place, row after row.
                   if (phone) ...[
-                    const SizedBox(height: Space.s),
+                    const SizedBox(height: Space.sm),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1067,7 +1066,6 @@ class _TodaySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final now = ref.watch(minuteProvider);
     final entries = todayEntries(context, ref);
 
@@ -1075,10 +1073,7 @@ class _TodaySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (entries.isEmpty)
-          Text(
-            l.homeTodayEmpty,
-            style: text.bodyLarge?.copyWith(color: Palette.muted),
-          )
+          EmptyState(icon: AppIcons.sunHorizon, message: l.homeTodayEmpty)
         else
           for (var i = 0; i < entries.length; i++)
             TimelineRow(
@@ -1090,6 +1085,7 @@ class _TodaySection extends ConsumerWidget {
               icon: entries[i].$6,
               onTap: entries[i].$7,
               now: now,
+              first: i == 0,
               last: i == entries.length - 1,
             ),
       ],
@@ -1101,7 +1097,6 @@ class _TodaySection extends ConsumerWidget {
         tone: BoxTone.agenda,
         icon: AppIconsFill.calendarBlank,
         title: l.homeToday,
-        count: entries.where((e) => e.$2.isAfter(now)).length,
         action: l.seeAll,
         onAction: () => context.go('/agenda'),
       ),
@@ -1111,12 +1106,7 @@ class _TodaySection extends ConsumerWidget {
               builder: (context) => DecoratedBox(
                 decoration: cardDecoration(context),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.sm,
-                    Space.s,
-                    Space.sm,
-                    0,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 11),
                   child: timeline,
                 ),
               ),
@@ -1137,8 +1127,13 @@ class TimelineRow extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.now,
+    this.first = true,
     required this.last,
+    this.air = 12,
   });
+
+  /// Over and under the words.
+  final double air;
   final DateTime start;
   final DateTime end;
   final String title;
@@ -1147,6 +1142,7 @@ class TimelineRow extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final DateTime now;
+  final bool first;
   final bool last;
 
   @override
@@ -1154,86 +1150,87 @@ class TimelineRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final past = !end.isAfter(now);
     final live = !now.isBefore(start) && now.isBefore(end);
-    final fade = past ? .45 : 1.0;
-    return Opacity(
-      opacity: fade,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.field),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 64,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: Space.sm),
-                  // One line in every language ("09:00" wrapped in Arabic).
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.topStart,
-                    child: Text(
-                      hm(context, start),
-                      style: text.titleLarge?.copyWith(
-                        fontFamily: Fonts.serif,
-                        fontWeight: FontWeight.w400,
-                        fontFeatures: serifFeatures,
-                        color: live ? Palette.gold : Palette.text,
-                      ),
+    // Below the words of a neighbour, never cut: a long title takes its
+    // second line.
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Radii.field),
+      child: Stack(
+        children: [
+          // The rail from dot to dot.
+          if (!last)
+            PositionedDirectional(
+              start: 80,
+              top: 24,
+              bottom: 0,
+              child: Container(width: 2, color: Palette.line),
+            ),
+          if (!first)
+            PositionedDirectional(
+              start: 80,
+              top: 0,
+              height: 18,
+              child: Container(width: 2, color: Palette.line),
+            ),
+          PositionedDirectional(
+            start: 75,
+            top: 18,
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: live ? Palette.gold : Palette.card,
+                border: Border.all(
+                  color: live
+                      ? Palette.gold
+                      : color.withValues(alpha: past ? .4 : 1),
+                  width: 2,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: air),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // One line in every language ("09:00" wrapped in Arabic).
+                SizedBox(
+                  width: 100,
+                  child: Text(
+                    hm(context, start),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w400,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: past ? Palette.muted : Palette.text,
                     ),
                   ),
                 ),
-              ),
-              // The rail: a dot per entry, gold while it is under way.
-              SizedBox(
-                width: 24,
-                child: Column(
-                  children: [
-                    const SizedBox(height: Space.m),
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: live ? Palette.gold : Palette.surfaceHigh,
-                        border: Border.all(
-                          color: live ? Palette.gold : color,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    if (!last)
-                      Expanded(
-                        child: Container(width: 1, color: Palette.cardBorder),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    top: Space.sm,
-                    bottom: Space.m,
-                  ),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
                     children: [
                       NameText(
                         title,
+                        maxLines: 3,
                         style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: past ? FontWeight.w500 : FontWeight.w600,
+                          color: past ? Palette.muted : null,
                         ),
                       ),
-                      const SizedBox(height: Space.xs),
                       Row(
                         children: [
-                          Icon(icon, size: 14, color: color),
-                          const SizedBox(width: Space.xs),
+                          Icon(icon, size: 14, color: Palette.muted),
+                          const SizedBox(width: Space.xs + 2),
                           Flexible(
                             child: Text(
                               facts([hmRange(context, start, end), subtitle]),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(
                                 color: Palette.muted,
@@ -1245,10 +1242,10 @@ class TimelineRow extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1259,7 +1256,7 @@ class TimelineRow extends StatelessWidget {
 class _Heading extends StatelessWidget {
   const _Heading({
     required this.title,
-    required this.count,
+    this.count = 0,
     required this.tone,
     required this.icon,
     this.action,

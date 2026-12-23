@@ -303,8 +303,8 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(Space.sm),
           decoration: BoxDecoration(
-            color: _on ? Palette.urgentSoft : Palette.inner,
-            borderRadius: BorderRadius.circular(Radii.inner),
+            color: _on ? Palette.urgentSoft : Palette.card,
+            borderRadius: BorderRadius.circular(Radii.boxPhone),
           ),
           child: Row(
             children: [
@@ -316,7 +316,13 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.voiceStart, style: text.titleSmall),
+                          Text(
+                            l.voiceStart,
+                            style: text.titleSmall?.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           Text(l.voiceStartHint, style: text.bodySmall),
                         ],
                       ),
@@ -672,7 +678,10 @@ class VoiceInstructionCard extends StatelessWidget {
       semanticLabel: '${l.voiceInstruction}. ${l.voiceInstructionHint}',
       child: ExcludeSemantics(
         child: Container(
-          padding: EdgeInsets.all(phone ? Space.sm : Space.m),
+          padding: EdgeInsets.symmetric(
+            horizontal: phone ? 13 : Space.m,
+            vertical: phone ? 13 : Space.m,
+          ),
           decoration: cardDecoration(context),
           child: Row(
             children: [

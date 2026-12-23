@@ -9,6 +9,7 @@ import { useOpened } from '../../lib/media';
 import {
   BoxTitle,
   Button,
+  CategoryPill,
   Chips,
   Dialog,
   Fact,
@@ -19,6 +20,7 @@ import {
   Tile,
   categoryIcon,
   categoryTone,
+  useAct,
   useSubmit,
 } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
@@ -93,6 +95,7 @@ function Priority({ n }: { n: number }) {
 function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: () => void }) {
   const { t } = useI18n();
   const { api } = useSession();
+  const act = useAct();
   const { busy, submit } = useSubmit(onClose);
   const [tried, setTried] = useState(false);
   const [d, setDraft] = useState<CategoryDraft>({
@@ -114,9 +117,26 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
       title={t(existing ? 'editVisitorCategory' : 'addVisitorCategory')}
       onClose={onClose}
       foot={
-        <Button busy={busy} onClick={save}>
-          {t('save')}
-        </Button>
+        <>
+          {existing && (
+            <Button
+              kind="danger"
+              onClick={() => {
+                onClose();
+                void act(
+                  () => api.deleteVisitorCategory(existing.id),
+                  t('saved'),
+                  () => api.saveVisitorCategory(d, existing.id),
+                );
+              }}
+            >
+              {t('deleteCategory')}
+            </Button>
+          )}
+          <Button busy={busy} onClick={save}>
+            {t('save')}
+          </Button>
+        </>
       }
     >
       <div className="form">
@@ -172,6 +192,11 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
           on={!!d.notifySecretariatOnReschedule}
           onChange={(on) => set({ notifySecretariatOnReschedule: on })}
         />
+        {d.nameFr.trim() && (
+          <div>
+            <CategoryPill category={{ ...d, id: '' } as VisitorCategory} />
+          </div>
+        )}
       </div>
     </Dialog>
   );

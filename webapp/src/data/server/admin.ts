@@ -21,9 +21,8 @@ import {
 } from '../models';
 import { roleForCategory } from '../roles';
 import { grantsOf, type Me } from './auth';
-import type { ServerLink } from './link';
+import { type ServerLink, stored } from './link';
 import { type Board, headsOf } from './reception';
-import { stored } from './staff';
 
 type StoredAccount = Account & { enrolmentCodeExpiresAt?: Date | null };
 type Choices = { sounds: Partial<Sounds> };
@@ -188,6 +187,7 @@ export function adminCommands(link: ServerLink) {
     },
     visitorCategories: () =>
       list<VisitorCategory>('visitorCategories', '/api/visitor-categories', (a, b) => b.priority - a.priority),
+    deleteVisitorCategory: (id) => link.delete(`/api/visitor-categories/${id}`),
     async saveVisitorCategory(d, id) {
       // What this screen does not show is sent back as it is.
       const before = id && (await link.get<VisitorCategory[]>('/api/visitor-categories')).find((c) => c.id === id);
@@ -233,8 +233,7 @@ export function adminCommands(link: ServerLink) {
     },
     setRole: (a, role) => link.put(`/api/accounts/${a.uid}/role`, { role }),
     revokeAccount: (a) => link.delete(`/api/accounts/${a.uid}`),
-    newEnrolmentCode: async (a) =>
-      account(await link.post<StoredAccount>(`/api/accounts/${a.uid}/enrolment-code`)),
+    newEnrolmentCode: async (a) => account(await link.post<StoredAccount>(`/api/accounts/${a.uid}/enrolment-code`)),
     resetSecret: (a, secret) => link.put(`/api/accounts/${a.uid}/secret`, { secret }),
     // One account may have several tablets.
     devices: () => list<Device>('devices', '/api/devices'),
@@ -242,8 +241,7 @@ export function adminCommands(link: ServerLink) {
     audit: () =>
       link.watch(
         [],
-        async () =>
-          (await link.get<AuditEntry[]>('/api/audit', { limit: 500 })).map((e) => ({ ...e, id: String(e.id) })),
+        async () => (await link.get<AuditEntry[]>('/api/audit', { limit: 500 })).map((e) => ({ ...e, id: String(e.id) })),
         { empty: [], every: 30_000 },
       ),
     // Backups are made and checked beside the server, not told to it.

@@ -127,11 +127,7 @@ class FakeDirectoryRepository implements DirectoryRepository {
 
   List<Person> _sorted(bool includeInactive) =>
       _people.values.where((p) => includeInactive || p.active).toList()
-        ..sort((a, b) {
-          final ca = _categories[a.categoryId]?.order ?? 99;
-          final cb = _categories[b.categoryId]?.order ?? 99;
-          return ca != cb ? ca.compareTo(cb) : a.fullName.compareTo(b.fullName);
-        });
+        ..sort((a, b) => a.fullName.compareTo(b.fullName));
 
   @override
   Stream<List<Person>> watchPeople({bool includeInactive = false}) =>

@@ -71,6 +71,20 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-700.ttf
           weight: 700
+        # The names in a list are set at 550, between medium and semibold,
+        # as on the web. Flutter only knows hundreds: 800 stands for it
+        # (Weights.name in tokens.dart).
+        - asset: assets/fonts/Inter-550.ttf
+          weight: 800
+    # Page titles and figures on phones: the cut Inter draws at 26 points.
+    - family: InterTitle
+      fonts:
+        - asset: assets/fonts/InterTitle-500.ttf
+          weight: 500
+        - asset: assets/fonts/InterTitle-600.ttf
+          weight: 600
+        - asset: assets/fonts/InterTitle-700.ttf
+          weight: 700
     - family: InterDisplay
       fonts:
         - asset: assets/fonts/InterDisplay-400.ttf
@@ -91,6 +105,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/NotoKufiArabic-700.ttf
           weight: 700
+        - asset: assets/fonts/NotoKufiArabic-600.ttf
+          weight: 800
     - family: PhosphorFill
       fonts:
         - asset: assets/fonts/phosphor/Phosphor-Fill.ttf

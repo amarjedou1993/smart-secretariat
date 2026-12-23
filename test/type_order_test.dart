@@ -11,7 +11,7 @@ import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 /// The title of a box is always larger than the words inside it (Amar,
 /// 22 December 2026). Figures and times may be larger: they are the content.
 void main() {
-  final figure = RegExp(r'^[\d\s:.,%+\-–·/hminj]+$');
+  final figure = RegExp(r'^[\d\s:.,%+\-–·/hminj\u2066\u2069]+$');
 
   /// Largest size and its text for the words painted under [root].
   (double, String) largest(Element root, {Element? skip}) {

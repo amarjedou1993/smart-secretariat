@@ -9,11 +9,13 @@ import '../../core/theme/app_icons.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
+import '../../app/staff.dart' show presenceProvider;
 import '../../core/photo.dart';
+import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -68,7 +70,6 @@ class SummonsScreen extends ConsumerWidget {
                 ? EmptyState(
                     icon: AppIcons.megaphoneSimple,
                     message: '${l.noSummons}\n${l.summonFromDirectory}',
-                    art: EmptyArt.night,
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,92 +138,132 @@ class SummonCard extends ConsumerWidget {
       label: summonStatusName(l, s),
       icon: summonStatusIcon(s.status),
       color: status,
-      filled: s.status != SummonStatus.sent,
+      filled: true,
     );
+    Widget portrait(double size) => s.toDesk
+        ? Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Palette.innerHigh,
+            ),
+            child: Icon(AppIcons.desk, size: size * .45, color: Palette.text),
+          )
+        : PersonTap(
+            person: person,
+            child: GoldAvatar(
+              initials: person?.initials ?? '?',
+              size: size,
+              photo: photoProvider(person?.photoUrl),
+            ),
+          );
 
     if (compact) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: boxEdge(),
-          color: Palette.surface,
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.sm,
         ),
         child: Row(
           children: [
-            PersonTap(
-              person: person,
-              child: GoldAvatar(
-                initials: person?.initials ?? '?',
-                size: 36,
-                photo: photoProvider(person?.photoUrl),
+            portrait(38),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: NameText(
+                s.toName,
+                style: text.titleMedium?.copyWith(fontSize: 15),
               ),
             ),
-            const SizedBox(width: Space.m),
-            Expanded(child: NameText(s.toName, style: text.bodyLarge)),
-            Text(hm(context, s.createdAt), style: text.bodySmall),
-            const SizedBox(width: Space.m),
+            const SizedBox(width: Space.s),
             statusPill,
+            const SizedBox(width: Space.sm),
+            Text(
+              hm(context, s.createdAt),
+              style: text.bodySmall?.copyWith(
+                fontSize: 15,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ],
         ),
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: boxEdge(),
-        color: Palette.card,
-        boxShadow: Elevation.card,
+    final presence = ref.watch(presenceProvider).value?[s.toPersonId];
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isPhoneWidth(context) ? 15 : 18,
+        vertical: isPhoneWidth(context) ? 15 : 18,
       ),
-      padding: const EdgeInsets.all(Space.m),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 620;
           final who = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PersonTap(
-                person: person,
-                child: GoldAvatar(
-                  initials: person?.initials ?? '?',
-                  size: 64,
-                  photo: photoProvider(person?.photoUrl),
-                ),
+              Stack(
+                children: [
+                  portrait(56),
+                  if (presence != null && !s.toDesk)
+                    PositionedDirectional(
+                      end: 0,
+                      bottom: 0,
+                      child: PresenceDot(presence),
+                    ),
+                ],
               ),
-              const SizedBox(width: Space.m),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       isolate(s.toName),
-                      style: text.headlineSmall?.copyWith(fontSize: 21),
+                      style: text.titleMedium?.copyWith(
+                        fontSize: 17,
+                        fontWeight: Weights.name,
+                        height: 1.2,
+                      ),
                     ),
                     if (person != null)
                       Text(
                         ar ? person.titleAr : person.titleFr,
-                        style: text.bodyMedium?.copyWith(color: Palette.muted),
+                        style: text.bodySmall,
                       ),
-                    const SizedBox(height: Space.s),
+                    const Padding(padding: EdgeInsets.only(top: 6)),
                     Wrap(
                       spacing: Space.s,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: Space.xs,
                       children: [
-                        Pill(label: urgencyName(l, s.urgency), color: urgency),
-                        statusPill,
-                        Text(
-                          '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
-                          style: text.bodySmall,
+                        Pill(
+                          label: urgencyName(l, s.urgency),
+                          icon: urgencyIcon(s.urgency),
+                          color: urgency,
+                          filled: true,
                         ),
+                        statusPill,
                       ],
+                    ),
+                    const Padding(padding: EdgeInsets.only(top: 6)),
+                    Text(
+                      '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
+                      style: text.bodySmall?.copyWith(fontSize: 14),
                     ),
                     if (s.note != null) ...[
                       const SizedBox(height: Space.s),
-                      Text(
-                        '« ${s.note} »',
-                        style: text.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Palette.inner,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          isolate(s.note!),
+                          style: text.bodyMedium?.copyWith(fontSize: 15),
                         ),
                       ),
                     ],
@@ -231,38 +272,47 @@ class SummonCard extends ConsumerWidget {
               ),
             ],
           );
-          final actions = Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              PillButton(
-                label: l.markArrived,
-                height: 42,
-                icon: const Icon(AppIcons.userCheck, size: 18),
-                onPressed: () => service.arrived(s),
-              ),
-              PillButton(
-                label: l.withdrawSummon,
-                kind: PillKind.ghost,
-                height: 42,
-                onPressed: () => service.withdraw(s),
-              ),
-            ],
+          final arrived = PillButton(
+            label: l.markArrived,
+            expand: true,
+            icon: const Icon(AppIcons.check, size: 18),
+            onPressed: () => service.arrived(s),
+          );
+          final withdraw = PillButton(
+            label: l.withdrawSummon,
+            kind: PillKind.ghost,
+            onPressed: () => service.withdraw(s),
           );
           return narrow
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     who,
-                    const SizedBox(height: Space.m),
-                    actions,
+                    const SizedBox(height: Space.sm),
+                    Row(
+                      children: [
+                        Expanded(child: arrived),
+                        const SizedBox(width: Space.s),
+                        withdraw,
+                      ],
+                    ),
                   ],
                 )
               : Row(
                   children: [
                     Expanded(child: who),
                     const SizedBox(width: Space.m),
-                    actions,
+                    SizedBox(
+                      width: 220,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          arrived,
+                          const SizedBox(height: Space.s),
+                          withdraw,
+                        ],
+                      ),
+                    ),
                   ],
                 );
         },
@@ -280,7 +330,6 @@ class SummonAlert extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final service = ref.read(summonServiceProvider);
     final color = urgencyColor(summon.urgency);
     Future<void> reply(SummonStatus st, {int? eta}) async {
@@ -295,14 +344,12 @@ class SummonAlert extends ConsumerWidget {
           '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
           '${urgencyName(l, summon.urgency)}',
       title: l.summonAlertBody(headOfHost(l, summon.hostId)),
-      subtitle: summon.fromName.isEmpty
-          ? null
-          : l.summonFrom(officeName(l, summon.fromName)),
-      body: [
+      subtitle: [
+        if (summon.fromName.isNotEmpty)
+          l.summonFrom(officeName(l, summon.fromName)),
         l.sentAt(hm(context, summon.createdAt)),
-        if (summon.note != null) '« ${summon.note} »',
-      ].join('\n'),
-      titleStyle: text.headlineMedium,
+      ].map(isolate).join(' · '),
+      facts: [?summon.note],
       actions: [
         PillButton(
           label: l.replyComing,

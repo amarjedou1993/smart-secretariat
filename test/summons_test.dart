@@ -71,7 +71,7 @@ void main() {
     await tester.tap(findText('Convoquer'));
     await tester.pumpAndSettle();
     await tester.tap(findText('Immédiate'));
-    await tester.tap(findText('Envoyer la convocation'));
+    await tester.tap(findText('Envoyer'));
     await tester.pumpAndSettle();
     final sent = container.read(todaySummonsProvider).value!;
     expect(sent.single.toPersonId, 'p-sb');

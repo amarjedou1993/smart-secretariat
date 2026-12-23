@@ -18,7 +18,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 import 'grants_dialog.dart';
-import '../reception/reception_ui.dart' show toast;
+import '../reception/reception_ui.dart' show EmptyState, toast;
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/modal.dart';
 
@@ -51,7 +51,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final q = _search.text.trim().toLowerCase();
     final accounts = (ref.watch(_accountsProvider).value ?? const <Account>[])
         .where(
@@ -61,199 +60,257 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               (a.email ?? '').contains(q),
         )
         .toList();
-    final me = ref.watch(currentUserProvider).value;
+    final phone = isPhoneWidth(context) || isLowScreen(context);
+    final tools = [
+      SearchField(
+        controller: _search,
+        hint: l.filterSearchAccounts,
+        width: 340,
+        onChanged: (_) => setState(() {}),
+      ),
+      PillButton(
+        label: l.addAccount,
+        icon: const Icon(AppIcons.plus, size: 20),
+        onPressed: () => _showCreate(context, ref),
+      ),
+    ];
 
     return AppShell(
       location: '/admin/accounts',
       title: l.accountsTitle,
       subtitle: l.accountsSubtitle,
-      actions: [
-        SearchField(
-          controller: _search,
-          hint: l.filterSearchAccounts,
-          width: 340,
-          onChanged: (_) => setState(() {}),
-        ),
-        PillButton(
-          label: l.addAccount,
-          icon: const Icon(AppIcons.plus, size: 20),
-          onPressed: () => _showCreate(context, ref),
-        ),
+      actions: phone ? const [] : tools,
+      child: PageListView(
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        children: [
+          if (phone) PageTools(tools),
+          if (accounts.isEmpty)
+            EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+          else
+            Container(
+              decoration: cardDecoration(context),
+              clipBehavior: Clip.antiAlias,
+              child: BoxLevel(
+                level: 1,
+                rows: true,
+                child: ShowMore<Account>(
+                  key: ValueKey(q),
+                  items: accounts,
+                  pageSize: 20,
+                  builder: (context, a, i) => GroupedItem(
+                    index: i,
+                    child: _AccountRow(account: a),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KindPill extends StatelessWidget {
+  const _KindPill(this.kind);
+  final AccountKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final tablet = kind == AccountKind.device;
+    return Pill(
+      label: (tablet ? l.accountKindDevice : l.accountKindDashboard).replaceAll(
+        '\n',
+        ' ',
+      ),
+      icon: tablet ? AppIcons.deviceTablet : AppIcons.desktop,
+      color: Palette.accent,
+      plain: !tablet,
+    );
+  }
+}
+
+class _RoleSelect extends ConsumerWidget {
+  const _RoleSelect(this.account);
+  final Account account;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final a = account;
+    return AppSelect<Role>(
+      key: ValueKey('role-${a.uid}-${a.role.name}'),
+      label: l.roleLabel,
+      dense: true,
+      initialValue: a.role,
+      options: [
+        for (final r in Role.values)
+          SelectOption(value: r, label: roleLabel(l, r)),
       ],
-      child: Padding(
-        // On its side the table scrolls whole and brings its own end.
-        padding: EdgeInsets.only(
-          bottom: isLowScreen(context) ? 0 : pageEndPadding(context),
-        ),
-        child: TableFrame(
-          columns: [
-            TCol(l.colPerson, flex: isPhoneWidth(context) ? 7 : 4),
-            TCol(l.colType, flex: 3, minWidth: 700),
-            TCol(l.colCode, flex: 2, minWidth: 900),
-            TCol(l.colRole, flex: 3, minWidth: 520),
-            TCol(l.colActions, flex: isPhoneWidth(context) ? 2 : 1, end: true),
-          ],
-          rowCount: accounts.length,
-          // Phones hide the role column: a tap on the row changes it.
-          onTapRow: isPhoneWidth(context)
-              ? (r) {
-                  final a = accounts[r];
-                  if (a.uid == me?.uid) return;
-                  showAppDialog<void>(
-                    context: context,
-                    builder: (dialogContext) => FormDialog(
-                      title: a.displayName,
-                      icon: AppIcons.identificationBadge,
-                      maxWidth: 460,
-                      actions: [
-                        if (_personOf(ref, a) case final p?
-                            when a.role.onlyMySpace)
-                          PillButton(
-                            label: l.grantsTitle,
-                            kind: PillKind.outline,
-                            onPressed: () {
-                              Navigator.of(dialogContext).pop();
-                              showGrants(context, p);
-                            },
-                          ),
-                        PillButton(
-                          label: l.revoke,
-                          kind: PillKind.ghost,
-                          onPressed: () {
-                            Navigator.of(dialogContext).pop();
-                            _confirmRevoke(context, ref, a);
-                          },
-                        ),
-                      ],
-                      child: AppSelect<Role>(
-                        label: l.roleLabel,
-                        initialValue: a.role,
-                        icon: AppIcons.identificationBadge,
-                        options: [
-                          for (final r in Role.values)
-                            SelectOption(value: r, label: roleLabel(l, r)),
-                        ],
-                        onChanged: (r) => _setRole(ref, a, r),
-                      ),
-                    ),
-                  );
-                }
-              : null,
-          empty: Text(
-            l.noResults,
-            style: text.bodyMedium?.copyWith(color: Palette.muted),
+      onChanged: (r) => _setRole(ref, a, r),
+    );
+  }
+}
+
+class _AccountMenu extends ConsumerWidget {
+  const _AccountMenu(this.account);
+  final Account account;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final a = account;
+    final isMe = a.uid == ref.watch(currentUserProvider).value?.uid;
+    // On the ministry's server: a new code, PIN or password.
+    final keys = ref.watch(accountRepositoryProvider) is AccountKeys;
+    if (isMe && !keys) {
+      return Text(l.accountYou, style: Theme.of(context).textTheme.bodySmall);
+    }
+    final person = _personOf(ref, a);
+    final code = a.enrolmentCode;
+    return AppMenu(
+      items: [
+        if (code != null)
+          AppMenuItem(
+            label: l.copyCode,
+            icon: AppIcons.copy,
+            onTap: () async {
+              await Clipboard.setData(ClipboardData(text: code));
+              if (context.mounted) toast(context, l.codeCopied);
+            },
           ),
-          cell: (context, r, c) {
-            final a = accounts[r];
-            final isMe = a.uid == me?.uid;
-            switch (c) {
-              case 0:
-                return Row(
+        if (keys)
+          AppMenuItem(
+            label: l.accountKeys,
+            icon: AppIcons.key,
+            onTap: () => showAppDialog<void>(
+              context: context,
+              builder: (_) => _KeysDialog(account: a),
+            ),
+          ),
+        if (person != null && a.role.onlyMySpace)
+          AppMenuItem(
+            label: l.grantsTitle,
+            icon: AppIcons.key,
+            onTap: () => showGrants(context, person),
+          ),
+        if (!isMe)
+          AppMenuItem(
+            label: l.revoke,
+            icon: AppIcons.userMinus,
+            destructive: true,
+            onTap: () => _confirmRevoke(context, ref, a),
+          ),
+      ],
+      builder: (context, toggle) => IconButton(
+        tooltip: l.moreActions,
+        icon: Icon(AppIcons.dotsThree, color: Palette.text),
+        onPressed: toggle,
+      ),
+    );
+  }
+}
+
+/// One account: who, how they sign in, their role (at the end of the line
+/// where the page has room for it).
+class _AccountRow extends ConsumerWidget {
+  const _AccountRow({required this.account});
+  final Account account;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final a = account;
+    final isMe = a.uid == ref.watch(currentUserProvider).value?.uid;
+    final wide = !isPhoneWidth(context);
+    final role = isMe
+        ? Text(
+            roleLabel(l, a.role),
+            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          )
+        : _RoleSelect(a);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 14, 7, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: GoldAvatar(initials: a.initials, size: 40),
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    GoldAvatar(initials: a.initials, size: 44),
-                    const SizedBox(width: Space.m),
-                    Flexible(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          NameText(
                             a.displayName,
-                            style: text.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: text.titleMedium?.copyWith(fontSize: 15),
                           ),
                           if (a.email != null)
                             Text(
                               a.email!,
-                              style: text.bodySmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall,
                             ),
                         ],
                       ),
                     ),
+                    if (wide) ...[
+                      const SizedBox(width: Space.m),
+                      SizedBox(width: 220, child: role),
+                      const SizedBox(width: Space.s),
+                    ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: _AccountMenu(a),
+                      ),
+                    ),
                   ],
-                );
-              case 1:
-                return a.kind == AccountKind.device
-                    ? Pill(
-                        label: l.accountKindDevice.replaceAll('\n', ' '),
-                        color: Palette.accent,
-                      )
-                    : Pill(
-                        label: l.accountKindDashboard.replaceAll('\n', ' '),
-                        color: Palette.muted,
-                      );
-              case 2:
-                if (a.enrolmentCode == null) {
-                  return Text('—', style: text.bodySmall);
-                }
-                return SelectableText(
-                  a.enrolmentCode!,
-                  style: text.titleMedium?.copyWith(
-                    letterSpacing: 4,
-                    fontWeight: FontWeight.w700,
-                    color: Palette.accent,
+                ),
+                const Padding(padding: EdgeInsets.only(top: 6)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 30),
+                  child: _KindPill(a.kind),
+                ),
+                if (a.enrolmentCode case final code?) ...[
+                  const SizedBox(height: Space.s),
+                  SelectableText(
+                    code,
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 15,
+                      letterSpacing: 4,
+                      fontWeight: FontWeight.w700,
+                      color: Palette.accent,
+                    ),
                   ),
-                );
-              case 3:
-                if (isMe) {
-                  return Text(roleLabel(l, a.role), style: text.bodyMedium);
-                }
-                return AppSelect<Role>(
-                  key: ValueKey('role-${a.uid}-${a.role.name}'),
-                  label: l.roleLabel,
-                  dense: true,
-                  initialValue: a.role,
-                  options: [
-                    for (final r in Role.values)
-                      SelectOption(value: r, label: roleLabel(l, r)),
-                  ],
-                  onChanged: (r) => _setRole(ref, a, r),
-                );
-              default:
-                // On the ministry's server: a new code, PIN or password.
-                final keys =
-                    ref.watch(accountRepositoryProvider) is AccountKeys;
-                if (isMe && !keys) {
-                  return const SizedBox.square(dimension: kMinTouch);
-                }
-                final person = _personOf(ref, a);
-                return AppMenu(
-                  items: [
-                    if (keys)
-                      AppMenuItem(
-                        label: l.accountKeys,
-                        icon: AppIcons.key,
-                        onTap: () => showAppDialog<void>(
-                          context: context,
-                          builder: (_) => _KeysDialog(account: a),
-                        ),
-                      ),
-                    if (person != null && a.role.onlyMySpace)
-                      AppMenuItem(
-                        label: l.grantsTitle,
-                        icon: AppIcons.shieldCheck,
-                        onTap: () => showGrants(context, person),
-                      ),
-                    if (!isMe)
-                      AppMenuItem(
-                        label: l.revoke,
-                        icon: AppIcons.userMinus,
-                        destructive: true,
-                        onTap: () => _confirmRevoke(context, ref, a),
-                      ),
-                  ],
-                  builder: (context, toggle) => IconButton(
-                    tooltip: l.moreActions,
-                    icon: Icon(AppIcons.dotsThree, color: Palette.muted),
-                    onPressed: toggle,
+                ],
+                if (!wide) ...[
+                  const SizedBox(height: Space.sm),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 56),
+                    child: role,
                   ),
-                );
-            }
-          },
-        ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -275,10 +332,7 @@ Future<void> _confirmRevoke(
     context: context,
     title: l.revoke,
     message: l.revokeConfirm(a.displayName),
-    actions: [
-      AlertAction(l.revoke, true, destructive: true),
-      AlertAction(l.cancel, false),
-    ],
+    actions: [AlertAction(l.revoke, true, destructive: true)],
   );
   if (ok ?? false) {
     await ref.read(accountRepositoryProvider).revoke(a.uid);
@@ -561,8 +615,16 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           children: [
             Segmented<AccountKind>(
               segments: [
-                Segment(AccountKind.device, l.accountKindDevice),
-                Segment(AccountKind.dashboard, l.accountKindDashboard),
+                Segment(
+                  AccountKind.device,
+                  l.accountKindDevice,
+                  icon: AppIcons.deviceTablet,
+                ),
+                Segment(
+                  AccountKind.dashboard,
+                  l.accountKindDashboard,
+                  icon: AppIcons.desktop,
+                ),
               ],
               value: _kind,
               onChanged: (k) => setState(() {
@@ -628,7 +690,12 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     }
                   }),
                 ),
-                if (_kind == AccountKind.device)
+              ],
+            ),
+            if (_kind == AccountKind.device) ...[
+              const SizedBox(height: Space.m),
+              FieldGroup(
+                children: [
                   TextFormField(
                     controller: _pin,
                     keyboardType: TextInputType.number,
@@ -644,8 +711,9 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                         ? l.pinFormat
                         : null,
                   ),
-              ],
-            ),
+                ],
+              ),
+            ],
             if (_kind == AccountKind.dashboard) ...[
               const SizedBox(height: Space.m),
               FieldGroup(

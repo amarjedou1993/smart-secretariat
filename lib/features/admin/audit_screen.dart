@@ -8,8 +8,6 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -29,19 +27,6 @@ IconData areaIcon(AuditArea a) => switch (a) {
   AuditArea.directory => AppIcons.addressBook,
   AuditArea.accounts => AppIcons.shieldCheck,
   AuditArea.settings => AppIcons.gearSix,
-};
-
-Color areaColor(AuditArea a) => switch (a) {
-  AuditArea.agenda => Palette.gold,
-  AuditArea.reception => Palette.ok,
-  AuditArea.summons => Palette.alert,
-  AuditArea.audiences => Palette.accent,
-  AuditArea.instructions => Palette.info,
-  AuditArea.meetings => Palette.violet,
-  AuditArea.folders => Palette.accent,
-  AuditArea.directory => Palette.accent,
-  AuditArea.accounts => Palette.accent,
-  AuditArea.settings => Palette.muted,
 };
 
 String areaName(AppLocalizations l, AuditArea a) => switch (a) {
@@ -173,18 +158,18 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
     }
     final phone = isPhoneWidth(context);
 
+    final search = SearchField(
+      controller: _search,
+      hint: l.auditSearch,
+      width: phone ? double.infinity : 340,
+      onChanged: (_) => setState(() => _limit = 40),
+    );
+
     return AppShell(
       location: '/admin/audit',
       title: l.navAudit,
       subtitle: l.auditSubtitle,
-      actions: [
-        SearchField(
-          controller: _search,
-          hint: l.auditSearch,
-          width: 340,
-          onChanged: (_) => setState(() => _limit = 40),
-        ),
-      ],
+      actions: phone ? const [] : [search],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
@@ -194,45 +179,42 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Reveal(
-                    child: _TodayStrip(count: today.length, people: actors),
+                  if (phone) PageTools([search]),
+                  Text(
+                    today.isEmpty
+                        ? l.auditTodayCount(0)
+                        : '${l.auditTodayCount(today.length)} '
+                              '${l.auditPeopleCount(actors)}',
+                    style: text.bodyMedium?.copyWith(color: Palette.muted),
                   ),
-                  const SizedBox(height: Space.l),
-                  SizedBox(
-                    height: 44,
-                    child: FadingRow(
-                      children: [
+                  if (phone)
+                    const Padding(padding: EdgeInsets.only(top: 12))
+                  else
+                    const SizedBox(height: Space.sm),
+                  ChipLines(
+                    children: [
+                      _AreaChip(
+                        label: l.auditAll,
+                        selected: _area == null,
+                        onTap: () => setState(() {
+                          _area = null;
+                          _limit = 40;
+                        }),
+                      ),
+                      for (final a in AuditArea.values)
                         _AreaChip(
-                          label: l.auditAll,
-                          icon: AppIcons.squaresFour,
-                          color: Palette.gold,
-                          selected: _area == null,
+                          key: ValueKey('area-${a.name}'),
+                          label: areaName(l, a),
+                          icon: areaIcon(a),
+                          selected: _area == a,
                           onTap: () => setState(() {
-                            _area = null;
+                            _area = _area == a ? null : a;
                             _limit = 40;
                           }),
                         ),
-                        for (final a in AuditArea.values)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: Space.s,
-                            ),
-                            child: _AreaChip(
-                              key: ValueKey('area-${a.name}'),
-                              label: areaName(l, a),
-                              icon: areaIcon(a),
-                              color: areaColor(a),
-                              selected: _area == a,
-                              onTap: () => setState(() {
-                                _area = _area == a ? null : a;
-                                _limit = 40;
-                              }),
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: Space.l),
+                  SizedBox(height: phone ? 16 : Space.l),
                   if (failedEmpty(async))
                     LoadError(onRetry: () => ref.invalidate(auditLogProvider))
                   else if (async.isLoading && !async.hasValue)
@@ -241,33 +223,33 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     EmptyState(
                       icon: AppIcons.clockCounterClockwise,
                       message: l.auditEmpty,
-                      art: EmptyArt.night,
                     )
                   else ...[
                     for (final day in days.entries) ...[
-                      PageHeading(
-                        SectionHeading(
+                      BoxSection(
+                        rows: true,
+                        heading: SectionHeading(
                           label: _dayLabel(context, l, day.key, now),
                           count: day.value.length,
-                        ),
-                      ),
-                      const SizedBox(height: Space.m),
-                      GlassCard(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: phone ? Space.m : Space.card,
-                          vertical: Space.s,
+                          tone: BoxTone.instructions,
+                          icon: AppIconsFill.fileText,
                         ),
                         child: Column(
                           children: [
-                            for (var i = 0; i < day.value.length; i++) ...[
-                              if (i > 0)
-                                Divider(height: 1, color: Palette.stroke),
-                              AuditRow(entry: day.value[i]),
-                            ],
+                            for (final (i, e) in day.value.indexed)
+                              GroupedItem(
+                                index: i,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.m,
+                                  ),
+                                  child: AuditRow(entry: e),
+                                ),
+                              ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Space.l),
+                      SizedBox(height: sectionGap(context, Space.l)),
                     ],
                     if (shown.length > _limit)
                       Center(
@@ -328,66 +310,31 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
   }
 }
 
-/// "12 actions today, by 3 people", with a live dot.
-class _TodayStrip extends StatelessWidget {
-  const _TodayStrip({required this.count, required this.people});
-  final int count;
-  final int people;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return GlassCard(
-      padding: EdgeInsets.all(Space.card),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.clockCounterClockwise, size: 48),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.auditTodayCount(count), style: text.titleLarge),
-                if (count > 0)
-                  Text(l.auditPeopleCount(people), style: text.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _AreaChip extends StatelessWidget {
   const _AreaChip({
     super.key,
     required this.label,
-    required this.icon,
-    required this.color,
+    this.icon,
     required this.selected,
     required this.onTap,
   });
   final String label;
-  final IconData icon;
-  final Color color;
+  final IconData? icon;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      avatar: Icon(icon, size: 16, color: selected ? Palette.onInk : color),
-      label: Text(label),
+    return Choice(
+      label: label,
       selected: selected,
-      showCheckmark: false,
       onSelected: (_) => onTap(),
+      icon: icon,
     );
   }
 }
 
-/// One action: time, area badge, "Who did what", then on what.
+/// One action as one sentence: when, « who did what · on what ».
 class AuditRow extends StatelessWidget {
   const AuditRow({super.key, required this.entry});
   final AuditEntry entry;
@@ -397,58 +344,48 @@ class AuditRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final e = entry;
-    final area = e.action.area;
     final detail = _detail(l, e);
-    final second = [
-      if (e.target.isNotEmpty) isolate(e.target),
-      if (detail != null) isolate(detail),
-    ].join('  ·  ');
-    return Semantics(
-      container: true,
+    return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.sm),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: isPhoneWidth(context)
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             SizedBox(
-              width: 48,
-              child: Padding(
-                padding: const EdgeInsets.only(top: Space.s),
-                child: Text(
-                  hm(context, e.at),
-                  style: text.labelMedium?.copyWith(
-                    color: Palette.muted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              width: isPhoneWidth(context) ? 56 : 48,
+              child: Text(
+                hm(context, e.at),
+                style: text.bodyMedium?.copyWith(
+                  color: Palette.muted,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
-            IconBadge(areaIcon(area), color: areaColor(area), size: 36),
-            const SizedBox(width: Space.sm),
+            if (!isPhoneWidth(context)) ...[
+              IconBadge(areaIcon(e.action.area), size: 34),
+              const SizedBox(width: Space.sm),
+            ],
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
+              child: Text.rich(
+                TextSpan(
+                  children: [
                     TextSpan(
-                      children: [
-                        TextSpan(
-                          text: isolate(officeName(l, e.actorName)),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        TextSpan(text: ' ${auditVerb(l, e.action)}'),
-                      ],
+                      text: isolate(officeName(l, e.actorName)),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Palette.text,
+                      ),
                     ),
-                    style: text.bodyMedium,
-                  ),
-                  if (second.isNotEmpty)
-                    Text(
-                      second,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
-                    ),
-                ],
+                    TextSpan(text: ' ${auditVerb(l, e.action)}'),
+                    if (e.target.isNotEmpty)
+                      TextSpan(text: ' · ${isolate(e.target)}'),
+                    if (detail != null) TextSpan(text: ' · ${isolate(detail)}'),
+                  ],
+                ),
+                style: text.bodyMedium?.copyWith(color: Palette.muted),
               ),
             ),
           ],

@@ -8,7 +8,6 @@ import '../../core/office_text.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -45,7 +44,9 @@ class _Column extends StatelessWidget {
             children: [
               for (final (i, c) in children.indexed)
                 Padding(
-                  padding: EdgeInsets.only(top: i == 0 ? 0 : Space.l),
+                  padding: EdgeInsets.only(
+                    top: i == 0 ? 0 : sectionGap(context),
+                  ),
                   child: Reveal(index: i, child: c),
                 ),
             ],
@@ -73,11 +74,7 @@ class SpeechesScreen extends ConsumerWidget {
       child: _Column(
         children: [
           if (offices.isEmpty)
-            EmptyState(
-              icon: AppIcons.microphoneStage,
-              message: l.speechesNone,
-              art: EmptyArt.night,
-            ),
+            EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone),
           for (final o in offices)
             _OfficeSpeeches(o, named: offices.length > 1),
         ],
@@ -136,11 +133,7 @@ class _OfficeSpeeches extends ConsumerWidget {
         else if (!events.hasValue)
           const SkeletonList(count: 3, height: 112)
         else if (all.isEmpty)
-          EmptyState(
-            icon: AppIcons.microphoneStage,
-            message: l.speechesNone,
-            art: EmptyArt.night,
-          )
+          EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone)
         else ...[
           LayoutBuilder(
             builder: (context, box) {
@@ -160,7 +153,7 @@ class _OfficeSpeeches extends ConsumerWidget {
                     AppIconsFill.checkCircle,
                   ),
               ];
-              if (box.maxWidth >= 880 && parts.length > 1) {
+              if (box.maxWidth >= 760 && parts.length > 1) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -172,7 +165,7 @@ class _OfficeSpeeches extends ConsumerWidget {
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.l,
+                spacing: sectionGap(context),
                 children: parts,
               );
             },
@@ -217,18 +210,34 @@ class _ByDay extends StatelessWidget {
       children: [
         for (final (i, d) in days.keys.indexed) ...[
           EventDay(day: d, first: i == 0),
-          for (final run in _runs(days[d]!))
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: run.first.isBusyOnly
-                  ? BusyRow(events: run)
-                  : EventRow(
+          // The day's box, one line an event.
+          Container(
+            decoration: cardDecoration(context),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (n, run) in _runs(days[d]!).indexed) ...[
+                  if (n > 0)
+                    Divider(
+                      height: 1,
+                      indent: Space.m,
+                      endIndent: Space.m,
+                      color: Palette.line,
+                    ),
+                  if (run.first.isBusyOnly)
+                    BusyRow(events: run)
+                  else
+                    EventRow(
                       event: run.first,
                       speech: speechOf[run.first.id],
                       speechKnown: speechKnown,
                       onTap: () => showEventSheet(context, run.first),
                     ),
+                ],
+              ],
             ),
+          ),
         ],
       ],
     );
@@ -295,11 +304,7 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
           else if (async != null && !async.hasValue)
             const SkeletonList(count: 4, height: 96)
           else if (events.isEmpty)
-            EmptyState(
-              icon: AppIcons.calendarBlank,
-              message: l.programmeEmpty,
-              art: EmptyArt.night,
-            )
+            EmptyState(icon: AppIcons.calendarBlank, message: l.programmeEmpty)
           else
             BoxSection(
               heading: SectionHeading(

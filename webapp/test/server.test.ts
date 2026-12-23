@@ -82,7 +82,10 @@ afterEach(() => {
 
 async function enter(over = {}) {
   answers['POST /api/auth/login'] = [200, me(over)];
-  auth.watchUser((u) => (user = u), () => (user = null));
+  auth.watchUser(
+    (u) => (user = u),
+    () => (user = null),
+  );
   await settle();
   await auth.signIn(' a@b.mr ', 'secret');
   answers['GET /api/auth/me'] = [200, me(over)];
@@ -119,7 +122,10 @@ describe('session', () => {
     expect(user).toBeNull();
     asked = [];
     answers['POST /api/auth/logout'] = [204];
-    server().auth.watchUser(() => {}, () => {});
+    server().auth.watchUser(
+      () => {},
+      () => {},
+    );
     await settle();
     expect(asked.map((a) => a.what)).toEqual(['POST /api/auth/logout', 'GET /api/auth/me']);
   });
@@ -148,7 +154,10 @@ describe('live lists', () => {
     await enter();
     answers['GET /api/visits'] = [200, [visit]];
     const seen: Visit[][] = [];
-    const stop = api.visits('minister', day)((v) => seen.push(v), () => {});
+    const stop = api.visits('minister', day)(
+      (v) => seen.push(v),
+      () => {},
+    );
     await settle();
     expect(count('GET /api/visits')).toBe(1);
     // A date is a date; what someone typed stays text.
@@ -169,7 +178,10 @@ describe('live lists', () => {
     await enter();
     let answer: (a: Answer) => void = () => {};
     answers['GET /api/visits'] = () => new Promise<Answer>((ok) => (answer = ok));
-    api.visits('minister', day)(() => {}, () => {});
+    api.visits('minister', day)(
+      () => {},
+      () => {},
+    );
     await settle();
     for (let i = 0; i < 5; i++) sockets.at(-1)!.say('visits');
     answer([200, []]);
@@ -206,7 +218,10 @@ describe('live lists', () => {
   it('connects again after a cut, then reads everything again', async () => {
     await enter();
     answers['GET /api/visits'] = [200, []];
-    api.visits('minister', day)(() => {}, () => {});
+    api.visits('minister', day)(
+      () => {},
+      () => {},
+    );
     await settle();
     sockets.at(-1)!.onclose!({ code: 1006 });
     await vi.advanceTimersByTimeAsync(2000);
@@ -222,8 +237,14 @@ describe('live lists', () => {
       { visits: [{ hostId: 'sg', id: 'v', ticket: 7, status: 'waiting', rank: 1, admittedAt: null }], programme: [], heads: [] },
     ];
     const seen: Visit[][] = [];
-    api.visits('sg', day)((v) => seen.push(v), () => {});
-    api.folders('minister')(() => {}, () => {});
+    api.visits('sg', day)(
+      (v) => seen.push(v),
+      () => {},
+    );
+    api.folders('minister')(
+      () => {},
+      () => {},
+    );
     await settle();
     expect(seen.at(-1)).toMatchObject([{ ticket: 7, visitorName: '' }]);
     expect(count('GET /api/folders')).toBe(0);
@@ -256,6 +277,23 @@ describe('commands', () => {
     await expect(api.editAppointment(a, a)).rejects.toMatchObject({ code: 'stale' });
     expect(asked.at(-1)!.body).toMatchObject({ version: 3 });
   });
+  it('asks for the whole series only when it is one', async () => {
+    await enter();
+    const a = { id: 'a', hostId: 'minister', start: new Date(0), minutes: 30, version: 3 } as Appointment;
+    answers['PUT /api/appointments/a'] = [200, a];
+    await api.editAppointment({ ...a, seriesId: 's' }, a, true);
+    await api.editAppointment(a, a, true);
+    expect(asked.slice(-2).map((x) => x.query.get('scope'))).toEqual(['later', 'one']);
+  });
+  it('sends a VIP’s photo first, for the office that receives them', async () => {
+    await enter();
+    answers['POST /api/files'] = [200, { url: '/api/files/x' }];
+    answers['POST /api/visits'] = [200, {}];
+    const delegation = [{ name: 'Awa Diop', title: null }];
+    await api.registerVisit('sg', { visitorName: 'Hôte', categoryId: 'vip', photo: 'data:image/jpeg;base64,AA==', delegation });
+    expect(asked.at(-2)!.query.toString()).toBe('kind=visit&hostId=sg');
+    expect(asked.at(-1)!.body).toMatchObject({ photo: '/api/files/x', delegation });
+  });
   it('knows when another device took the call', async () => {
     await enter();
     answers['POST /api/calls/c/answer'] = [409, { code: 'wrong-state' }];
@@ -277,9 +315,7 @@ describe('contract', () => {
   });
   const { paths } = JSON.parse(readFileSync('../server/openapi.json', 'utf8')) as { paths: Record<string, object> };
   const known = new Set(
-    Object.entries(paths).flatMap(([path, verbs]) =>
-      Object.keys(verbs).map((v) => `${v} ${path.replace(/\{[^}]*\}/g, '{}')}`),
-    ),
+    Object.entries(paths).flatMap(([path, verbs]) => Object.keys(verbs).map((v) => `${v} ${path.replace(/\{[^}]*\}/g, '{}')}`)),
   );
   it("only asks what the server's contract offers", () => {
     expect(used.length).toBeGreaterThan(80);

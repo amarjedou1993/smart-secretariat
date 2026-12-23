@@ -31,6 +31,7 @@ import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../directory/directory_screen.dart' show showPersonDetails;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
+import '../../app/summons.dart';
 import '../reception/availability.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
@@ -229,9 +230,10 @@ class WelcomeScreen extends ConsumerWidget {
                     name: firstName,
                     now: now,
                     initials: user?.initials ?? '',
+                    plain: isAdmin,
                   ),
                 ),
-                const SizedBox(height: Space.m),
+                const SizedBox(height: 20),
               ] else ...[
                 Reveal(
                   child: _HeroBanner(
@@ -270,15 +272,24 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                   if (stats.any((s) => s.$4 == '/instructions')) ...[
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
                     const Reveal(index: 4, child: _InstructionsBox()),
                   ],
                   if (stats.any((s) => _isOtherTile(s.$4))) ...[
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
                     ToneTileRow(
                       tiles: [
                         for (final s in stats)
                           if (_isOtherTile(s.$4)) _phoneTile(context, ref, s),
+                        if ((role?.canSummon ?? false) && shown('/summons'))
+                          _phoneTile(context, ref, (
+                            AppIconsFill.megaphoneSimple,
+                            (ref.watch(officeSummonsProvider).value ?? const [])
+                                .where((s) => s.isOpen)
+                                .length,
+                            l.navSummons,
+                            '/summons',
+                          )),
                       ],
                     ),
                   ],
@@ -290,7 +301,7 @@ class WelcomeScreen extends ConsumerWidget {
                     children: [
                       for (final row in _statRows(
                         stats.length,
-                        page.maxWidth >= 900 ? stats.length : 3,
+                        page.maxWidth >= 760 ? stats.length : 3,
                       )) ...[
                         if (row.first > 0) SizedBox(height: Space.sm),
                         Row(
@@ -326,20 +337,9 @@ class WelcomeScreen extends ConsumerWidget {
                       onAction: () => context.go('/agenda'),
                     ),
                     child: upcoming.isEmpty
-                        ? GlassCard(
-                            padding: EdgeInsets.all(Space.l),
-                            child: Row(
-                              children: [
-                                IconBadge(AppIcons.coffee),
-                                const SizedBox(width: Space.m),
-                                Expanded(
-                                  child: Text(
-                                    l.noMoreToday,
-                                    style: text.bodyLarge,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        ? EmptyState(
+                            icon: AppIcons.sunHorizon,
+                            message: l.noMoreToday,
                           )
                         : LayoutBuilder(
                             builder: (context, list) => SizedBox(
@@ -361,14 +361,13 @@ class WelcomeScreen extends ConsumerWidget {
                                   width: phone
                                       ? page.maxWidth * .8
                                       : math.max(
-                                          260,
+                                          220,
                                           (list.maxWidth - 2 * Space.m) / 3,
                                         ),
                                   child: _UpcomingCard(
                                     appointment: upcoming[i],
                                     category: catMap[upcoming[i].categoryId],
                                     now: now,
-                                    first: i == 0,
                                     // That appointment, not the whole agenda.
                                     onTap: () => showAppointmentDetails(
                                       context,
@@ -392,9 +391,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final cols = box.maxWidth >= 1100
-                            ? 4
-                            : (box.maxWidth >= 700 ? 3 : 2);
+                        final cols = box.maxWidth >= 1100 ? 4 : 2;
                         const gap = 14.0;
                         final w = (box.maxWidth - gap * (cols - 1)) / cols;
                         return Wrap(
@@ -422,76 +419,78 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: phone ? Space.sm : Space.xl),
-                BoxSection(
-                  heading: _SectionTitle(
-                    tone: BoxTone.people,
-                    icon: AppIconsFill.usersThree,
-                    title: l.recentlyAdded,
-                    action: l.seeAll,
-                    onAction: () => context.go('/directory'),
-                  ),
-                  child: SizedBox(
-                    height: MediaQuery.textScalerOf(context).scale(56) + 80,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: people.length,
-                      itemBuilder: (context, i) {
-                        final p = people[i];
-                        final ar =
-                            Localizations.localeOf(context).languageCode ==
-                            'ar';
-                        return SizedBox(
-                          width: 104,
-                          child: Pressable(
-                            radius: Radii.inner,
-                            semanticLabel: p.fullName,
-                            // Straight to this person's card, not the list.
-                            onTap: () => showPersonDetails(
-                              context,
-                              p,
-                              directorates[p.directorateId],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.xs,
+                if (!phone) ...[
+                  SizedBox(height: Space.xl),
+                  BoxSection(
+                    heading: _SectionTitle(
+                      tone: BoxTone.people,
+                      icon: AppIconsFill.usersThree,
+                      title: l.recentlyAdded,
+                      action: l.seeAll,
+                      onAction: () => context.go('/directory'),
+                    ),
+                    child: SizedBox(
+                      height: MediaQuery.textScalerOf(context).scale(56) + 80,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: people.length,
+                        itemBuilder: (context, i) {
+                          final p = people[i];
+                          final ar =
+                              Localizations.localeOf(context).languageCode ==
+                              'ar';
+                          return SizedBox(
+                            width: 104,
+                            child: Pressable(
+                              radius: Radii.inner,
+                              semanticLabel: p.fullName,
+                              // Straight to this person's card, not the list.
+                              onTap: () => showPersonDetails(
+                                context,
+                                p,
+                                directorates[p.directorateId],
                               ),
-                              child: Column(
-                                children: [
-                                  GoldAvatar(
-                                    initials: p.initials,
-                                    photo: photoProvider(p.photoUrl),
-                                    size: 64,
-                                  ),
-                                  const SizedBox(height: Space.s),
-                                  Text(
-                                    isolate(p.fullName),
-                                    maxLines: 2,
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.titleSmall?.copyWith(
-                                      height: 1.25,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.xs,
+                                ),
+                                child: Column(
+                                  children: [
+                                    GoldAvatar(
+                                      initials: p.initials,
+                                      photo: photoProvider(p.photoUrl),
+                                      size: 64,
                                     ),
-                                  ),
-                                  Text(
-                                    ar ? p.titleAr : p.titleFr,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.bodySmall?.copyWith(
-                                      fontSize: 11,
+                                    const SizedBox(height: Space.s),
+                                    Text(
+                                      isolate(p.fullName),
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleSmall?.copyWith(
+                                        height: 1.25,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    Text(
+                                      ar ? p.titleAr : p.titleFr,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodySmall?.copyWith(
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ],
           );
@@ -512,7 +511,7 @@ class _SectionTitle extends StatelessWidget {
     this.quiet = false,
   });
 
-  /// The link is a plain grey figure, as « 6 rendez-vous ».
+  /// The link is a plain figure without an arrow, as « 6 rendez-vous ».
   final bool quiet;
   final BoxTone? tone;
   final IconData? icon;
@@ -534,7 +533,7 @@ class _SectionTitle extends StatelessWidget {
             ? TextButton(
                 onPressed: onAction,
                 style: TextButton.styleFrom(
-                  foregroundColor: Palette.muted,
+                  foregroundColor: Palette.link,
                   minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: Space.xs),
                   textStyle: Theme.of(context).textTheme.bodySmall,
@@ -634,6 +633,7 @@ class _StatTile extends StatelessWidget {
                         label,
                         style: text.bodyMedium?.copyWith(
                           color: tone.ink,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           height: 1.25,
                         ),
@@ -645,8 +645,8 @@ class _StatTile extends StatelessWidget {
                 ),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? AppIcons.arrowLeft
-                      : AppIcons.arrowRight,
+                      ? AppIcons.caretLeft
+                      : AppIcons.caretRight,
                   size: 16,
                   color: Palette.muted,
                 ),
@@ -665,14 +665,12 @@ class _UpcomingCard extends StatelessWidget {
     required this.appointment,
     required this.category,
     required this.now,
-    required this.first,
     required this.onTap,
   });
 
   final Appointment appointment;
   final VisitorCategory? category;
   final DateTime now;
-  final bool first;
   final VoidCallback onTap;
 
   @override
@@ -689,13 +687,8 @@ class _UpcomingCard extends StatelessWidget {
         decoration: boxed(
           context,
           BoxDecoration(
-            // Mockup: the next one white with a thin amber frame, the
-            // later ones soft grey.
             borderRadius: BorderRadius.circular(Radii.card),
-            border: first
-                ? Border.all(color: Palette.accent, width: 1.5)
-                : null,
-            color: first ? Palette.card : Palette.inner,
+            color: Palette.card,
           ),
         ),
         child: Column(
@@ -708,11 +701,11 @@ class _UpcomingCard extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontFamily: Fonts.sans,
-                    fontSize: 30,
+                    fontSize: 28,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.6,
                     height: 1,
-                    color: first ? Palette.accent : Palette.text,
+                    color: ongoing ? Palette.alert : Palette.text,
                     fontFeatures: const [FontFeature.liningFigures()],
                   ),
                 ),
@@ -736,7 +729,7 @@ class _UpcomingCard extends StatelessWidget {
                       '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
+                      style: text.bodySmall?.copyWith(fontSize: 14),
                     ),
                   ),
                 ],
@@ -749,7 +742,7 @@ class _UpcomingCard extends StatelessWidget {
               a.organisation ?? a.subject ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.bodySmall,
+              style: text.bodySmall?.copyWith(fontSize: 14),
             ),
             const SizedBox(height: 12),
             Row(
@@ -875,37 +868,54 @@ class _HeroBanner extends ConsumerWidget {
     // figures on the other side; the bell beside it.
     return LayoutBuilder(
       builder: (context, box) {
-        final wide = box.maxWidth >= 760;
+        final wide = box.maxWidth >= 700;
+        final upright = MediaQuery.sizeOf(context).width < 1000;
         final words = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              date[0].toUpperCase() + date.substring(1),
-              style: text.bodyLarge?.copyWith(
-                color: Palette.muted,
-                fontWeight: FontWeight.w500,
+            // The super-admin works for the whole office: no day, no clock.
+            if (subtitle == null) ...[
+              Text(
+                date[0].toUpperCase() + date.substring(1),
+                style: text.bodyMedium?.copyWith(
+                  color: Palette.muted,
+                  fontSize: 15,
+                  height: 1.3,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            const SizedBox(height: Space.s),
+              const SizedBox(height: Space.s),
+            ],
             Text(
               greeting,
               style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                fontSize: !upright || !wide
+                    ? null
+                    : subtitle == null
+                    ? 40
+                    : 28,
               ),
             ),
-            const SizedBox(height: Space.sm),
+            SizedBox(height: subtitle == null ? Space.sm : Space.xs),
             if (subtitle != null)
               Text(
                 subtitle!,
-                style: text.bodyLarge?.copyWith(color: Palette.muted),
+                style: text.bodyMedium?.copyWith(
+                  color: Palette.muted,
+                  fontSize: 15,
+                  height: 1.3,
+                ),
               )
             else
               const MinisterAvailability(large: true),
           ],
         );
         return Padding(
-          padding: const EdgeInsets.only(top: Space.s),
+          padding: EdgeInsets.only(
+            top: upright || subtitle != null ? 0 : Space.xl2,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -914,8 +924,17 @@ class _HeroBanner extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const HeaderTools(),
-                  if (wide) ...[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const HeaderTools(),
+                      if (upright && subtitle == null) ...[
+                        const SizedBox(width: Space.s),
+                        const UserDot(),
+                      ],
+                    ],
+                  ),
+                  if (wide && subtitle == null) ...[
                     const SizedBox(height: Space.sm),
                     Text(hhmm, style: _clock(46)),
                   ],
@@ -952,8 +971,12 @@ class PhoneHomeTop extends ConsumerWidget {
     required this.name,
     required this.now,
     required this.initials,
+    this.plain = false,
   });
 
+  /// The super-admin works for the whole office: no day, no presence, no
+  /// portrait above the greeting.
+  final bool plain;
   final String greeting;
   final String name;
   final DateTime now;
@@ -973,38 +996,40 @@ class PhoneHomeTop extends ConsumerWidget {
       fontSize: 26,
       height: 1.15,
       fontWeight: FontWeight.w700,
-      letterSpacing: rtl ? null : -.6,
+      letterSpacing: rtl ? null : -.35,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: MinisterAvailability(),
-              ),
+            Expanded(
+              child: plain
+                  ? const SizedBox.shrink()
+                  : const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: MinisterAvailability(),
+                    ),
             ),
             const SizedBox(width: Space.s),
             const HeaderTools(),
-            const SizedBox(width: Space.s),
-            GoldAvatar(initials: initials, size: 44),
+            if (!plain) ...[const SizedBox(width: Space.xs), const UserDot()],
           ],
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xs, Space.m, Space.xs, 0),
+          padding: EdgeInsets.fromLTRB(Space.xs, plain ? 10 : 12, Space.xs, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                date,
-                style: text.labelMedium?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Palette.muted,
+              if (!plain)
+                Text(
+                  date,
+                  style: text.labelMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: Palette.muted,
+                  ),
                 ),
-              ),
               // One line whenever it fits.
               Text(
                 name.isEmpty
@@ -1039,8 +1064,8 @@ Widget _phoneTile(
 ) {
   final (icon, value, label, path) = stat;
   final l = AppLocalizations.of(context);
-  final small = Theme.of(context).textTheme.bodySmall
-      ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w500);
+  final small = Theme.of(context).textTheme.bodyMedium
+      ?.copyWith(color: Palette.muted, height: 1.4);
   void open() => context.go(path);
   switch (path) {
     case '/visitors':
@@ -1049,7 +1074,7 @@ Widget _phoneTile(
         label: l.navVisitorsShort,
         tone: BoxTone.waiting,
         icon: icon,
-        value: value,
+        value: '$value',
         unit: l.homeVisitors(value),
         detail: waiting.isEmpty ? null : _Faces(waiting.take(4).toList()),
         onTap: open,
@@ -1063,7 +1088,7 @@ Widget _phoneTile(
         label: l.navFoldersShort,
         tone: BoxTone.folders,
         icon: icon,
-        value: value,
+        value: '$value',
         // The ring is the share of urgent folders.
         side: _Ring(
           part: value == 0 ? 0 : urgent / value,
@@ -1072,13 +1097,37 @@ Widget _phoneTile(
         detail: Text(l.homeUrgentOf(urgent), style: small),
         onTap: open,
       );
+    case '/audiences':
+      final urgent = ref
+          .watch(pendingAudiencesProvider)
+          .where((r) => r.urgent)
+          .length;
+      return ToneTile(
+        label: l.navAudiences,
+        tone: BoxTone.people,
+        icon: icon,
+        value: '$value',
+        detail: Text(
+          urgent > 0 ? l.homeUrgentOf(urgent) : l.statPendingAudiences,
+          style: small,
+        ),
+        onTap: open,
+      );
+    case '/summons':
+      return ToneTile(
+        label: label,
+        tone: BoxTone.progress,
+        icon: icon,
+        value: '$value',
+        detail: Text(l.openSummons, style: small),
+        onTap: open,
+      );
     default:
       return ToneTile(
-        label: path == '/audiences' ? l.navAudiences : label,
-        tone: path == '/audiences' ? BoxTone.people : BoxTone.progress,
+        label: label,
+        tone: BoxTone.progress,
         icon: icon,
-        value: value,
-        detail: path == '/audiences' ? Text(l.statWaiting, style: small) : null,
+        value: '$value',
         onTap: open,
       );
   }
@@ -1094,15 +1143,15 @@ class _Faces extends StatelessWidget {
     label: visits.map((v) => v.visitorName).join(', '),
     excludeSemantics: true,
     child: SizedBox(
-      height: 28,
+      height: 32,
       child: Stack(
         children: [
           for (final (i, v) in visits.indexed)
             PositionedDirectional(
-              start: i * 24.0,
+              start: i * 28.0,
               child: GoldAvatar(
                 initials: initialsOf(v.visitorName),
-                size: 28,
+                size: 32,
                 photo: photoProvider(v.photo),
               ),
             ),
@@ -1120,12 +1169,12 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: 56,
+      dimension: 48,
       child: Padding(
         padding: const EdgeInsets.all(Space.xs),
         child: CircularProgressIndicator(
           value: part,
-          strokeWidth: 8,
+          strokeWidth: 7,
           strokeCap: StrokeCap.round,
           color: color,
           backgroundColor: color.withValues(alpha: .18),
@@ -1149,7 +1198,6 @@ class _ProgrammeBox extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final cats = ref.watch(visitorCategoryMapProvider);
     final shown = items.take(3).toList();
     return BoxSection(
@@ -1167,18 +1215,7 @@ class _ProgrammeBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (shown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.s,
-                Space.m,
-                Space.m,
-              ),
-              child: Text(
-                l.noMoreToday,
-                style: text.bodyLarge?.copyWith(color: Palette.muted),
-              ),
-            ),
+            EmptyState(icon: AppIcons.sunHorizon, message: l.noMoreToday),
           for (final (i, a) in shown.indexed)
             GroupedItem(
               index: i,
@@ -1315,7 +1352,7 @@ class _InstructionsBox extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => context.go('/instructions'),
         child: Container(
-          padding: const EdgeInsets.all(Space.m),
+          padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 17),
           decoration: cardDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1324,6 +1361,7 @@ class _InstructionsBox extends ConsumerWidget {
                 label: l.navInstructions,
                 tone: BoxTone.instructions,
                 icon: AppIconsFill.clipboardText,
+                small: true,
               ),
               const SizedBox(height: Space.sm),
               Row(
@@ -1356,7 +1394,9 @@ class _InstructionsBox extends ConsumerWidget {
                         const SizedBox(height: Space.xs),
                         Text(
                           l.homeInsDetail(late, validate),
-                          style: text.bodySmall?.copyWith(color: Palette.muted),
+                          style: text.bodyMedium?.copyWith(
+                            color: Palette.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -1365,7 +1405,7 @@ class _InstructionsBox extends ConsumerWidget {
                   // The figures beside it say the same in words.
                   ExcludeSemantics(
                     child: SizedBox(
-                      width: 128,
+                      width: 104,
                       child: Column(
                         children: [
                           Row(
@@ -1376,8 +1416,8 @@ class _InstructionsBox extends ConsumerWidget {
                                   child: Column(
                                     children: [
                                       Container(
-                                        width: 12,
-                                        height: due == 0 ? 4 : 40.0 * due / top,
+                                        width: 11,
+                                        height: due == 0 ? 4 : 44.0 * due / top,
                                         clipBehavior: Clip.antiAlias,
                                         alignment: Alignment.bottomCenter,
                                         decoration: BoxDecoration(
@@ -1402,6 +1442,7 @@ class _InstructionsBox extends ConsumerWidget {
                                         name,
                                         style: text.labelSmall?.copyWith(
                                           letterSpacing: 0,
+                                          fontWeight: FontWeight.w500,
                                           color: Palette.muted,
                                         ),
                                       ),

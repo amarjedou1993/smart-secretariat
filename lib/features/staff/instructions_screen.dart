@@ -11,7 +11,6 @@ import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -132,7 +131,6 @@ class InstructionsScreen extends ConsumerWidget {
                     EmptyState(
                       icon: AppIcons.checkCircle,
                       message: l.noOpenInstructions,
-                      art: EmptyArt.night,
                     ),
                   ShowMore<Instruction>(
                     items: items,
@@ -266,21 +264,21 @@ class _Counts extends StatelessWidget {
         label: l.toValidate,
         tone: BoxTone.instructions,
         icon: AppIconsFill.checkCircle,
-        value: toValidate,
+        value: '$toValidate',
       ),
       ToneTile(
         narrow: true,
         label: l.lateSection,
         tone: BoxTone.agenda,
         icon: AppIconsFill.clock,
-        value: late,
+        value: '$late',
       ),
       ToneTile(
         narrow: true,
         label: l.openSection,
         tone: BoxTone.progress,
         icon: AppIconsFill.paperPlaneTilt,
-        value: open,
+        value: '$open',
       ),
     ];
     return ToneTileRow(tiles: tiles, perRow: 3);
@@ -295,6 +293,7 @@ class InstructionCard extends ConsumerWidget {
     required this.instruction,
     required this.decider,
     this.full = false,
+    this.bare = false,
     this.grouped = false,
   });
   final Instruction instruction;
@@ -307,6 +306,9 @@ class InstructionCard extends ConsumerWidget {
   /// True inside the detail sheet. On phones the list shows a light card
   /// (who, what, when, one action) and a tap opens the full one.
   final bool full;
+
+  /// In its own window: no box around it, the facts are in one.
+  final bool bare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -341,7 +343,7 @@ class InstructionCard extends ConsumerWidget {
       await service.report(i, s, note: note);
     }
 
-    final actions = <Widget>[
+    final actions = <PillButton>[
       if (decider && i.status == InstructionStatus.done) ...[
         PillButton(
           label: l.validate,
@@ -351,7 +353,7 @@ class InstructionCard extends ConsumerWidget {
         ),
         PillButton(
           label: l.sendBack,
-          kind: PillKind.outline,
+          kind: PillKind.soft,
           height: 44,
           icon: const Icon(AppIcons.arrowBendUpLeft, size: 18),
           onPressed: () async {
@@ -369,7 +371,7 @@ class InstructionCard extends ConsumerWidget {
       if (decider && i.isOpen)
         PillButton(
           label: l.withdrawInstruction,
-          kind: PillKind.ghost,
+          kind: PillKind.danger,
           height: 40,
           onPressed: () => service.withdrawInstruction(i),
         ),
@@ -463,6 +465,7 @@ class InstructionCard extends ConsumerWidget {
                     decider ? i.toName : officeName(l, i.fromName),
                     style: text.titleSmall?.copyWith(
                       color: Palette.text,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -595,8 +598,117 @@ class InstructionCard extends ConsumerWidget {
         ),
       ),
     );
+    if (bare) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (decider)
+                PersonTap(
+                  person: person,
+                  child: GoldAvatar(
+                    initials: person?.initials ?? '?',
+                    size: 44,
+                    photo: photoProvider(person?.photoUrl),
+                  ),
+                )
+              else
+                IconBadge(AppIcons.clipboardText, color: color, size: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: NameText(
+                  decider ? i.toName : officeName(l, i.fromName),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
+          Align(alignment: AlignmentDirectional.centerStart, child: statusPill),
+          const SizedBox(height: Space.sm),
+          Text(
+            isolate(instructionName(l, i)),
+            style: text.titleLarge?.copyWith(
+              fontSize: 16,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (i.priority != InstructionPriority.normal || i.dueAt != null) ...[
+            const SizedBox(height: Space.s),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.xs,
+              children: [
+                if (i.priority != InstructionPriority.normal)
+                  _Fact(
+                    icon: AppIconsFill.flagBanner,
+                    text: priorityName(l, i.priority),
+                    color: priorityColor(i.priority),
+                  ),
+                if (i.dueAt != null)
+                  _Fact(
+                    icon: AppIcons.calendarBlank,
+                    text: l.dueOn(when(context, i.dueAt!)),
+                    color: late ? Palette.alert : null,
+                  ),
+              ],
+            ),
+          ],
+          if (i.recordings.isNotEmpty) ...[
+            const SizedBox(height: Space.sm),
+            VoiceList(i.recordings),
+          ],
+          if (i.details != null || i.progressNote != null) ...[
+            const SizedBox(height: Space.m),
+            DetailBox(
+              rows: [
+                if (i.details != null)
+                  DetailFact(
+                    label: l.instructionDetails,
+                    value: isolate(i.details!),
+                  ),
+                if (i.progressNote != null)
+                  DetailFact(
+                    label: l.progressNoteTitle,
+                    value: isolate(i.progressNote!),
+                  ),
+              ],
+            ),
+          ],
+          if (i.reviewNote != null &&
+              i.status == InstructionStatus.inProgress) ...[
+            const SizedBox(height: Space.sm),
+            _Note(
+              icon: AppIcons.arrowBendUpLeft,
+              text: l.sentBackLabel(i.reviewNote!),
+              color: Palette.alert,
+            ),
+          ],
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: Space.m),
+            // The two answers to a finished work stand side by side.
+            if (actions.length == 2 && i.status == InstructionStatus.done)
+              Row(
+                children: [
+                  Expanded(child: _wide(actions[0])),
+                  const SizedBox(width: Space.s),
+                  Expanded(child: _wide(actions[1])),
+                ],
+              )
+            else
+              StackedButtons([
+                for (final a in decider ? actions : actions.reversed) a,
+              ]),
+          ],
+        ],
+      );
+    }
     if (!compact) return card;
-    if (grouped && decider && groupedRows(context)) {
+    if (grouped && decider && isPhoneWidth(context) && groupedRows(context)) {
       return Pressable(
         onTap: () => showInstructionSheet(context, i, decider: decider),
         radius: Radii.inner,
@@ -617,6 +729,58 @@ class InstructionCard extends ConsumerWidget {
       child: card,
     );
   }
+}
+
+/// What is still missing, in red under its field.
+class _Missing extends StatelessWidget {
+  const _Missing(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+      child: Text(text, style: TextStyle(fontSize: 13, color: Palette.alert)),
+    ),
+  );
+}
+
+PillButton _wide(PillButton b) => PillButton(
+  label: b.label,
+  onPressed: b.onPressed,
+  kind: b.kind,
+  icon: b.icon,
+  height: 48,
+  expand: true,
+);
+
+/// A small icon and its word, on the line under a title.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text, this.color});
+  final IconData icon;
+  final String text;
+
+  /// Null: the icon is grey and the word dark.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 16, color: color ?? Palette.muted),
+      const SizedBox(width: Space.xs),
+      Flexible(
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: color ?? Palette.text,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// « mer. 17:00 » within the week around now, « 21 déc. » further away.
@@ -650,12 +814,7 @@ class _InstructionRow extends ConsumerWidget {
     final i = instruction;
     final small = text.bodySmall?.copyWith(fontWeight: FontWeight.w600);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.m,
-        Space.sm,
-        Space.m,
-        Space.sm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -663,11 +822,11 @@ class _InstructionRow extends ConsumerWidget {
             person: person,
             child: GoldAvatar(
               initials: person?.initials ?? '?',
-              size: 40,
+              size: 42,
               photo: photoProvider(person?.photoUrl),
             ),
           ),
-          const SizedBox(width: Space.sm),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -688,6 +847,7 @@ class _InstructionRow extends ConsumerWidget {
                         child: Text(
                           _shortDue(context, due, ref.watch(minuteProvider)),
                           style: text.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
                             color: late ? Palette.alert : Palette.muted,
                           ),
                         ),
@@ -700,25 +860,43 @@ class _InstructionRow extends ConsumerWidget {
                   instructionName(l, i),
                   maxLines: 2,
                   style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
+                    fontWeight: Weights.name,
+                    height: 1.35,
                   ),
                 ),
-                if (i.recordings.isNotEmpty) ...[
+                if (i.recordings.isNotEmpty ||
+                    i.priority != InstructionPriority.normal) ...[
                   const SizedBox(height: Space.s),
-                  VoiceList(i.recordings, short: true),
-                ],
-                if (i.priority != InstructionPriority.normal) ...[
-                  const SizedBox(height: Space.s),
-                  Pill(
-                    label: priorityName(l, i.priority),
-                    icon: AppIconsFill.circle,
-                    color: priorityColor(i.priority),
-                    filled: true,
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: [
+                      if (i.priority != InstructionPriority.normal)
+                        Pill(
+                          label: priorityName(l, i.priority),
+                          icon: AppIconsFill.circle,
+                          color: priorityColor(i.priority),
+                        ),
+                      // How long there is to listen to; the player is one
+                      // tap away, in the instruction.
+                      if (i.recordings.isNotEmpty)
+                        Pill(
+                          label: clock(
+                            Duration(
+                              seconds: i.recordings.fold(
+                                0,
+                                (sum, r) => sum + r.seconds,
+                              ),
+                            ),
+                          ),
+                          icon: AppIcons.microphone,
+                          plain: true,
+                        ),
+                    ],
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
-                  const SizedBox(height: Space.sm),
+                  const SizedBox(height: Space.s),
                   Wrap(
                     spacing: Space.s,
                     children: [
@@ -752,9 +930,10 @@ Future<void> showInstructionSheet(
   }
   await showDetailSheet<void>(
     context: context,
+    title: AppLocalizations.of(context).instructionDetailTitle,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.m),
-      child: _LiveInstruction(initial: initial, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      child: _LiveInstruction(initial: initial, decider: decider, bare: true),
     ),
   );
 }
@@ -762,15 +941,20 @@ Future<void> showInstructionSheet(
 /// The pane content beside a split list.
 Widget instructionPane(Instruction item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: Space.xl),
-      child: _LiveInstruction(initial: item, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      child: _LiveInstruction(initial: item, decider: decider, bare: true),
     );
 
 /// The full card, kept live so actions update it.
 class _LiveInstruction extends ConsumerWidget {
-  const _LiveInstruction({required this.initial, required this.decider});
+  const _LiveInstruction({
+    required this.initial,
+    required this.decider,
+    this.bare = false,
+  });
   final Instruction initial;
   final bool decider;
+  final bool bare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -779,7 +963,12 @@ class _LiveInstruction extends ConsumerWidget {
     );
     final i =
         list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
-    return InstructionCard(instruction: i, decider: decider, full: true);
+    return InstructionCard(
+      instruction: i,
+      decider: decider,
+      full: true,
+      bare: bare,
+    );
   }
 }
 
@@ -818,25 +1007,33 @@ Future<String?> askNote(
   BuildContext context, {
   required String title,
   required String hint,
+  String? label,
   required IconData icon,
   required String action,
 }) => showAppDialog<String>(
   context: context,
   barrierColor: Palette.scrim,
-  builder: (context) =>
-      _NoteDialog(title: title, hint: hint, icon: icon, action: action),
+  builder: (context) => _NoteDialog(
+    title: title,
+    label: label ?? hint,
+    hint: label == null ? null : hint,
+    icon: icon,
+    action: action,
+  ),
 );
 
 /// Owns its text controller, so the field outlives the closing animation.
 class _NoteDialog extends StatefulWidget {
   const _NoteDialog({
     required this.title,
+    required this.label,
     required this.hint,
     required this.icon,
     required this.action,
   });
   final String title;
-  final String hint;
+  final String label;
+  final String? hint;
   final IconData icon;
   final String action;
 
@@ -865,15 +1062,21 @@ class _NoteDialogState extends State<_NoteDialog> {
       ),
       PillButton(
         label: widget.action,
+        icon: Icon(widget.icon, size: 18),
         onPressed: () => Navigator.of(context).pop(_c.text),
       ),
     ],
     child: TextField(
       controller: _c,
-      autofocus: true,
-      minLines: 2,
-      maxLines: 4,
-      decoration: InputDecoration(labelText: widget.hint),
+      minLines: 3,
+      maxLines: 5,
+      maxLength: 500,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+        alignLabelWithHint: true,
+        counterText: '',
+      ),
     ),
   );
 }
@@ -907,6 +1110,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
   var _voices = const <VoiceNote>[];
   bool _recording = false;
   bool _busy = false;
+  bool _tried = false;
 
   @override
   void dispose() {
@@ -922,29 +1126,28 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff) p,
     ];
-    final ready =
-        (_title.text.trim().isNotEmpty || _voices.isNotEmpty) &&
-        _to.isNotEmpty &&
-        !_recording &&
-        !_busy;
+    final nothing = _title.text.trim().isEmpty && _voices.isEmpty;
     // Spoken: who it is for comes right after the voice; writing is extra.
     final written = [
       TextField(
         controller: _title,
-        autofocus: !widget.spoken,
+        autofocus: !widget.spoken && !isPhoneWidth(context),
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
           labelText: _voices.isEmpty && !widget.spoken
               ? l.instructionTitle
               : l.instructionTitleOptional,
           hintText: l.instructionTitleHint,
+          errorText: _tried && nothing && !widget.spoken
+              ? l.errInstruction
+              : null,
         ),
       ),
       const SizedBox(height: Space.m),
       TextField(
         controller: _details,
-        minLines: 2,
-        maxLines: 4,
+        minLines: 3,
+        maxLines: 5,
         decoration: InputDecoration(labelText: l.instructionDetails),
       ),
     ];
@@ -961,8 +1164,11 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         PillButton(
           label: l.send,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
-          onPressed: ready
-              ? () async {
+          onPressed: _busy || _recording
+              ? null
+              : () async {
+                  setState(() => _tried = true);
+                  if (nothing || _to.isEmpty) return;
                   setState(() => _busy = true);
                   await ref
                       .read(staffServiceProvider)
@@ -988,8 +1194,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                     l.instructionSent,
                     icon: AppIcons.paperPlaneTilt,
                   );
-                }
-              : null,
+                },
         ),
       ],
       child: Column(
@@ -1001,6 +1206,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
             onChanged: (n) => setState(() => _voices = n),
             onRecording: (on) => setState(() => _recording = on),
           ),
+          if (_tried && nothing && widget.spoken) _Missing(l.errVoice),
           const SizedBox(height: Space.m),
           if (!widget.spoken) ...[...written, const SizedBox(height: Space.l)],
           FormLabel(l.recipients),
@@ -1012,6 +1218,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
               () => _to.contains(p.id) ? _to.remove(p.id) : _to.add(p.id),
             ),
           ),
+          if (_tried && _to.isEmpty) _Missing(l.errRecipients),
           const SizedBox(height: Space.l),
           FormLabel(l.priorityLabel),
           const SizedBox(height: Space.s),

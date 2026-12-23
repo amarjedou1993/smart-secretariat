@@ -307,6 +307,13 @@ class FirebaseSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings settings) => _doc.set(settings.toMap());
+
+  @override
+  Stream<DateTime?> watchBackup() => _db
+      .collection('meta')
+      .doc('backup')
+      .snapshots()
+      .map((s) => (s.data()?['at'] as Timestamp?)?.toDate());
 }
 
 class FirebaseOrganRepository implements OrganRepository {

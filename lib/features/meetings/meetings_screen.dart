@@ -14,7 +14,6 @@ import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
@@ -154,9 +153,8 @@ class MeetingsScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 150)
                     else if (all.isEmpty)
                       EmptyState(
-                        icon: AppIcons.usersThree,
+                        icon: AppIcons.usersFour,
                         message: l.noMeetings,
-                        art: EmptyArt.dawn,
                       )
                     else ...[
                       if (live.isNotEmpty)
@@ -211,11 +209,6 @@ class MeetingCard extends ConsumerWidget {
     final m = meeting;
     final live = m.isLive(now);
     final over = m.isOver(now);
-    final accent = m.cancelled
-        ? Palette.muted
-        : live
-        ? _live
-        : Palette.gold;
     final myId = ref.watch(currentUserProvider).value?.personId;
     final me = myId == null ? null : m.inviteeOf(myId);
 
@@ -254,41 +247,25 @@ class MeetingCard extends ConsumerWidget {
           boxShadow: Elevation.card,
         ),
       ),
-      padding: const EdgeInsets.all(Space.card),
+      padding: EdgeInsets.symmetric(
+        horizontal: isInnerBox(context) ? 17 : 21,
+        vertical: isInnerBox(context) ? 17 : 21,
+      ),
       child: Opacity(
-        opacity: m.cancelled || (over && !live) ? .7 : 1,
+        opacity: m.cancelled ? .7 : 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
               children: [
-                // Date tile: the day in large figures, like a calendar leaf.
-                Container(
+                DateLeaf(
                   width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: Space.s),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Radii.field),
-                    color: Palette.inner,
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        latinDigits(DateFormat.MMM(locale).format(m.start))
-                            .toUpperCase(),
-                        style: text.labelSmall?.copyWith(color: accent),
-                      ),
-                      Text(
-                        '${m.start.day}',
-                        style: text.headlineMedium?.copyWith(
-                          color: accent,
-                          height: 1.1,
-                        ),
-                      ),
-                    ],
-                  ),
+                  month: latinDigits(DateFormat.MMM(locale).format(m.start)),
+                  day: m.start.day,
+                  quiet: over && !live,
                 ),
-                const SizedBox(width: Space.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +286,8 @@ class MeetingCard extends ConsumerWidget {
                         m.title,
                         maxLines: 2,
                         style: text.titleLarge?.copyWith(
-                          height: 1.25,
+                          fontWeight: Weights.name,
+                          height: 1.35,
                           decoration: m.cancelled
                               ? TextDecoration.lineThrough
                               : null,
@@ -318,36 +296,39 @@ class MeetingCard extends ConsumerWidget {
                       const SizedBox(height: Space.xs),
                       Text(
                         hmRange(context, m.start, m.end),
-                        style: text.bodySmall,
+                        style: text.bodySmall?.copyWith(height: 1.5),
                       ),
                       if (m.location != null)
                         NameText(
                           m.location!,
                           maxLines: 1,
-                          style: text.bodySmall,
+                          style: text.bodySmall?.copyWith(height: 1.5),
                         ),
                       if (m.organIds.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: Space.xs),
+                          padding: EdgeInsets.zero,
                           child: Row(
                             children: [
                               Icon(
                                 AppIcons.buildings,
-                                size: 14,
-                                color: Palette.muted,
+                                size: 15,
+                                color: Palette.text,
                               ),
-                              const SizedBox(width: Space.xs),
+                              const Padding(
+                                padding: EdgeInsetsDirectional.only(end: 5),
+                              ),
                               Expanded(
                                 child: Text(
                                   [
                                     for (final id in m.organIds)
                                       if (organMap[id] != null)
                                         organMap[id]!.monogram,
-                                  ].join('  ·  '),
+                                  ].join(' · '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: text.bodySmall?.copyWith(
-                                    color: Palette.muted,
+                                    height: 1.5,
+                                    color: Palette.text,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -395,7 +376,7 @@ class _Faces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 34.0;
+    const size = 32.0;
     final shown = meeting.invitees.take(6).toList();
     final more = meeting.invitees.length - shown.length;
     return SizedBox(
@@ -404,7 +385,7 @@ class _Faces extends StatelessWidget {
         children: [
           for (var i = 0; i < shown.length; i++)
             PositionedDirectional(
-              start: i * (size - 10),
+              start: i * 21 - 2,
               child: _Face(
                 invitee: shown[i],
                 person: people[shown[i].personId],
@@ -412,7 +393,7 @@ class _Faces extends StatelessWidget {
             ),
           if (more > 0)
             PositionedDirectional(
-              start: shown.length * (size - 10) + Space.s,
+              start: shown.length * 21 + 14,
               top: Space.s,
               child: Text(
                 '+$more',
@@ -426,7 +407,7 @@ class _Faces extends StatelessWidget {
 }
 
 class _Face extends StatelessWidget {
-  const _Face({required this.invitee, required this.person, this.size = 34});
+  const _Face({required this.invitee, required this.person, this.size = 32});
   final MeetingInvitee invitee;
   final Person? person;
   final double size;
@@ -448,11 +429,11 @@ class _Face extends StatelessWidget {
         ),
       ),
       PositionedDirectional(
-        end: -1,
-        bottom: -1,
+        end: 0,
+        bottom: 0,
         child: Container(
-          width: 13,
-          height: 13,
+          width: 11,
+          height: 11,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: responseColor(invitee.response),
@@ -490,8 +471,8 @@ class _Tally extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(responseIcon(r), size: 14, color: responseColor(r)),
-                    const SizedBox(width: Space.xs),
+                    Icon(responseIcon(r), size: 16, color: responseColor(r)),
+                    const Padding(padding: EdgeInsetsDirectional.only(end: 5)),
                     Text(
                       '${meeting.count(r)}',
                       style: text.labelLarge?.copyWith(color: responseColor(r)),
@@ -642,6 +623,7 @@ Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
   if (openDetail(context, initial.id, (_) => meetingPane(initial))) return;
   await showDetailSheet<void>(
     context: context,
+    title: AppLocalizations.of(context).kindMeeting,
     maxWidth: 600,
     child: _LiveMeeting(initial: initial),
   );
@@ -650,10 +632,7 @@ Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
 /// The pane content beside the split list.
 Widget meetingPane(Meeting m) => Padding(
   padding: const EdgeInsets.only(bottom: Space.l),
-  child: GlassCard(
-    padding: EdgeInsets.zero,
-    child: _LiveMeeting(initial: m),
-  ),
+  child: _LiveMeeting(initial: m),
 );
 
 class _LiveMeeting extends ConsumerWidget {
@@ -699,6 +678,12 @@ class _MeetingDetails extends ConsumerWidget {
         if (p.trim().isNotEmpty) p.trim(),
     ];
 
+    Widget answer(MeetingInvitee i) => Pill(
+      label: responseName(l, i.response),
+      icon: responseIcon(i.response),
+      color: responseColor(i.response),
+    );
+
     return SingleChildScrollView(
       padding: detailPadding(context),
       child: Column(
@@ -729,9 +714,9 @@ class _MeetingDetails extends ConsumerWidget {
           Text(
             isolate(m.title),
             style: text.headlineSmall?.copyWith(
-              fontSize: 21,
-              height: 1.25,
-              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: Space.m),
@@ -740,7 +725,7 @@ class _MeetingDetails extends ConsumerWidget {
               DetailFact(
                 label: l.meetingWhen,
                 value:
-                    '${shortDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
+                    '${longDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
                     '${hmRange(context, m.start, m.end)}',
               ),
               if (m.location != null)
@@ -749,6 +734,13 @@ class _MeetingDetails extends ConsumerWidget {
                 DetailFact(
                   label: l.meetingChair,
                   value: officeName(l, m.createdBy),
+                ),
+              if ([for (final id in m.organIds) ?organMap[id]] case final asked
+                  when asked.isNotEmpty)
+                DetailFact(
+                  label: l.bodiesLabel,
+                  value: [for (final o in asked) ar ? o.nameAr : o.nameFr]
+                      .join('\n'),
                 ),
             ],
           ),
@@ -774,12 +766,12 @@ class _MeetingDetails extends ConsumerWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Palette.gold.withValues(alpha: .14),
+                            color: Palette.innerHigh,
                           ),
                           child: Text(
                             '${i + 1}',
                             style: text.labelMedium?.copyWith(
-                              color: Palette.gold,
+                              color: Palette.muted,
                             ),
                           ),
                         ),
@@ -820,48 +812,33 @@ class _MeetingDetails extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            NameText(i.name, style: text.titleMedium),
+                            NameText(
+                              i.name,
+                              maxLines: 2,
+                              style: text.titleMedium,
+                            ),
                             Text(
                               i.response == MeetingResponse.represented &&
                                       i.delegate != null
                                   ? l.representedBy(i.delegate!)
                                   : (ar ? i.titleAr : i.titleFr),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall,
                             ),
+                            // Beside the list, the answer goes under the
+                            // name.
+                            if (inDetailPane(context)) ...[
+                              const SizedBox(height: Space.xs),
+                              answer(i),
+                            ],
                           ],
                         ),
                       ),
-                      const SizedBox(width: Space.s),
-                      // Phones: the answer as a round badge, so names fit.
-                      if (isPhoneWidth(context))
-                        Tooltip(
-                          message: responseName(l, i.response),
-                          child: Semantics(
-                            label: responseName(l, i.response),
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: responseColor(i.response)
-                                    .withValues(alpha: .14),
-                              ),
-                              child: Icon(
-                                responseIcon(i.response),
-                                size: 16,
-                                color: responseColor(i.response),
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        Pill(
-                          label: responseName(l, i.response),
-                          icon: responseIcon(i.response),
-                          color: responseColor(i.response),
-                        ),
+                      if (!inDetailPane(context)) ...[
+                        const SizedBox(width: Space.s),
+                        answer(i),
+                      ],
                     ],
                   ),
                 ),
@@ -918,54 +895,42 @@ class _MeetingDetails extends ConsumerWidget {
           ],
           if (manage && !m.cancelled && m.closedAt == null) ...[
             const SizedBox(height: Space.m),
-            if (live || over)
+            StackedButtons([
+              if (live || over)
+                PillButton(
+                  label: l.closeMinutes,
+                  icon: const Icon(AppIcons.sealCheck, size: 18),
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    service.close(m);
+                  },
+                ),
+              if (!over)
+                PillButton(
+                  label: l.edit,
+                  kind: PillKind.outline,
+                  icon: const Icon(AppIcons.pencilSimple, size: 18),
+                  onPressed: () {
+                    closeDetail(context);
+                    showMeetingEditor(context, existing: m);
+                  },
+                ),
               PillButton(
-                label: l.closeMinutes,
-                height: 52,
-                icon: const Icon(AppIcons.sealCheck, size: 20),
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  service.close(m);
+                label: l.cancelMeeting,
+                kind: PillKind.danger,
+                onPressed: () async {
+                  final ok = await showAppAlert<bool>(
+                    context: context,
+                    title: l.cancelMeeting,
+                    message: l.cancelMeetingConfirm(m.title),
+                    actions: [
+                      AlertAction(l.cancelMeeting, true, destructive: true),
+                    ],
+                  );
+                  if (ok ?? false) await service.cancel(m);
                 },
               ),
-            if (live || over) const SizedBox(height: Space.s),
-            Row(
-              children: [
-                if (!over)
-                  Expanded(
-                    child: PillButton(
-                      label: l.edit,
-                      kind: live || over ? PillKind.outline : PillKind.gold,
-                      height: 48,
-                      icon: const Icon(AppIcons.pencilSimple, size: 18),
-                      onPressed: () {
-                        closeDetail(context);
-                        showMeetingEditor(context, existing: m);
-                      },
-                    ),
-                  ),
-                if (!over) const SizedBox(width: Space.s),
-                Expanded(
-                  child: PillButton(
-                    label: l.cancelMeeting,
-                    kind: PillKind.ghost,
-                    height: 48,
-                    onPressed: () async {
-                      final ok = await showAppAlert<bool>(
-                        context: context,
-                        title: l.cancelMeeting,
-                        message: l.cancelMeetingConfirm(m.title),
-                        actions: [
-                          AlertAction(l.cancelMeeting, true, destructive: true),
-                          AlertAction(l.back, false),
-                        ],
-                      );
-                      if (ok ?? false) await service.cancel(m);
-                    },
-                  ),
-                ),
-              ],
-            ),
+            ]),
           ],
         ],
       ),
@@ -1044,7 +1009,7 @@ class _DecisionRow extends ConsumerWidget {
                           [
                             isolate(d.personName!),
                             if (d.dueAt != null) when(context, d.dueAt!),
-                          ].join('  ·  '),
+                          ].join(' · '),
                           style: text.bodySmall?.copyWith(color: Palette.muted),
                         ),
                       if (d.instructionId != null)
@@ -1224,7 +1189,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
         children: [
           TextField(
             controller: _title,
-            autofocus: widget.existing == null,
+            autofocus: !isPhoneWidth(context) && widget.existing == null,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.meetingTitleLabel,
@@ -1255,25 +1220,45 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             runSpacing: chipLines(context),
             children: [
               for (final m in _durations)
-                ChoiceChip(
-                  label: Text(duration(l, Duration(minutes: m))),
+                Choice(
+                  label: duration(l, Duration(minutes: m)),
                   selected: _minutes == m,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.onInk : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                   onSelected: (_) => setState(() => _minutes = m),
                 ),
             ],
           ),
           ProtocolTimeNote(start: _start, minutes: _minutes),
           const SizedBox(height: Space.l),
+          TextField(
+            controller: _location,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: l.locationLabel),
+          ),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: chipLines(context),
+            children: [
+              for (final p in places)
+                Choice(
+                  label: p,
+                  selected: _location.text == p,
+                  onSelected: (_) => setState(() => _location.text = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+          ),
+          const SizedBox(height: Space.l),
           Row(
             children: [
               FormLabel(l.participants),
               const SizedBox(width: Space.s),
-              Text('${_to.length}', style: text.labelMedium),
+              if (_to.isNotEmpty)
+                Text('${_to.length}', style: text.labelMedium),
             ],
           ),
           const SizedBox(height: Space.s),
@@ -1299,38 +1284,6 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
               organs: organs,
               selected: _organIds,
               onToggle: _toggleOrgan,
-            ),
-          ],
-          const SizedBox(height: Space.l),
-          TextField(
-            controller: _location,
-            decoration: InputDecoration(
-              labelText: l.locationLabel,
-              prefixIcon: const Icon(AppIcons.mapPin, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: chipLines(context),
-            children: [
-              for (final p in places)
-                ActionChip(
-                  label: Text(p),
-                  onPressed: () => setState(() => _location.text = p),
-                ),
-            ],
-          ),
-          const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
-            onChanged: (v) => setState(() => _urgent = v),
-          ),
-          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-            const SizedBox(height: Space.s),
-            SpeechWantedSwitch(
-              value: _speech,
-              onChanged: (v) => setState(() => _speech = v),
             ),
           ],
           const SizedBox(height: Space.l),
@@ -1380,6 +1333,13 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: Text(l.outsideHint, style: text.bodySmall),
           ),
+          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+            const SizedBox(height: Space.l),
+            SpeechWantedSwitch(
+              value: _speech,
+              onChanged: (v) => setState(() => _speech = v),
+            ),
+          ],
           const SizedBox(height: Space.l),
           TextField(
             controller: _agenda,
@@ -1485,8 +1445,8 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
               TextField(
                 controller: _text,
                 autofocus: true,
-                minLines: 2,
-                maxLines: 4,
+                minLines: 3,
+                maxLines: 5,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.decisionText,
@@ -1568,7 +1528,6 @@ class MyMeetings extends ConsumerWidget {
       for (final m in ref.watch(myMeetingsProvider).value ?? const <Meeting>[])
         if (!m.cancelled && !m.isOver(now)) m,
     ];
-    if (mine.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1582,6 +1541,8 @@ class MyMeetings extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Space.m),
+        if (mine.isEmpty)
+          EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
           pageSize: 3,

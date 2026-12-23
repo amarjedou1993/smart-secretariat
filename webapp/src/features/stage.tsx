@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Icon } from '../ui/glyph';
 import { Dialog, type Tone } from '../ui/kit';
+import { photoUrl } from '../ui/photos';
 
 /**
  * What cannot wait takes the whole screen, like a call on an iPhone: who it
@@ -13,6 +14,8 @@ export function AlertStage({
   title,
   subtitle,
   facts,
+  photo,
+  footer,
   onLater,
   children,
 }: {
@@ -23,17 +26,21 @@ export function AlertStage({
   subtitle?: string | null;
   /** Set apart in a white box. */
   facts?: (string | false | null | undefined)[];
+  /** A portrait in place of the icon. */
+  photo?: string | null;
+  footer?: ReactNode;
   onLater: () => void;
   /** The answers, the first one first. */
   children: ReactNode;
 }) {
+  const url = photoUrl(photo);
   const known = facts?.filter(Boolean) ?? [];
   return (
     <Dialog bare title={kicker} onClose={onLater}>
       <div className={`stage tone-${tone}`} role="alert">
         <div className="stage-who">
           <span className="ring" aria-hidden>
-            <I size={52} />
+            {url ? <img src={url} alt="" /> : <I size={52} />}
           </span>
           <p className="stage-kicker">{kicker}</p>
           <h2 dir="auto">{title}</h2>
@@ -51,6 +58,7 @@ export function AlertStage({
               ))}
             </div>
           )}
+          {footer}
         </div>
         <div className="stage-acts">{children}</div>
       </div>

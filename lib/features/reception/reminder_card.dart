@@ -7,6 +7,7 @@ import '../../app/providers.dart' show clockProvider;
 import '../../app/speeches.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
@@ -98,7 +99,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
     final still = MediaQuery.disableAnimationsOf(context);
 
     final card = Container(
-      padding: const EdgeInsets.all(Space.m),
+      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
       decoration: BoxDecoration(
         color: Palette.floating,
         borderRadius: BorderRadius.circular(Radii.card),
@@ -122,8 +123,9 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                       child: Text(
                         started ? l.reminderNow : l.reminderIn(minutes),
                         style: text.labelLarge?.copyWith(
-                          color: Color.lerp(color, Palette.text, .25),
-                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: color,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -131,14 +133,20 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                     NameText(
                       e.title ?? '',
                       maxLines: 2,
-                      style: text.titleLarge?.copyWith(height: 1.2),
+                      style: text.headlineSmall?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
                       facts([hmRange(context, e.start, e.end), e.location]),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
+                      style: text.bodySmall?.copyWith(
+                        fontSize: isPhoneWidth(context) ? null : 14,
+                      ),
                     ),
                   ],
                 ),
