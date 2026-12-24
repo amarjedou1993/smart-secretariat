@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/widgets/boxes.dart';
 
 import '../../app/admin.dart';
@@ -86,10 +88,12 @@ class MeetingsScreen extends ConsumerWidget {
       for (final m in all)
         if (m.isUpcoming(now)) m,
     ];
-    final past = [
-      for (final m in all.reversed)
-        if (m.isOver(now) || m.cancelled) m,
-    ];
+    final past = ref
+        .watch(clearedProvider)
+        .keep(
+          all.reversed.where((m) => m.isOver(now) || m.cancelled),
+          Clearable.meeting,
+        );
 
     final first = [...live, ...upcoming, ...past].firstOrNull;
     Widget section(
@@ -112,9 +116,12 @@ class MeetingsScreen extends ConsumerWidget {
           pageSize: 6,
           builder: (context, m, i) => GroupedItem(
             index: i,
-            child: SplitSelectable(
-              id: m.id,
-              child: MeetingCard(meeting: m),
+            child: SwipeRow(
+              clear: items == past ? Clearable.meeting(m) : null,
+              child: SplitSelectable(
+                id: m.id,
+                child: MeetingCard(meeting: m),
+              ),
             ),
           ),
         ),

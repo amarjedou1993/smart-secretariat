@@ -62,7 +62,7 @@ abstract class ApiTest {
             truncate files, photo_requests, people, directorates, organs, accounts, enrolment_codes,
               devices, sessions, appointments, visits, notices, summons, presence, audiences,
               instructions, folders, meetings, calls, call_candidates, settings, grants, speeches,
-              folder_steps, reminders_sent, preferences, layouts cascade
+              folder_steps, reminders_sent, preferences, cleared, layouts cascade
             """)
         .update();
     var counts = throttle.getClass().getDeclaredField("counts");

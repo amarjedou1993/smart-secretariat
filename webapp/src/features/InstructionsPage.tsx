@@ -7,16 +7,18 @@ import { type Instruction, isInstructionLate, isInstructionOpen } from '../data/
 import { useI18n } from '../i18n';
 import { Empty, Loaded } from '../ui/kit';
 import { FigureTile } from '../ui/figures';
+import { useKept } from '../ui/Swipe';
 import { Split } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { VoiceCard } from './VoiceCard';
-import { InstructionCard, InstructionDetail, NewInstruction } from './instructions';
+import { clearTask, InstructionCard, InstructionDetail, NewInstruction } from './instructions';
 
 /** What was asked, and where everyone stands. */
 export function InstructionsPage() {
   const { t } = useI18n();
   const live = useInstructions();
   const now = useNow();
+  const kept = useKept();
   const [adding, setAdding] = useState(false);
   const sections = (all: Instruction[]) => [
     {
@@ -44,7 +46,10 @@ export function InstructionsPage() {
       label: t('closedSection'),
       icon: CheckCircleIcon,
       tone: 'ok' as const,
-      items: all.filter((i) => i.status === 'validated'),
+      items: kept(
+        all.filter((i) => i.status === 'validated'),
+        clearTask,
+      ),
     },
   ];
   return (

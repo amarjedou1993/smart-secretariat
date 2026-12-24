@@ -20,6 +20,19 @@ function run(rows: Iterable<Doc>, q: Query): Doc[] {
   return out;
 }
 
+const isMap = (x: unknown): x is Record<string, unknown> =>
+  !!x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype;
+/** As Firestore merges: maps inside maps too. */
+const merged = (a: Record<string, unknown>, b: Record<string, unknown>): Record<string, unknown> => ({
+  ...a,
+  ...Object.fromEntries(
+    Object.entries(b).map(([k, v]) => {
+      const old = a[k];
+      return [k, isMap(v) && isMap(old) ? merged(old, v) : v];
+    }),
+  ),
+});
+
 /** Fictional data kept in the page: demos without a network, and tests. */
 export class MemoryStore implements Store {
   private readonly data = new Map<string, Map<string, Doc>>();
@@ -85,7 +98,7 @@ export class MemoryStore implements Store {
       }
       const base = w.kind === 'set' ? undefined : docs.get(w.id);
       if (w.kind === 'patch' && !base) throw new Error('not-found');
-      docs.set(w.id, { ...base, ...w.data, id: w.id });
+      docs.set(w.id, { ...(w.kind === 'merge' ? merged(base ?? {}, w.data) : { ...base, ...w.data }), id: w.id });
     }
     for (const c of touched) for (const fn of this.listeners.get(c) ?? []) fn();
   }

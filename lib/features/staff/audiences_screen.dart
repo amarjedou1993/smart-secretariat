@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/cleared.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
 import '../folders/folders_screen.dart' show waitedFor;
+import '../../core/widgets/swipe.dart';
 import '../../core/widgets/boxes.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/photo.dart';
@@ -37,10 +39,12 @@ class AudiencesScreen extends ConsumerWidget {
           if (a.urgent != b.urgent) return a.urgent ? -1 : 1;
           return a.createdAt.compareTo(b.createdAt);
         });
-    final answered = [
-      for (final r in all)
-        if (r.status != AudienceStatus.pending) r,
-    ];
+    final answered = ref
+        .watch(clearedProvider)
+        .keep(
+          all.where((r) => r.status != AudienceStatus.pending),
+          Clearable.answer,
+        );
     return AppShell(
       location: '/audiences',
       title: l.audiencesTitle,
@@ -116,11 +120,17 @@ class AudiencesScreen extends ConsumerWidget {
                       ShowMore<AudienceRequest>(
                         items: answered,
                         keyOf: (r) => r.id,
-                        builder: (context, r, _) => Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: SplitSelectable(
-                            id: r.id,
-                            child: AudienceCard(request: r, decider: true),
+                        builder: (context, r, _) => SwipeRow(
+                          clear: Clearable.answer(r),
+                          free: true,
+                          radius: Radii.card,
+                          gapBelow: 14,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: SplitSelectable(
+                              id: r.id,
+                              child: AudienceCard(request: r, decider: true),
+                            ),
                           ),
                         ),
                       ),

@@ -41,6 +41,7 @@ import {
   useAct,
   FactBox,
 } from '../ui/kit';
+import { SwipeRow, useKept } from '../ui/Swipe';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
@@ -490,7 +491,10 @@ function VisitorRow({
   );
 }
 
-function Received({ done }: { done: Visit[] }) {
+const clearVisit = (v: Visit) => ({ kind: 'visit' as const, id: v.id, at: v.admittedAt ?? v.arrivedAt });
+
+function Received({ done: all }: { done: Visit[] }) {
+  const done = useKept()(all, clearVisit);
   const { t, pick, hm } = useI18n();
   const cats = useVisitorCategories().byId;
   return (
@@ -507,14 +511,14 @@ function Received({ done }: { done: Visit[] }) {
             {done.map((v) => {
               const c = cats.get(v.categoryId);
               return (
-                <li key={v.id} className="received">
+                <SwipeRow as="li" key={v.id} className="received" clear={clearVisit(v)}>
                   <CheckIcon size={18} aria-hidden />
                   <span>
                     <b dir="auto">{v.visitorName}</b>{' '}
                     <span className="muted">{facts([v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation])}</span>
                   </span>
                   <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>
-                </li>
+                </SwipeRow>
               );
             })}
           </ul>

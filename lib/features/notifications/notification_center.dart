@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/cleared.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/staff.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
@@ -52,6 +54,14 @@ class NotifItem {
   final PhotoRequest? photo;
   final AudienceRequest? audience;
   final Instruction? instruction;
+
+  /// Out of the bell only: what waits stays on its own page.
+  Clearable get clear => switch (kind) {
+    NotifKind.notice => Clearable.notice(notice!),
+    NotifKind.audience => Clearable.request(audience!),
+    NotifKind.instruction => Clearable.task(instruction!),
+    NotifKind.photo => Clearable.photo(photo!),
+  };
 }
 
 /// Everything for the signed-in person: what waits for an answer first,
@@ -59,9 +69,12 @@ class NotifItem {
 final notificationFeedProvider = Provider<List<NotifItem>>((ref) {
   final role = ref.watch(currentUserProvider).value?.role;
   if (role == null) return const [];
-  final notices = [...ref.watch(noticesProvider).value ?? const <Notice>[]]
-    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  return [
+  final cleared = ref.watch(clearedProvider);
+  final notices = cleared.keep(
+    ref.watch(noticesProvider).value ?? const <Notice>[],
+    Clearable.notice,
+  )..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final items = [
     if (role.handlesAudiences) ...[
       for (final a in ref.watch(pendingAudiencesProvider))
         NotifItem(
@@ -96,6 +109,7 @@ final notificationFeedProvider = Provider<List<NotifItem>>((ref) {
         notice: n,
       ),
   ];
+  return cleared.keep(items, (i) => i.clear);
 });
 
 /// What the bell counts.
@@ -128,7 +142,6 @@ class NoticeBell extends ConsumerStatefulWidget {
 class _NoticeBellState extends ConsumerState<NoticeBell> {
   final _panel = OverlayPortalController();
   final _link = LayerLink();
-  final _group = Object();
 
   void _toggle() {
     HapticFeedback.selectionClick();
@@ -195,7 +208,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
             // 8 under the drawn button, level with its edge.
             offset: Offset(rtl ? 3 : -3, isRoomyScreen(context) ? 9 : 5),
             child: TapRegion(
-              groupId: _group,
+              groupId: undoTapGroup,
               onTapOutside: (_) => _close(),
               child: CallbackShortcuts(
                 bindings: {
@@ -213,7 +226,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
           ),
         ),
         child: TapRegion(
-          groupId: _group,
+          groupId: undoTapGroup,
           child: RoundIconButton(
             bare: widget.bare,
             icon: AppIcons.bellRinging,
@@ -349,14 +362,9 @@ class NotificationList extends ConsumerWidget {
         ? <Widget>[EmptyState(icon: AppIcons.bell, message: l.notifAllClear)]
         : [
             for (final i in items)
-              // Swipe a new notice away once read, as in a phone inbox.
-              SwipeAction(
-                key: ValueKey(i.id),
-                enabled: i.notice != null && i.fresh,
-                label: l.markRead,
-                icon: AppIcons.checks,
-                onSwipe: () =>
-                    ref.read(receptionProvider).markNoticeRead(i.notice!),
+              SwipeRow(
+                clear: i.clear,
+                radius: 14,
                 child: _NotifRow(item: i, onDone: onDone),
               ),
           ];
@@ -420,17 +428,35 @@ class NotificationList extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: page ? 16 : 14),
             child: Divider(height: 1, thickness: 1, color: Palette.border),
           ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: page
-                  ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-                  : const EdgeInsets.fromLTRB(24, 0, 24, 14),
-              child: LinkButton(
-                label: l.soundsTitle,
-                icon: AppIcons.speakerHigh,
-                onPressed: () => showSoundSettings(context),
-              ),
+          Padding(
+            padding: page
+                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                : const EdgeInsets.fromLTRB(24, 0, 24, 14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: LinkButton(
+                    label: l.soundsTitle,
+                    icon: AppIcons.speakerHigh,
+                    onPressed: () => showSoundSettings(context),
+                  ),
+                ),
+                if (items.isNotEmpty)
+                  LinkButton(
+                    label: l.removeAll,
+                    color: Palette.urgent,
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      clearWithUndo(
+                        Overlay.of(context, rootOverlay: true),
+                        ref.read(clearServiceProvider),
+                        l,
+                        [for (final i in items) i.clear],
+                      );
+                    },
+                  ),
+              ],
             ),
           ),
         ],

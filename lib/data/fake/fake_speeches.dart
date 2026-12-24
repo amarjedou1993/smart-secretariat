@@ -160,4 +160,16 @@ class FakePreferenceRepository implements PreferenceRepository {
     _map[uid] = {...sounds};
     _bus.ping();
   }
+
+  final _cleared = <String, Map<String, int>>{};
+
+  @override
+  Stream<Map<String, int>> watchCleared(String uid) =>
+      _bus.watch(() => {...?_cleared[uid]});
+
+  @override
+  Future<void> clear(String uid, Map<String, int> items) async {
+    _cleared[uid] = {...?_cleared[uid], ...items};
+    _bus.ping();
+  }
 }

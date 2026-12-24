@@ -7,6 +7,7 @@ import { useHead } from '../app/words';
 import { isSummonOpen, type Summon } from '../data/models';
 import { useI18n } from '../i18n';
 import { Button, Empty, Loaded, Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
+import { SwipeRow, useKept } from '../ui/Swipe';
 import { PageHeader } from '../ui/tools';
 import { SummonStatusPill, UrgencyPill } from './summons';
 
@@ -34,7 +35,10 @@ export function SummonsPage() {
 function Board({ all }: { all: Summon[] }) {
   const { t } = useI18n();
   const open = all.filter(isSummonOpen);
-  const past = all.filter((s) => !isSummonOpen(s));
+  const past = useKept()(
+    all.filter((s) => !isSummonOpen(s)),
+    clearSummon,
+  );
   return (
     <>
       <section className="part">
@@ -117,17 +121,19 @@ function Open({ summon: s, first }: { summon: Summon; first: boolean }) {
   );
 }
 
+export const clearSummon = (s: Summon) => ({ kind: 'summon' as const, id: s.id, at: s.createdAt });
+
 function Past({ summon: s }: { summon: Summon }) {
   const { hm } = useI18n();
   const person = usePeople().data?.find((p) => p.id === s.toPersonId);
   return (
-    <div className="received">
+    <SwipeRow className="received" clear={clearSummon(s)}>
       {s.toDesk ? <Tile icon={DeskIcon} /> : <Portrait person={person} name={s.toName} />}
       <b className="clip" dir="auto">
         {s.toName}
       </b>
       <time className="end">{hm(s.createdAt)}</time>
       <SummonStatusPill summon={s} />
-    </div>
+    </SwipeRow>
   );
 }

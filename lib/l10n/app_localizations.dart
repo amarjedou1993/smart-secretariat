@@ -2537,6 +2537,24 @@ abstract class AppLocalizations {
   /// **'Tout est à jour'**
   String get notifAllClear;
 
+  /// No description provided for @remove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get remove;
+
+  /// No description provided for @removeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout supprimer'**
+  String get removeAll;
+
+  /// No description provided for @removedToast.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Supprimé} other{{count} supprimés}}'**
+  String removedToast(int count);
+
   /// No description provided for @notifOpen.
   ///
   /// In fr, this message translates to:

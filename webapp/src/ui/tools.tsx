@@ -28,11 +28,12 @@ import { type LookMode, lookModes, useLook } from '../app/look';
 import { useNavPages } from '../app/simple';
 import { useSession } from '../app/session';
 import { instructionName, noticeText } from '../app/words';
-import type { Notice, NoticeKind } from '../data/models';
+import type { AudienceRequest, Instruction, Notice, NoticeKind, PhotoRequest } from '../data/models';
 import { SoundSettings } from '../features/SoundSettings';
 import { useI18n } from '../i18n';
 import { hijriLabel } from '../lib/time';
 import { useMedia } from '../lib/media';
+import { type Clearable, SwipeRow, useClear, useKept } from './Swipe';
 import { Button, Empty, Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
 
 const lookIcons: Record<LookMode, Icon> = {
@@ -132,6 +133,14 @@ const noticeIcons: Record<NoticeKind, [Icon, Tone]> = {
   speechMissing: [FileDashedIcon, 'urgent'],
 };
 
+/** A notice, or the word that something waits: gone from the bell, the thing itself stays on its page. */
+const clears = {
+  notice: (n: Notice) => ({ kind: 'notice' as const, id: n.id, at: n.createdAt }),
+  request: (r: AudienceRequest) => ({ kind: 'request' as const, id: r.id, at: r.createdAt }),
+  task: (i: Instruction) => ({ kind: 'task' as const, id: i.id, at: i.updatedAt ?? i.createdAt }),
+  photo: (p: PhotoRequest) => ({ kind: 'photo' as const, id: p.id, at: p.requestedAt }),
+};
+
 export function Bell() {
   const i18n = useI18n();
   const { t, waited } = i18n;
@@ -139,16 +148,30 @@ export function Bell() {
   const now = useNow();
   const act = useAct();
   const go = useNavigate();
-  const notices = useNotices().data ?? [];
-  const requests = (useAudiences().data ?? []).filter((r) => r.status === 'pending');
-  const done = (useInstructions().data ?? []).filter((i) => i.status === 'done');
-  const photos = usePhotoRequests().data ?? [];
+  const kept = useKept();
+  const clear = useClear();
+  const notices = kept(useNotices().data ?? [], clears.notice);
+  const requests = kept(
+    (useAudiences().data ?? []).filter((r) => r.status === 'pending'),
+    clears.request,
+  );
+  const done = kept(
+    (useInstructions().data ?? []).filter((i) => i.status === 'done'),
+    clears.task,
+  );
+  const photos = kept(usePhotoRequests().data ?? [], clears.photo);
   const unread = notices.filter((n) => !n.read);
   const [sounds, setSounds] = useState(false);
+  const all: Clearable[] = [
+    ...requests.map(clears.request),
+    ...done.map(clears.task),
+    ...photos.map(clears.photo),
+    ...notices.map(clears.notice),
+  ];
   const count = unread.length + requests.length + done.length + photos.length;
 
-  const row = (key: string, icon: Icon, tone: Tone, text: string, since: Date, fresh: boolean, open: () => void) => (
-    <li key={key}>
+  const row = (what: Clearable, icon: Icon, tone: Tone, text: string, since: Date, fresh: boolean, open: () => void) => (
+    <SwipeRow as="li" key={what.id} clear={what}>
       <button type="button" className={`notice ${fresh ? 'unread' : ''}`} onClick={open}>
         <Tile icon={icon} tone={tone} />
         <span>
@@ -156,7 +179,7 @@ export function Bell() {
           <small>{waited(since, now)}</small>
         </span>
       </button>
-    </li>
+    </SwipeRow>
   );
 
   return (
@@ -205,7 +228,7 @@ export function Bell() {
               <ul>
                 {requests.map((r) =>
                   row(
-                    r.id,
+                    clears.request(r),
                     HandWavingIcon,
                     r.urgent ? 'urgent' : 'info',
                     t(r.kind === 'meeting' ? 'notifMeetingRequest' : 'notifAudience', { name: r.fromName }),
@@ -216,7 +239,7 @@ export function Bell() {
                 )}
                 {done.map((i) =>
                   row(
-                    i.id,
+                    clears.task(i),
                     ClipboardTextIcon,
                     'ok',
                     `${t('notifInstructionDone', { name: i.toName })} · ${instructionName(i, i18n)}`,
@@ -226,11 +249,19 @@ export function Bell() {
                   ),
                 )}
                 {photos.map((p) =>
-                  row(p.id, CameraIcon, 'accent', t('notifPhoto', { name: p.personName }), p.requestedAt, true, open('/manage')),
+                  row(
+                    clears.photo(p),
+                    CameraIcon,
+                    'accent',
+                    t('notifPhoto', { name: p.personName }),
+                    p.requestedAt,
+                    true,
+                    open('/manage'),
+                  ),
                 )}
                 {notices
                   .slice(0, 30)
-                  .map((n) => row(n.id, ...noticeIcons[n.kind], noticeText(n, i18n), n.createdAt, !n.read, read(n)))}
+                  .map((n) => row(clears.notice(n), ...noticeIcons[n.kind], noticeText(n, i18n), n.createdAt, !n.read, read(n)))}
               </ul>
               <footer>
                 <button
@@ -244,6 +275,11 @@ export function Bell() {
                   <SpeakerHighIcon size={18} aria-hidden />
                   {t('soundsTitle')}
                 </button>
+                {all.length > 0 && (
+                  <button type="button" className="link clear-all" onClick={() => void clear(all)}>
+                    {t('removeAll')}
+                  </button>
+                )}
               </footer>
             </section>
           );

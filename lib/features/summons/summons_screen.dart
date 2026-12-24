@@ -1,3 +1,5 @@
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/office_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +42,9 @@ class SummonsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final all = ref.watch(officeSummonsProvider).value ?? const <Summon>[];
     final open = all.where((s) => s.isOpen).toList();
-    final past = all.where((s) => !s.isOpen).toList();
+    final past = ref
+        .watch(clearedProvider)
+        .keep(all.where((s) => !s.isOpen), Clearable.summon);
 
     return AppShell(
       location: '/summons',
@@ -109,7 +113,10 @@ class SummonsScreen extends ConsumerWidget {
                       index: i,
                       gap: Space.s,
                       gapAbove: true,
-                      child: SummonCard(summon: s, compact: true),
+                      child: SwipeRow(
+                        clear: Clearable.summon(s),
+                        child: SummonCard(summon: s, compact: true),
+                      ),
                     ),
                 ],
               ),

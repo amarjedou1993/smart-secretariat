@@ -10,6 +10,7 @@ import { addDays, dateValue, fromValues, nextSlot, prayerClash, timeValue } from
 import { Button, Chips, Dialog, Field, SwitchRow, useAct, useSubmit } from '../ui/kit';
 import { PeoplePicker } from '../ui/PeoplePicker';
 import { MeetingWith, RequestFacts } from './audience';
+import { SwipeRow } from '../ui/Swipe';
 import { MomentField } from '../ui/moment';
 
 /** A date and a time, refused during the Friday prayer. */
@@ -220,11 +221,18 @@ function OtherTime({ request: r, onClose }: { request: AudienceRequest; onClose:
   );
 }
 
+export const clearAnswer = (r: AudienceRequest) => ({ kind: 'answer' as const, id: r.id, at: r.createdAt });
+
+/** Still to be answered, or still to come. */
+export const isRequestLive = (r: AudienceRequest, now: Date) =>
+  r.status === 'pending' || r.status === 'proposed' || (r.status === 'accepted' && !!r.scheduledStart && r.scheduledStart > now);
+
 /** One's own request, with what is left to answer. */
 export function MyRequest({ request: r }: { request: AudienceRequest }) {
   const { t, dayTime } = useI18n();
   const { api } = useSession();
   const act = useAct();
+  const now = useNow();
   const [asking, setAsking] = useState(false);
   const confirm = () =>
     void (r.kind === 'meeting' && r.scheduledStart
@@ -232,7 +240,7 @@ export function MyRequest({ request: r }: { request: AudienceRequest }) {
         act(() => api.askAnotherTime(r, r.scheduledStart!, ''), t('audiencePending'))
       : act(() => api.confirmAudience(r), t('audienceAccepted')));
   return (
-    <article className="item-card">
+    <SwipeRow as="article" className="item-card" clear={isRequestLive(r, now) ? undefined : clearAnswer(r)}>
       <h3 dir="auto">{r.subject}</h3>
       <MeetingWith request={r} />
       <RequestFacts request={r} />
@@ -262,6 +270,6 @@ export function MyRequest({ request: r }: { request: AudienceRequest }) {
         </div>
       )}
       {asking && <OtherTime request={r} onClose={() => setAsking(false)} />}
-    </article>
+    </SwipeRow>
   );
 }

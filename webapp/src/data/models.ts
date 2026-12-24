@@ -621,3 +621,12 @@ export const alertTypes = Object.keys(defaultSounds) as AlertType[];
 export const soundNames = ['soft', 'crystal', 'marimba', 'carillon', 'strings', 'call', 'urgent', 'silent'] as const;
 export type SoundName = (typeof soundNames)[number];
 export type Sounds = Record<AlertType, SoundName>;
+
+/**
+ * What a person swiped out of their own lists: `call_x7f` to the time the
+ * thing had then. The record itself stays; it comes back when it changes
+ * later. 0 puts it back.
+ */
+export type Cleared = Record<string, number>;
+export type ClearKind = 'notice' | 'request' | 'answer' | 'task' | 'photo' | 'call' | 'summon' | 'visit' | 'folder' | 'meeting';
+export const clearKey = (kind: ClearKind, id: string) => `${kind}_${id}`;

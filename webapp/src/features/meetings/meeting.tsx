@@ -1,3 +1,4 @@
+import { SwipeRow } from '../../ui/Swipe';
 import { facts } from '../../lib/facts';
 import type { Icon } from '../../ui/glyph';
 import {
@@ -127,6 +128,8 @@ function Faces({ meeting: m }: { meeting: Meeting }) {
   );
 }
 
+export const clearMeeting = (m: Meeting) => ({ kind: 'meeting' as const, id: m.id, at: endOf(m) });
+
 export function MeetingCard({
   meeting: m,
   mine,
@@ -147,7 +150,11 @@ export function MeetingCard({
   const live = isMeetingLive(m, now);
   const over = !live && endOf(m) <= now;
   return (
-    <article className={`item-card ${on ? 'on' : ''} ${live ? 'live' : ''} ${over || m.cancelled ? 'past' : ''}`}>
+    <SwipeRow
+      as="article"
+      className={`item-card ${on ? 'on' : ''} ${live ? 'live' : ''} ${over || m.cancelled ? 'past' : ''}`}
+      clear={over || m.cancelled ? clearMeeting(m) : undefined}
+    >
       <div className="top">
         <Leaf meeting={m} />
         <div>
@@ -182,7 +189,7 @@ export function MeetingCard({
           </Fact>
         </p>
       )}
-    </article>
+    </SwipeRow>
   );
 }
 

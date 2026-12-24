@@ -26,6 +26,7 @@ import type {
   SharedEvent,
   SignFolder,
   Sounds,
+  Cleared,
   Speech,
   StaffCategory,
   Summon,
@@ -235,6 +236,10 @@ export interface Api {
   /** The sound of each kind of alert: it follows the account on every device. */
   sounds(uid: string): Watch<Sounds>;
   saveSounds(uid: string, sounds: Sounds): Promise<void>;
+  /** What this account swiped out of its own lists. */
+  cleared(uid: string): Watch<Cleared>;
+  /** Added to what is already cleared. */
+  clear(uid: string, items: Cleared): Promise<void>;
 
   /** What is addressed to one person of the ministry, or comes from them. */
   myAudiences(uid: string): Watch<AudienceRequest[]>;

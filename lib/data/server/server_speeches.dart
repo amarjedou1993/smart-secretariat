@@ -141,4 +141,15 @@ class ServerPreferenceRepository implements PreferenceRepository {
       _api.put(_path, {
         'sounds': {for (final e in sounds.entries) e.key.name: e.value},
       });
+
+  @override
+  Stream<Map<String, int>> watchCleared(String uid) => _api.watch(
+    {'preferences'},
+    () async => clearedFrom((await _api.get('$_path/cleared') as Map)['items']),
+    empty: const {},
+  );
+
+  @override
+  Future<void> clear(String uid, Map<String, int> items) =>
+      _api.put('$_path/cleared', {'items': items});
 }

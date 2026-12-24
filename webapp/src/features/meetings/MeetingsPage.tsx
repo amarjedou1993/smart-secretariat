@@ -5,14 +5,16 @@ import { useMeetings } from '../../app/data';
 import { endOf, isMeetingLive, type Meeting } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { Empty, Loaded } from '../../ui/kit';
+import { useKept } from '../../ui/Swipe';
 import { Split } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
-import { MeetingCard, MeetingDetail } from './meeting';
+import { clearMeeting, MeetingCard, MeetingDetail } from './meeting';
 import { MeetingEditor } from './MeetingEditor';
 
 export function MeetingsPage() {
   const { t } = useI18n();
   const now = useNow();
+  const kept = useKept();
   const live = useMeetings();
   const [adding, setAdding] = useState(false);
   const past = (m: Meeting) => m.cancelled || endOf(m) <= now;
@@ -49,7 +51,7 @@ export function MeetingsPage() {
                 label: t('pastMeetings'),
                 icon: ClockIcon,
                 tone: 'muted',
-                items: all.filter(past).reverse(),
+                items: kept(all.filter(past), clearMeeting).reverse(),
               },
             ]}
             title={t('webMeeting')}

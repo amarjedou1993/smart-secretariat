@@ -14,6 +14,7 @@ import {
   type Person,
   type SharedEvent,
   type Sounds,
+  type Cleared,
   soundNames,
   type Speech,
   type StaffCategory,
@@ -139,6 +140,12 @@ export function adminCommands(link: ServerLink) {
         ),
       });
     },
+
+    cleared: () =>
+      link.watch<Cleared>(['preferences'], async () => (await link.get<{ items: Cleared }>('/api/preferences/cleared')).items, {
+        empty: {},
+      }),
+    clear: (_, items) => link.put('/api/preferences/cleared', { items }),
 
     // ---- Directory -----------------------------------------------------------------
     people: () =>
