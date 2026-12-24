@@ -308,21 +308,24 @@ function SendBack({ instruction: i, onClose }: { instruction: Instruction; onClo
 
 export function NewInstruction({
   spoken,
+  preset,
   onClose,
 }: {
   /** « Instruction vocale »: the microphone first, writing is optional. */
   spoken?: boolean;
+  /** Understood from a spoken order, to be finished by hand. */
+  preset?: { title: string; to: string[]; urgent: boolean; due: Date | null };
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const { api, office } = useSession();
   const now = useNow();
   const people = useColleagues();
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(preset?.title ?? '');
   const [details, setDetails] = useState('');
-  const [to, setTo] = useState<string[]>([]);
-  const [priority, setPriority] = useState<Instruction['priority']>('normal');
-  const [due, setDue] = useState('');
+  const [to, setTo] = useState<string[]>(preset?.to ?? []);
+  const [priority, setPriority] = useState<Instruction['priority']>(preset?.urgent ? 'urgent' : 'normal');
+  const [due, setDue] = useState(preset?.due ? dateValue(preset.due) : '');
   const [voices, setVoices] = useState<VoiceNote[]>([]);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(false);

@@ -20,6 +20,7 @@ import { Finder } from './Finder';
 import { CallLayer } from '../features/calls';
 import { Alerts } from '../features/alerts';
 import { ChangePassword, FirstPassword } from '../features/ChangePassword';
+import { SpokenButton } from '../features/spoken/SpokenButton';
 import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
 import { useNavPages, useSimpleMode } from './simple';
@@ -357,6 +358,7 @@ export function Shell() {
         <Outlet />
       </main>
       <PhoneTabs onFind={() => setFinding(true)} />
+      <SpokenButton />
       <Alerts />
       <SummonAlert />
       <CallLayer />

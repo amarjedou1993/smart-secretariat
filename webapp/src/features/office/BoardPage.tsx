@@ -40,6 +40,7 @@ import {
 import { Button, Dialog, Menu, RoundButton, Square } from '../../ui/kit';
 import { useHijri, usePageTitle } from '../../ui/tools';
 import { Shrunk, useRoom } from '../../ui/WholeRows';
+import { SpokenButton } from '../spoken/SpokenButton';
 import { Availability, greeting, HeaderTools } from '../home';
 import { boxContent, boxLooks, useBoxAvailable } from './boxes';
 
@@ -370,6 +371,7 @@ function Greeting({ onEdit }: { onEdit: () => void }) {
         </Shrunk>
       </div>
       <Availability />
+      <SpokenButton inBar />
       <Button kind="soft" icon={SquaresFourIcon} onClick={onEdit}>
         {t('boardEdit')}
       </Button>

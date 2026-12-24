@@ -1,0 +1,109 @@
+/* « Parler »: the round button over every page, and the panel that listens. */
+.spoken-button { position: fixed; z-index: 11; inset-inline-end: 28px; inset-block-end: 28px; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tint-fill); color: var(--on-fill); box-shadow: 0 0 0 4px color-mix(in srgb, var(--floating) 80%, transparent), var(--shadow-lift); transition: background 0.15s, scale 0.25s var(--spring); }
+.spoken-button:hover { background: var(--tint-hover); }
+.spoken-button:active { scale: 0.93; }
+@media (max-width: 1023px) {
+  /* Beside the tab bar, as Apple sets a search button apart: it hides nothing. */
+  .spoken-button { inset-inline-end: 16px; inset-block-end: calc(12px + env(safe-area-inset-bottom)); width: 62px; height: 62px; box-shadow: var(--shadow-bar); }
+  .frame:has(> .spoken-button) .tabs { inset-inline-end: 86px; }
+}
+@media (min-width: 664px) and (max-width: 1023px) {
+  .frame:has(> .spoken-button) .tabs { inset-inline: calc(50% - 315px) auto; width: 560px; margin: 0; }
+  .spoken-button { inset-inline: calc(50% + 253px) auto; }
+}
+@media (max-width: 1023px) and (max-height: 520px) { .spoken-button { inset-block-end: calc(8px + env(safe-area-inset-bottom)); width: 50px; height: 50px; } .frame:has(> .spoken-button) .tabs { inset-inline-end: 74px; } }
+@media (min-width: 1024px) { .frame:has(> .spoken-button) .main { padding-block-end: 110px; } }
+/* On the big screen it stands in the top bar, where it covers no box. */
+:root[data-board] .frame > .spoken-button { display: none; }
+:root[data-board] .frame:has(> .spoken-button) .main { padding: 0; }
+.board-top > .spoken-word { flex: none; min-height: 48px; }
+
+/* A card that floats at the foot of the screen, as Siri's. */
+dialog:has(> .spoken) { position: fixed; inset: auto 0 20px; margin: 0 auto; width: min(440px, calc(100vw - 20px)); border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: var(--shadow-lift); max-height: calc(100dvh - 40px); }
+dialog[open]:has(> .spoken) { animation: spoken-in 0.44s var(--glide); }
+@keyframes spoken-in { from { opacity: 0; transform: translateY(60px) scale(0.92); } }
+@media (max-width: 599px) {
+  dialog:has(> .spoken) { inset-block-end: calc(10px + env(safe-area-inset-bottom)); }
+  :root:not([data-look='nuit']) dialog:has(> .spoken) { border: 0; }
+}
+:root[data-board] dialog:has(> .spoken) { width: min(520px, calc(100vw / var(--big) - 40px)); }
+.spoken { display: flex; flex-direction: column; gap: 16px; padding: 14px 16px 18px; min-height: 0; overflow-y: auto; }
+.spoken > * { flex: none; animation: fade 0.28s ease-out; }
+.spoken-top { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline-start: 4px; }
+.spoken-said { flex: 1; min-width: 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+[dir='rtl'] .spoken-said { text-align: right; }
+
+.spoken-words { padding-inline: 4px; text-align: center; }
+.spoken-words h2, .spoken-words > p:not([class]) { font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+[data-at='listening'] .spoken-words { display: grid; align-content: center; min-height: 64px; }
+.spoken-sub { margin-block-start: 4px; color: var(--muted); }
+
+.spoken-wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 64px; }
+.spoken-wave i { width: 5px; height: 6px; border-radius: 9px; background: color-mix(in srgb, var(--tint) calc(100% - var(--i) * 6.6%), var(--violet)); opacity: 0.45; transition: height 0.3s ease, opacity 0.3s; }
+.spoken-wave.on i { height: var(--h); opacity: 1; animation: speak 0.9s ease-in-out calc(var(--i) * -0.13s) infinite alternate; }
+@keyframes speak { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+.spoken-mic { justify-self: center; align-self: center; position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--tint-fill); color: var(--on-fill); transition: background 0.15s; }
+.spoken-mic:hover { background: var(--tint-hover); }
+.spoken-mic::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--tint); animation: ring 1.8s ease-out infinite; }
+.spoken-state { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+.spoken-state::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--badge); animation: breathe-dot 1.4s ease-in-out infinite alternate; }
+@keyframes breathe-dot { to { opacity: 0.35; } }
+
+.spoken-group { display: grid; gap: 8px; }
+.spoken-group h3 { padding-inline: 4px; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.box.spoken-list { margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.spoken-list li + li { border-block-start: 1px solid var(--line); }
+.spoken-list li > * { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; text-align: start; font-weight: 500; line-height: 1.35; }
+.spoken-list button:hover { background: var(--inner); }
+.spoken-list button > span:first-child:not(.portrait, .tile) { flex: 1; min-width: 0; }
+.spoken-list svg:last-child { flex: none; color: var(--placeholder); }
+.spoken-list.people li > * { min-height: 66px; }
+.spoken-list .words { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.spoken-list .words :is(b, small) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.3; }
+.spoken-list .words b { font-weight: 600; }
+.spoken-list .words small { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+.spoken-list time { flex: none; color: var(--muted); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.spoken-list time.tone-urgent { color: var(--urgent); }
+.spoken .spoken-help { display: grid; gap: 18px; flex: 0 1 auto; min-height: 160px; max-height: 52dvh; margin-inline: -16px; padding: 2px 16px 6px; overflow-y: auto; overscroll-behavior: contain; }
+
+.spoken-card { display: grid; justify-items: center; gap: 14px; padding: 4px 8px 6px; text-align: center; }
+.spoken-verb { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--tone, var(--muted)); font-weight: 600; }
+.spoken-words .spoken-verb { margin-block-start: 4px; }
+.spoken-who { display: grid; justify-items: center; gap: 12px; min-width: 0; max-width: 100%; }
+.spoken-who .portrait { width: 84px; height: 84px; }
+.spoken-who .portrait .avatar { font-size: 1.75rem; }
+.spoken-who > div { min-width: 0; max-width: 100%; }
+.spoken .spoken-who :is(h2, p) { text-align: center; }
+.spoken-who .portrait i { inset-block-end: 3px; inset-inline-end: 3px; width: 18px; height: 18px; border: 3px solid var(--sheet); }
+.spoken-who h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.spoken-who p { margin-block-start: 4px; color: var(--muted); line-height: 1.4; text-wrap: balance; }
+.spoken-who p:first-of-type { color: var(--text); font-weight: 500; }
+.spoken-note { text-align: center; color: var(--muted); font-size: 0.9375rem; }
+.spoken-note.err { color: var(--urgent); }
+.spoken-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.spoken-ring { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
+.spoken-ring svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.spoken-ring circle:first-child { opacity: 0.3; }
+.spoken-ring circle:last-child { stroke-dasharray: 1 1; animation: empty 3s linear forwards; }
+@keyframes empty { to { stroke-dashoffset: 1; } }
+.spoken-ring b { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.spoken-message { display: grid; justify-items: center; gap: 6px; padding: 4px 8px 6px; text-align: center; }
+.spoken-message h2 { margin-block-start: 8px; font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.spoken-message p { color: var(--muted); line-height: 1.4; text-wrap: balance; }
+.spoken-typed { display: flex; align-items: center; gap: 10px; }
+.spoken-typed input { flex: 1; min-width: 0; min-height: 50px; padding-inline: 18px; background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-field); }
+.spoken-typed .round { width: 50px; height: 50px; }
+.spoken-typed .round:disabled { background: var(--quiet); border-color: transparent; color: var(--placeholder); }
+
+.spoken-done { display: grid; justify-items: center; gap: 16px; padding: 8px 8px 30px; text-align: center; }
+.spoken-done span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--done-fill); color: var(--on-fill); animation: settle 0.4s var(--spring); }
+.spoken-done h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .spoken-wave.on i, .spoken-mic::before { animation: none; } }
+@media (max-height: 520px) {
+  .spoken { gap: 10px; }
+  [data-at='listening'] :is(.spoken-wave, .spoken-group) { display: none; }
+  .spoken .spoken-help { min-height: 90px; max-height: calc(100dvh - 210px); }
+  .spoken-who { grid-auto-flow: column; align-items: center; }
+  .spoken .spoken-who :is(h2, p) { text-align: start; }
+}

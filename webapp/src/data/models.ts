@@ -469,6 +469,8 @@ export const appModules = [
   'wall',
   'calls',
   'speeches',
+  /** Orders given by voice to the app itself. */
+  'spoken',
 ] as const;
 export type AppModule = (typeof appModules)[number];
 

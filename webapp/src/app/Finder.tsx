@@ -29,12 +29,12 @@ interface Hit {
 }
 
 /** Ctrl K: goes to a page, a person, a folder, a request, today's visitor. */
-export function Finder({ onClose }: { onClose: () => void }) {
+export function Finder({ text = '', onClose }: { text?: string; onClose: () => void }) {
   const i18n = useI18n();
   const { t, pick, hm } = i18n;
   const go = useNavigate();
   const id = useId();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(text);
   const [at, setAt] = useState(0);
   const pages = usePages();
   const has = (path: string) => pages.some((p) => p.path === path);
