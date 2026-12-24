@@ -4555,4 +4555,323 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get personHideHint =>
       'Masquée, la personne disparaît de l\'annuaire ; rien n\'est supprimé.';
+
+  @override
+  String get spokenName => 'Commande vocale';
+
+  @override
+  String get moduleSpoken => 'Commande vocale';
+
+  @override
+  String get moduleSpokenBody =>
+      'Le Ministre et le SG donnent leurs ordres en parlant, en français.';
+
+  @override
+  String get spokenOpen => 'Parler';
+
+  @override
+  String get spokenAsk => 'Que voulez-vous faire ?';
+
+  @override
+  String get spokenListening => 'Je vous écoute';
+
+  @override
+  String get spokenHint => 'Dites par exemple';
+
+  @override
+  String get spokenTyped => 'Écrivez votre demande';
+
+  @override
+  String get spokenStop => 'J\'ai fini de parler';
+
+  @override
+  String get spokenAgain => 'Parler encore';
+
+  @override
+  String get spokenConfirm => 'Confirmer';
+
+  @override
+  String get spokenNow => 'Maintenant';
+
+  @override
+  String spokenIn(int n) {
+    return 'Dans $n s';
+  }
+
+  @override
+  String get spokenCheck => 'C\'est bien cela ?';
+
+  @override
+  String get spokenWhich => 'Lequel ?';
+
+  @override
+  String spokenHeard(String text) {
+    return '« $text »';
+  }
+
+  @override
+  String get spokenUnknown => 'Je n\'ai pas compris';
+
+  @override
+  String get spokenUnknownHint => 'Essayez une de ces phrases.';
+
+  @override
+  String get spokenAll => 'Tout ce que vous pouvez dire';
+
+  @override
+  String get spokenRefused => 'Le micro n\'est pas autorisé';
+
+  @override
+  String get spokenRefusedHint =>
+      'Autorisez-le dans les réglages, ou écrivez votre demande.';
+
+  @override
+  String get spokenOffline => 'La voix n\'est pas disponible';
+
+  @override
+  String get spokenOfflineHint =>
+      'Il faut une connexion internet. Vous pouvez écrire votre demande.';
+
+  @override
+  String get spokenSilence => 'Je n\'ai rien entendu';
+
+  @override
+  String get spokenSilenceHint => 'Touchez le micro et parlez plus près.';
+
+  @override
+  String get spokenNone => 'La voix n\'existe pas sur ce navigateur';
+
+  @override
+  String get spokenNoneHint => 'Utilisez Chrome, ou écrivez votre demande.';
+
+  @override
+  String get spokenOff => 'Cette fonction n\'est pas activée';
+
+  @override
+  String get spokenCall => 'Appeler';
+
+  @override
+  String get spokenSummon => 'Faire venir';
+
+  @override
+  String get spokenSummonUrgent => 'Faire venir, urgent';
+
+  @override
+  String get spokenSummonNow => 'Faire venir tout de suite';
+
+  @override
+  String get spokenWithdraw => 'Annuler la convocation';
+
+  @override
+  String get spokenAdmit => 'Faire entrer';
+
+  @override
+  String get spokenFinish => 'Terminer la visite';
+
+  @override
+  String get spokenAvailable => 'Vous serez disponible';
+
+  @override
+  String get spokenUnavailable => 'Vous serez indisponible';
+
+  @override
+  String get spokenAvailableHint => 'Le secrétariat fait entrer les visiteurs.';
+
+  @override
+  String get spokenUnavailableHint =>
+      'Seules les arrivées VIP et diplomates vous seront signalées.';
+
+  @override
+  String get spokenAdd => 'Nouveau rendez-vous';
+
+  @override
+  String get spokenMove => 'Déplacer le rendez-vous';
+
+  @override
+  String get spokenCancel => 'Annuler le rendez-vous';
+
+  @override
+  String get spokenDecline => 'Refuser la demande';
+
+  @override
+  String get spokenAccept => 'Accepter la demande';
+
+  @override
+  String get spokenInstruct => 'Nouvelle instruction';
+
+  @override
+  String get spokenBring => 'Demander le dossier';
+
+  @override
+  String spokenFrom(String when) {
+    return 'Au lieu de $when';
+  }
+
+  @override
+  String get spokenPickTime => 'Choisir l\'heure';
+
+  @override
+  String spokenDue(String when) {
+    return 'Pour $when';
+  }
+
+  @override
+  String spokenDoneSummon(String name) {
+    return '$name est prévenu';
+  }
+
+  @override
+  String spokenDoneAdmit(String name) {
+    return 'Le secrétariat fait entrer $name';
+  }
+
+  @override
+  String get spokenDoneFinish => 'Visite terminée';
+
+  @override
+  String get spokenDoneWithdraw => 'Convocation annulée';
+
+  @override
+  String get spokenDoneAdd => 'Rendez-vous ajouté';
+
+  @override
+  String get spokenDoneMove => 'Rendez-vous déplacé';
+
+  @override
+  String get spokenDoneCancel => 'Rendez-vous annulé';
+
+  @override
+  String get spokenDoneDecline => 'Demande refusée';
+
+  @override
+  String get spokenDoneInstruct => 'Instruction envoyée';
+
+  @override
+  String get spokenDoneBring => 'Le secrétariat apporte le dossier';
+
+  @override
+  String get spokenDoneAvailable => 'Vous êtes disponible';
+
+  @override
+  String get spokenDoneUnavailable => 'Vous êtes indisponible';
+
+  @override
+  String get spokenNoPerson => 'Je ne trouve pas cette personne';
+
+  @override
+  String get spokenNoWaiting => 'Personne n\'attend';
+
+  @override
+  String get spokenNoVisit => 'Aucune visite en cours';
+
+  @override
+  String get spokenNoAppointment => 'Je ne trouve pas ce rendez-vous';
+
+  @override
+  String get spokenNoRequest => 'Aucune demande à ce nom';
+
+  @override
+  String get spokenNoFolder => 'Je ne trouve pas ce dossier';
+
+  @override
+  String get spokenNoSummon => 'Aucune convocation en cours';
+
+  @override
+  String get spokenNoTime => 'À quelle heure ?';
+
+  @override
+  String get spokenNoWhat => 'Que faut-il lui dire ?';
+
+  @override
+  String get spokenNoTimeHint => 'Dites aussi la nouvelle heure.';
+
+  @override
+  String get spokenNoWhatHint => 'Dites le nom, puis ce qu\'il faut faire.';
+
+  @override
+  String get spokenNoHint => 'Vérifiez le nom et réessayez.';
+
+  @override
+  String spokenCannotSummon(String name) {
+    return '$name ne peut pas être convoqué';
+  }
+
+  @override
+  String get spokenClash => 'C\'est l\'heure de la prière du vendredi';
+
+  @override
+  String spokenWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes attendent',
+      one: '1 personne attend',
+      zero: 'Personne n\'attend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spokenNext => 'Prochain rendez-vous';
+
+  @override
+  String get spokenNextNone => 'Plus de rendez-vous prévu';
+
+  @override
+  String get spokenDayNone => 'Rien de prévu';
+
+  @override
+  String spokenSign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dossiers à signer',
+      one: '1 dossier à signer',
+      zero: 'Rien à signer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spokenTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instructions en cours',
+      one: '1 instruction en cours',
+      zero: 'Aucune instruction en cours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spokenLeft(String time) {
+    return 'dans $time';
+  }
+
+  @override
+  String get spokenSee => 'Ouvrir';
+
+  @override
+  String spokenMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'et $count autres',
+      one: 'et 1 autre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spokenPeople => 'Personnes et visiteurs';
+
+  @override
+  String get spokenAgenda => 'Agenda';
+
+  @override
+  String get spokenWork => 'Travail';
+
+  @override
+  String get spokenMoveAround => 'Se déplacer';
 }

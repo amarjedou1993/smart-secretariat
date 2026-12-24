@@ -4574,4 +4574,328 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get personHideHint =>
       'عند الإخفاء يختفي الشخص من الدليل ولا يُحذف شيء.';
+
+  @override
+  String get spokenName => 'الأوامر الصوتية';
+
+  @override
+  String get moduleSpoken => 'الأوامر الصوتية';
+
+  @override
+  String get moduleSpokenBody =>
+      'يعطي الوزير والأمين العام أوامرهما بالكلام، باللغة الفرنسية.';
+
+  @override
+  String get spokenOpen => 'تحدّث';
+
+  @override
+  String get spokenAsk => 'ماذا تريد؟';
+
+  @override
+  String get spokenListening => 'أنا أستمع، تحدّث بالفرنسية';
+
+  @override
+  String get spokenHint => 'قل مثلاً';
+
+  @override
+  String get spokenTyped => 'اكتب طلبك بالفرنسية';
+
+  @override
+  String get spokenStop => 'انتهيت من الكلام';
+
+  @override
+  String get spokenAgain => 'تحدّث مجددًا';
+
+  @override
+  String get spokenConfirm => 'تأكيد';
+
+  @override
+  String get spokenNow => 'الآن';
+
+  @override
+  String spokenIn(int n) {
+    return 'بعد $n ث';
+  }
+
+  @override
+  String get spokenCheck => 'هل هذا صحيح؟';
+
+  @override
+  String get spokenWhich => 'من تقصد؟';
+
+  @override
+  String spokenHeard(String text) {
+    return '«$text»';
+  }
+
+  @override
+  String get spokenUnknown => 'لم أفهم';
+
+  @override
+  String get spokenUnknownHint => 'جرّب إحدى هذه الجمل.';
+
+  @override
+  String get spokenAll => 'كل ما يمكنك قوله';
+
+  @override
+  String get spokenRefused => 'الميكروفون غير مسموح به';
+
+  @override
+  String get spokenRefusedHint => 'اسمح به في الإعدادات، أو اكتب طلبك.';
+
+  @override
+  String get spokenOffline => 'الصوت غير متاح';
+
+  @override
+  String get spokenOfflineHint => 'يلزم اتصال بالإنترنت. يمكنك كتابة طلبك.';
+
+  @override
+  String get spokenSilence => 'لم أسمع شيئًا';
+
+  @override
+  String get spokenSilenceHint => 'المس الميكروفون وتحدّث عن قرب.';
+
+  @override
+  String get spokenNone => 'الصوت غير متوفر في هذا المتصفح';
+
+  @override
+  String get spokenNoneHint => 'استخدم Chrome، أو اكتب طلبك.';
+
+  @override
+  String get spokenOff => 'هذه الوظيفة غير مفعّلة';
+
+  @override
+  String get spokenCall => 'اتصال';
+
+  @override
+  String get spokenSummon => 'استدعاء';
+
+  @override
+  String get spokenSummonUrgent => 'استدعاء عاجل';
+
+  @override
+  String get spokenSummonNow => 'استدعاء فوري';
+
+  @override
+  String get spokenWithdraw => 'إلغاء الاستدعاء';
+
+  @override
+  String get spokenAdmit => 'إدخال';
+
+  @override
+  String get spokenFinish => 'إنهاء الزيارة';
+
+  @override
+  String get spokenAvailable => 'ستصبح متاحًا';
+
+  @override
+  String get spokenUnavailable => 'ستصبح غير متاح';
+
+  @override
+  String get spokenAvailableHint => 'تُدخل السكرتاريا الزوار.';
+
+  @override
+  String get spokenUnavailableHint =>
+      'لن تُبلَّغ إلا بوصول كبار الشخصيات والدبلوماسيين.';
+
+  @override
+  String get spokenAdd => 'موعد جديد';
+
+  @override
+  String get spokenMove => 'تغيير الموعد';
+
+  @override
+  String get spokenCancel => 'إلغاء الموعد';
+
+  @override
+  String get spokenDecline => 'رفض الطلب';
+
+  @override
+  String get spokenAccept => 'قبول الطلب';
+
+  @override
+  String get spokenInstruct => 'تعليمات جديدة';
+
+  @override
+  String get spokenBring => 'طلب الملف';
+
+  @override
+  String spokenFrom(String when) {
+    return 'بدلاً من $when';
+  }
+
+  @override
+  String get spokenPickTime => 'اختيار الوقت';
+
+  @override
+  String spokenDue(String when) {
+    return 'قبل $when';
+  }
+
+  @override
+  String spokenDoneSummon(String name) {
+    return 'تم إبلاغ $name';
+  }
+
+  @override
+  String spokenDoneAdmit(String name) {
+    return 'السكرتاريا تُدخل $name';
+  }
+
+  @override
+  String get spokenDoneFinish => 'انتهت الزيارة';
+
+  @override
+  String get spokenDoneWithdraw => 'أُلغي الاستدعاء';
+
+  @override
+  String get spokenDoneAdd => 'أُضيف الموعد';
+
+  @override
+  String get spokenDoneMove => 'تغيّر الموعد';
+
+  @override
+  String get spokenDoneCancel => 'أُلغي الموعد';
+
+  @override
+  String get spokenDoneDecline => 'رُفض الطلب';
+
+  @override
+  String get spokenDoneInstruct => 'أُرسلت التعليمات';
+
+  @override
+  String get spokenDoneBring => 'السكرتاريا تحضر الملف';
+
+  @override
+  String get spokenDoneAvailable => 'أنت متاح';
+
+  @override
+  String get spokenDoneUnavailable => 'أنت غير متاح';
+
+  @override
+  String get spokenNoPerson => 'لم أجد هذا الشخص';
+
+  @override
+  String get spokenNoWaiting => 'لا أحد ينتظر';
+
+  @override
+  String get spokenNoVisit => 'لا زيارة جارية';
+
+  @override
+  String get spokenNoAppointment => 'لم أجد هذا الموعد';
+
+  @override
+  String get spokenNoRequest => 'لا طلب بهذا الاسم';
+
+  @override
+  String get spokenNoFolder => 'لم أجد هذا الملف';
+
+  @override
+  String get spokenNoSummon => 'لا استدعاء جاريًا';
+
+  @override
+  String get spokenNoTime => 'في أي وقت؟';
+
+  @override
+  String get spokenNoWhat => 'ماذا نقول له؟';
+
+  @override
+  String get spokenNoTimeHint => 'قل الوقت الجديد أيضًا.';
+
+  @override
+  String get spokenNoWhatHint => 'قل الاسم ثم المطلوب.';
+
+  @override
+  String get spokenNoHint => 'تحقق من الاسم وأعد المحاولة.';
+
+  @override
+  String spokenCannotSummon(String name) {
+    return 'لا يمكن استدعاء $name';
+  }
+
+  @override
+  String get spokenClash => 'هذا وقت صلاة الجمعة';
+
+  @override
+  String spokenWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخصًا ينتظرون',
+      few: '$count أشخاص ينتظرون',
+      two: 'شخصان ينتظران',
+      one: 'شخص واحد ينتظر',
+      zero: 'لا أحد ينتظر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spokenNext => 'الموعد القادم';
+
+  @override
+  String get spokenNextNone => 'لا مواعيد أخرى';
+
+  @override
+  String get spokenDayNone => 'لا شيء مبرمج';
+
+  @override
+  String spokenSign(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملفًا للتوقيع',
+      few: '$count ملفات للتوقيع',
+      two: 'ملفان للتوقيع',
+      one: 'ملف واحد للتوقيع',
+      zero: 'لا شيء للتوقيع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spokenTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعليمة جارية',
+      few: '$count تعليمات جارية',
+      two: 'تعليمتان جاريتان',
+      one: 'تعليمة واحدة جارية',
+      zero: 'لا تعليمات جارية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spokenLeft(String time) {
+    return 'بعد $time';
+  }
+
+  @override
+  String get spokenSee => 'فتح';
+
+  @override
+  String spokenMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count آخرون',
+      two: 'واثنان آخران',
+      one: 'وواحد آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spokenPeople => 'الأشخاص والزوار';
+
+  @override
+  String get spokenAgenda => 'المواعيد';
+
+  @override
+  String get spokenWork => 'العمل';
+
+  @override
+  String get spokenMoveAround => 'التنقل';
 }
