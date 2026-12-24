@@ -1123,18 +1123,7 @@
       }
     }
   },
-  "reportTitle": "Rapport hebdomadaire du cabinet",
-  "reportWeek": "Semaine du {from} au {to}",
-  "@reportWeek": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
+  "reportTitle": "Rapport hebdomadaire",
   "reportKeyFigures": "Chiffres clés",
   "reportWeekMeetings": "Réunions de la semaine",
   "reportLate": "Instructions en retard",

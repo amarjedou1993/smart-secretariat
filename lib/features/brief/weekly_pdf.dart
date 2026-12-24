@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,10 +9,12 @@ import 'package:printing/printing.dart';
 
 import '../../app/admin.dart' show settingsProvider;
 import '../../app/providers.dart' show clockProvider;
-import '../../app/reception.dart' show visitorCategoryMapProvider;
+import '../../app/reception.dart'
+    show officeProvider, visitorCategoryMapProvider;
 import '../../app/weekly_report.dart';
 import '../../core/theme/app_icons.dart';
-import '../../core/office_text.dart' show instructionName;
+import '../../core/office_text.dart' show headOf, instructionName;
+import '../../core/paper_pdf.dart';
 import '../../core/widgets/urgency.dart' show eventKindName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
@@ -23,761 +23,354 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
-// Printed on white paper in the Ivoire look: ink, one amber accent.
-const _green = PdfColor.fromInt(0xFF1C1917);
-const _gold = PdfColor.fromInt(0xFFA16207);
-const _ink = PdfColor.fromInt(0xFF1C1917);
-const _muted = PdfColor.fromInt(0xFF57534E);
-const _rule = PdfColor.fromInt(0xFFE7E5E4);
-const _band = PdfColor.fromInt(0xFFF5F5F4);
-const _alert = PdfColor.fromInt(0xFFB91C1C);
-const _onInkSoft = PdfColor.fromInt(0xFFD6D3D1);
+const _dash = '—';
+const _tickEdge = PdfColor.fromInt(0xFF8E8E93);
 
-final _arabicRun = RegExp(
-  r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
-);
-
-class _Fonts {
-  _Fonts(this.serif, this.sans, this.arabic);
-  final pw.Font serif;
-  final pw.Font sans;
-  final pw.Font arabic;
-
-  static Future<_Fonts> load() async {
-    Future<pw.Font> f(String name) async =>
-        pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
-    return _Fonts(
-      await f('Inter-600.ttf'),
-      await f('Inter-400.ttf'),
-      await f('NotoKufiArabic-400.ttf'),
-    );
-  }
+/// « 45 min », « 1 h 30 », « 2 j 5 h »: the same in both languages.
+String _span(Duration? d) {
+  if (d == null) return _dash;
+  final n = (d.inSeconds / 60).round();
+  if (n < 60) return '$n min';
+  if (n < 1440) return '${n ~/ 60} h ${'${n % 60}'.padLeft(2, '0')}';
+  return '${n ~/ 1440} j ${n % 1440 ~/ 60} h';
 }
 
+DateTime _dayOf(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+String _line(List<String?> parts) =>
+    parts.nonNulls.where((p) => p.isNotEmpty).join(' · ');
+
 /// The cabinet's weekly report as an A4 PDF, French and Arabic side by side:
-/// key figures, the week's meetings, late instructions, the coming week.
+/// key figures, the week's meetings, what is late, the coming week.
 Future<Uint8List> buildWeeklyPdf(
   WeeklyStats s, {
+  required Office office,
   required String ministryFr,
   required String ministryAr,
   required Map<String, VisitorCategory> categories,
 }) async {
-  // Both languages' dates, whatever the interface language.
-  await initializeDateFormatting('fr');
-  await initializeDateFormatting('ar');
-  final fonts = await _Fonts.load();
-  final fr = lookupAppLocalizations(const Locale('fr'));
-  final ar = lookupAppLocalizations(const Locale('ar'));
-  String day(DateTime d, String loc) =>
-      latinDigits(DateFormat.MMMMEEEEd(loc).format(d));
-  String date(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
-  String hm(DateTime d) => DateFormat('HH:mm').format(d);
-  String minutes(Duration? d) => d == null ? '—' : '${d.inMinutes} min';
-  // Signing takes hours or days, not minutes.
-  String span(Duration? d) => d == null
-      ? '—'
-      : d.inHours < 1
-      ? '${d.inMinutes} min'
-      : d.inHours < 48
-      ? '${d.inHours} h'
-      : '${d.inDays} j';
+  final paper = await PdfPaper.load();
+  final PdfPaper(:fr, :ar) = paper;
+  final sunday = DateTime(s.from.year, s.from.month, s.from.day + 6);
+  final weekFr = PdfPaper.daySpan(s.from, sunday, 'fr');
+  final rate = s.onTimeRate;
 
-  final theme = pw.ThemeData.withFont(
-    base: fonts.sans,
-    bold: fonts.sans,
-    fontFallback: [fonts.arabic],
-  );
-
-  pw.Widget arText(String t, {double size = 9, PdfColor color = _ink}) =>
-      pw.Text(
-        t,
-        textDirection: pw.TextDirection.rtl,
-        textAlign: pw.TextAlign.right,
-        style: pw.TextStyle(font: fonts.arabic, fontSize: size, color: color),
-      );
-  // French column; Arabic user text in it still gets a shaped RTL run.
-  pw.Widget frText(String t, {double size = 9, PdfColor color = _ink}) =>
-      _arabicRun.hasMatch(t)
-      ? arText(t, size: size, color: color)
-      : pw.Text(
-          t,
-          style: pw.TextStyle(fontSize: size, color: color),
-        );
-
-  // A section title: French at the start, Arabic at the end, gold rule.
-  pw.Widget section(String f, String a) => pw.Container(
-    margin: const pw.EdgeInsets.only(top: 18, bottom: 8),
-    padding: const pw.EdgeInsets.only(bottom: 4),
-    decoration: const pw.BoxDecoration(
-      border: pw.Border(bottom: pw.BorderSide(color: _gold, width: .8)),
-    ),
-    child: pw.Row(
-      children: [
-        pw.Expanded(
-          child: pw.Text(
-            f,
-            style: pw.TextStyle(font: fonts.serif, fontSize: 15, color: _green),
-          ),
-        ),
-        arText(a, size: 12, color: _green),
-      ],
-    ),
-  );
-
-  pw.Widget none() => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 6),
-    child: pw.Row(
-      children: [
-        pw.Expanded(child: frText(fr.reportNone, color: _muted)),
-        arText(ar.reportNone, color: _muted),
-      ],
-    ),
-  );
-
-  // Key figures: French label, the figure, Arabic label.
-  pw.Widget figure(String f, String value, String a, {bool alert = false}) =>
-      pw.Container(
-        padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-        decoration: const pw.BoxDecoration(
-          border: pw.Border(bottom: pw.BorderSide(color: _rule, width: .5)),
-        ),
-        child: pw.Row(
-          children: [
-            pw.Expanded(flex: 5, child: frText(f, size: 10)),
-            pw.Expanded(
-              flex: 2,
-              child: pw.Text(
-                value,
-                textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(
-                  font: fonts.serif,
-                  fontSize: 15,
-                  color: alert ? _alert : _green,
-                ),
-              ),
-            ),
-            pw.Expanded(flex: 5, child: arText(a, size: 10)),
-          ],
-        ),
-      );
-
-  // A table whose header names each column in both languages.
-  pw.Widget table(
-    List<(String, String)> heads,
-    List<List<String>> rows, {
-    List<int>? flex,
-    Set<int> alertCols = const {},
-  }) {
-    final widths = {
-      for (var i = 0; i < heads.length; i++)
-        i: pw.FlexColumnWidth((flex?[i] ?? 1).toDouble()),
-    };
-    return pw.Table(
-      columnWidths: widths,
-      border: const pw.TableBorder(
-        horizontalInside: pw.BorderSide(color: _rule, width: .5),
-        bottom: pw.BorderSide(color: _rule, width: .5),
-      ),
-      children: [
-        pw.TableRow(
-          decoration: const pw.BoxDecoration(color: _band),
-          children: [
-            for (final (f, a) in heads)
-              pw.Padding(
-                padding: const pw.EdgeInsets.all(5),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    frText(f, size: 8, color: _muted),
-                    arText(a, size: 8, color: _muted),
-                  ],
-                ),
-              ),
-          ],
-        ),
-        for (final r in rows)
-          pw.TableRow(
-            children: [
-              for (var i = 0; i < r.length; i++)
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  // User text (a meeting's title, a name) may be Arabic: it
-                  // needs the Arabic font and a right-to-left run to be
-                  // shaped, or its letters come out cut apart and reversed.
-                  child: _arabicRun.hasMatch(r[i])
-                      ? arText(
-                          r[i],
-                          color: alertCols.contains(i) ? _alert : _ink,
-                        )
-                      : pw.Text(
-                          r[i],
-                          style: pw.TextStyle(
-                            fontSize: 9,
-                            color: alertCols.contains(i) ? _alert : _ink,
-                          ),
-                        ),
-                ),
-            ],
-          ),
-      ],
-    );
+  // Whole days, whatever the hour.
+  pw.Widget late(DateTime since, PaperTone tone) {
+    final days = _dayOf(s.to).difference(_dayOf(since)).inDays;
+    return paper.pill(fr.reportDays(days), ar.reportDays(days), tone);
   }
 
-  // The whole week is named; the figures run from Monday to now.
-  final sunday = s.from.add(const Duration(days: 6));
-  final weekFr = fr.reportWeek(day(s.from, 'fr'), day(sunday, 'fr'));
-  final weekAr = ar.reportWeek(day(s.from, 'ar'), day(sunday, 'ar'));
-  final rate = s.onTimeRate;
-  final generated = '${date(s.to)} ${hm(s.to)}';
-  final today = DateTime(s.to.year, s.to.month, s.to.day);
-
-  final doc = pw.Document(
-    theme: theme,
-    title: '${fr.reportTitle} · $weekFr',
-    author: ministryFr,
+  pw.Widget at(DateTime d, pw.Widget rest) => paper.timed(
+    PdfPaper.hm(d),
+    latinDigits(DateFormat('E dd/MM', 'fr').format(d)),
+    rest,
   );
-  doc.addPage(
-    pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(36, 30, 36, 30),
-      header: (context) => context.pageNumber == 1
-          ? pw.SizedBox()
-          : pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 10),
-              child: pw.Row(
-                children: [
-                  pw.Expanded(
-                    child: frText(
-                      '${fr.reportTitle} · $weekFr',
-                      size: 8,
-                      color: _muted,
-                    ),
-                  ),
-                  arText(ar.reportTitle, size: 8, color: _muted),
-                ],
-              ),
-            ),
-      footer: (context) => pw.Container(
-        padding: const pw.EdgeInsets.only(top: 6),
-        decoration: const pw.BoxDecoration(
-          border: pw.Border(top: pw.BorderSide(color: _rule, width: .5)),
+
+  return paper.document(
+    name: '${fr.reportTitle} · $weekFr',
+    titleFr: fr.reportTitle,
+    titleAr: ar.reportTitle,
+    ministryFr: ministryFr,
+    ministryAr: ministryAr,
+    printedAt: s.to,
+    children: [
+      ...paper.box(firstInset: 11, [
+        paper.days(weekFr, PdfPaper.daySpan(s.from, sunday, 'ar')),
+        paper.about(
+          fr.navGroupCabinet,
+          ar.navGroupCabinet,
+          headOf(fr, office),
+          headOf(ar, office),
         ),
-        child: pw.Row(
-          children: [
-            pw.Expanded(
-              child: frText(
-                'Smart Secretariat · ${fr.reportFooter(generated)}',
-                size: 7,
-                color: _muted,
-              ),
-            ),
-            frText(
-              '${context.pageNumber} / ${context.pagesCount}',
-              size: 7,
-              color: _muted,
-            ),
-            pw.SizedBox(width: 12),
-            arText(ar.reportFooter(generated), size: 7, color: _muted),
-          ],
-        ),
-      ),
-      build: (context) => [
-        // Masthead: the ministry in both languages over the deep green band.
-        pw.Container(
-          padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 16),
-          decoration: const pw.BoxDecoration(
-            color: _green,
-            borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
+      ]),
+      // Whom the office saw, what was decided, asked, and answered.
+      ...paper.figures(fr.reportKeyFigures, ar.reportKeyFigures, [
+        [
+          (
+            '${s.appointmentsHeld}',
+            fr.reportAppointments,
+            ar.reportAppointments,
+            tintTone,
           ),
-          child: pw.Column(
-            children: [
-              pw.Row(
-                children: [
-                  pw.Expanded(
-                    child: frText(
-                      ministryFr.toUpperCase(),
-                      size: 8,
-                      color: _gold,
-                    ),
-                  ),
-                  arText(ministryAr, size: 9, color: _gold),
-                ],
-              ),
-              pw.SizedBox(height: 10),
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pw.Expanded(
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          fr.reportTitle,
-                          style: pw.TextStyle(
-                            font: fonts.serif,
-                            fontSize: 22,
-                            color: PdfColors.white,
-                          ),
-                        ),
-                        frText(weekFr, size: 9, color: _onInkSoft),
-                      ],
-                    ),
-                  ),
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: [
-                      arText(ar.reportTitle, size: 16, color: PdfColors.white),
-                      arText(weekAr, size: 8, color: _onInkSoft),
-                    ],
-                  ),
-                ],
-              ),
-            ],
+          ('${s.vipVisits}', fr.reportVip, ar.reportVip, tintTone),
+          ('${s.visitors}', fr.reportVisitors, ar.reportVisitors, tintTone),
+          (_span(s.averageWait), fr.reportWait, ar.reportWait, tintTone),
+        ],
+        [
+          (
+            '${s.meetings.length}',
+            fr.reportMeetingsHeld,
+            ar.reportMeetingsHeld,
+            violetTone,
           ),
-        ),
-        section(fr.reportKeyFigures, ar.reportKeyFigures),
-        figure(
-          fr.reportAppointments,
-          '${s.appointmentsHeld}',
-          ar.reportAppointments,
-        ),
-        figure(fr.reportVip, '${s.vipVisits}', ar.reportVip),
-        figure(fr.reportVisitors, '${s.visitors}', ar.reportVisitors),
-        figure(fr.reportWait, minutes(s.averageWait), ar.reportWait),
-        figure(
-          fr.reportMeetingsHeld,
-          '${s.meetingsHeld}',
-          ar.reportMeetingsHeld,
-        ),
-        figure(fr.reportDecisions, '${s.decisions}', ar.reportDecisions),
-        figure(fr.reportGiven, '${s.instructionsGiven}', ar.reportGiven),
-        figure(fr.reportDone, '${s.instructionsDone}', ar.reportDone),
-        figure(
-          fr.reportOnTime,
-          rate == null ? '—' : '$rate %',
-          ar.reportOnTime,
-        ),
-        figure(
-          fr.reportLateCount,
-          '${s.late.length}',
-          ar.reportLateCount,
-          alert: s.late.isNotEmpty,
-        ),
-        figure(
-          fr.reportRequests,
-          '${s.requestsReceived} / ${s.requestsAnswered}',
-          ar.reportRequests,
-        ),
-        figure(fr.reportSummons, '${s.summonsSent}', ar.reportSummons),
-        figure(
-          fr.reportSummonAnswer,
-          minutes(s.averageSummonAnswer),
-          ar.reportSummonAnswer,
-        ),
-        figure(
-          fr.reportFolders,
-          '${s.foldersReceived} / ${s.foldersSigned}',
-          ar.reportFolders,
-        ),
-        figure(fr.reportSignTime, span(s.averageSignTime), ar.reportSignTime),
-        section(fr.reportWeekMeetings, ar.reportWeekMeetings),
-        if (s.meetings.isEmpty)
-          none()
-        else
-          table(
-            [
-              (fr.reportColDate, ar.reportColDate),
-              (fr.reportColSubject, ar.reportColSubject),
-              (fr.reportColPeople, ar.reportColPeople),
-              (fr.reportColDecisions, ar.reportColDecisions),
-            ],
-            [
-              for (final m in s.meetings)
-                [
-                  '${date(m.start)} ${hm(m.start)}',
-                  m.title,
-                  '${m.invitees.length + m.guests.length}',
-                  '${m.decisions.length}',
-                ],
-            ],
-            flex: [2, 6, 2, 2],
+          (
+            '${s.decisions}',
+            fr.reportDecisions,
+            ar.reportDecisions,
+            violetTone,
           ),
-        section(fr.reportLate, ar.reportLate),
-        if (s.late.isEmpty)
-          none()
-        else
-          table(
-            [
-              (fr.reportColSubject, ar.reportColSubject),
-              (fr.reportColOwner, ar.reportColOwner),
-              (fr.reportColDue, ar.reportColDue),
-              (fr.reportColLate, ar.reportColLate),
-            ],
-            [
-              for (final i in s.late)
-                [
-                  instructionName(fr, i),
-                  i.toName,
-                  date(i.dueAt!),
-                  fr.reportDays(
-                    today
-                        .difference(
-                          DateTime(i.dueAt!.year, i.dueAt!.month, i.dueAt!.day),
-                        )
-                        .inDays,
-                  ),
-                ],
-            ],
-            flex: [6, 3, 2, 1],
-            alertCols: {3},
+          (
+            '${s.foldersReceived} / ${s.foldersSigned}',
+            fr.reportFolders,
+            ar.reportFolders,
+            okTone,
           ),
-        if (s.oldFolders.isNotEmpty) ...[
-          section(fr.reportOldFolders, ar.reportOldFolders),
-          table(
-            [
-              (fr.reportColSubject, ar.reportColSubject),
-              (fr.reportColOwner, ar.reportColOwner),
-              (fr.reportColDate, ar.reportColDate),
-              (fr.reportColLate, ar.reportColLate),
-            ],
-            [
-              for (final f in s.oldFolders)
-                [
-                  f.subject,
-                  f.fromNameFr,
-                  date(f.receivedAt),
-                  fr.reportDays(s.to.difference(f.receivedAt).inDays),
-                ],
-            ],
-            flex: [6, 3, 2, 1],
-            alertCols: {3},
+          (
+            _span(s.averageSignTime),
+            fr.reportSignTime,
+            ar.reportSignTime,
+            okTone,
           ),
         ],
-        section(fr.reportUpcoming, ar.reportUpcoming),
-        if (s.upcoming.isEmpty)
-          none()
-        else
-          table(
-            [
-              (fr.reportColDate, ar.reportColDate),
-              (fr.reportColVisitor, ar.reportColVisitor),
-              (fr.reportColCategory, ar.reportColCategory),
-              (fr.reportColSubject, ar.reportColSubject),
-            ],
-            [
-              for (final a in s.upcoming)
-                [
-                  '${date(a.start)} ${hm(a.start)}',
-                  a.visitorName,
-                  a.kind.isVisit
-                      ? categories[a.categoryId]?.nameFr ?? ''
-                      : eventKindName(fr, a.kind),
-                  a.subject ?? '',
-                ],
-            ],
-            flex: [2, 4, 2, 4],
+        [
+          ('${s.instructionsGiven}', fr.reportGiven, ar.reportGiven, amberTone),
+          ('${s.instructionsDone}', fr.reportDone, ar.reportDone, amberTone),
+          (
+            rate == null ? _dash : '$rate %',
+            fr.reportOnTime,
+            ar.reportOnTime,
+            amberTone,
           ),
-      ],
-    ),
+          (
+            '${s.late.length}',
+            fr.reportLateCount,
+            ar.reportLateCount,
+            s.late.isEmpty ? amberTone : alertTone,
+          ),
+        ],
+        [
+          (
+            '${s.requestsReceived} / ${s.requestsAnswered}',
+            fr.reportRequests,
+            ar.reportRequests,
+            infoTone,
+          ),
+          ('${s.summonsSent}', fr.reportSummons, ar.reportSummons, infoTone),
+          (
+            _span(s.averageSummonAnswer),
+            fr.reportSummonAnswer,
+            ar.reportSummonAnswer,
+            infoTone,
+          ),
+        ],
+      ]),
+      ...paper.section(
+        fr.reportWeekMeetings,
+        ar.reportWeekMeetings,
+        violetTone,
+        count: s.meetings.length,
+        [
+          for (final m in s.meetings)
+            at(
+              m.start,
+              paper.person(
+                m.title,
+                '${fr.reportColPeople} : ${m.invitees.length + m.guests.length}',
+                m.decisions.isEmpty
+                    ? paper.pill(fr.noDecisions, ar.noDecisions, quietTone)
+                    : paper.pill(
+                        '${fr.reportColDecisions} : ${m.decisions.length}',
+                        '${ar.reportColDecisions}: ${m.decisions.length}',
+                        okTone,
+                      ),
+              ),
+            ),
+        ],
+      ),
+      ...paper.section(
+        fr.reportLate,
+        ar.reportLate,
+        alertTone,
+        count: s.late.length,
+        [
+          for (final i in s.late)
+            paper.person(
+              instructionName(fr, i),
+              _line([
+                '${fr.reportColOwner} : ${i.toName}',
+                '${fr.reportColDue} : ${PdfPaper.date(i.dueAt!)}',
+              ]),
+              late(i.dueAt!, alertTone),
+            ),
+        ],
+      ),
+      if (s.oldFolders.isNotEmpty)
+        ...paper.section(
+          fr.reportOldFolders,
+          ar.reportOldFolders,
+          amberTone,
+          count: s.oldFolders.length,
+          [
+            for (final f in s.oldFolders)
+              paper.person(
+                f.subject,
+                _line([f.fromNameFr, PdfPaper.date(f.receivedAt)]),
+                late(f.receivedAt, amberTone),
+              ),
+          ],
+        ),
+      ...paper.section(
+        fr.reportUpcoming,
+        ar.reportUpcoming,
+        tintTone,
+        count: s.upcoming.length,
+        [
+          for (final a in s.upcoming)
+            at(
+              a.start,
+              paper.person(
+                a.visitorName,
+                _line([
+                  a.kind.isVisit
+                      ? a.categoryDetail ?? categories[a.categoryId]?.nameFr
+                      : eventKindName(fr, a.kind),
+                  a.subject ?? a.notes,
+                ]),
+                a.urgent
+                    ? paper.pill(fr.urgentPill, ar.urgentPill, alertTone)
+                    : null,
+              ),
+            ),
+        ],
+      ),
+    ],
   );
-  return doc.save();
 }
 
 /// One day of an office's agenda on A4, for the desk, the protocol or the
 /// guard at the gate: time, length, visitor, category, subject, place.
-/// French and Arabic side by side, like the weekly report.
 Future<Uint8List> buildDaySheetPdf({
   required DateTime day,
   required List<Appointment> items,
-  required String officeFr,
-  required String officeAr,
+  required Office office,
   required String ministryFr,
   required String ministryAr,
   required Map<String, VisitorCategory> categories,
   required DateTime printedAt,
 }) async {
-  await initializeDateFormatting('fr');
-  await initializeDateFormatting('ar');
-  final fonts = await _Fonts.load();
-  final fr = lookupAppLocalizations(const Locale('fr'));
-  final ar = lookupAppLocalizations(const Locale('ar'));
-  String longDay(DateTime d, String loc) =>
-      latinDigits(DateFormat.yMMMMEEEEd(loc).format(d));
-  String hm(DateTime d) => DateFormat('HH:mm').format(d);
-  final dayFr = longDay(day, 'fr');
-  final dayAr = longDay(day, 'ar');
-  final printed =
-      '${DateFormat('dd/MM/yyyy').format(printedAt)} ${hm(printedAt)}';
+  final paper = await PdfPaper.load();
+  final PdfPaper(:fr, :ar) = paper;
+  final dayFr = PdfPaper.longDate(day, 'fr');
   final rows = [
     for (final a in items)
       if (a.status != AppointmentStatus.cancelled) a,
   ]..sort((a, b) => a.start.compareTo(b.start));
 
-  pw.Widget arText(String t, {double size = 9, PdfColor color = _ink}) =>
-      pw.Text(
-        t,
-        textDirection: pw.TextDirection.rtl,
-        textAlign: pw.TextAlign.right,
-        style: pw.TextStyle(font: fonts.arabic, fontSize: size, color: color),
-      );
-  pw.Widget frText(
-    String t, {
-    double size = 9,
-    PdfColor color = _ink,
-    pw.Font? font,
-  }) => _arabicRun.hasMatch(t)
-      ? arText(t, size: size, color: color)
-      : pw.Text(
-          t,
-          style: pw.TextStyle(font: font, fontSize: size, color: color),
-        );
-  pw.Widget head(String f, String a) => pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
+  pw.Widget head(String f, String a) => pw.Row(
+    mainAxisSize: pw.MainAxisSize.min,
     children: [
-      frText(f, size: 7.5, color: _muted),
-      arText(a, size: 7.5, color: _muted),
+      paper.say('$f · ', size: 8.5, color: paperMuted),
+      paper.arText(a, size: 8.5, color: paperMuted),
     ],
   );
 
-  final doc = pw.Document(
-    theme: pw.ThemeData.withFont(
-      base: fonts.sans,
-      bold: fonts.serif,
-      fontFallback: [fonts.arabic],
-    ),
-    title: '${fr.daySheetTitle} · $dayFr',
-    author: ministryFr,
+  /// Ticked by hand as each visitor is received.
+  pw.Widget tick(bool shown) => pw.Container(
+    width: 15,
+    height: 15,
+    margin: const pw.EdgeInsets.only(left: 20, right: 4),
+    decoration: shown
+        ? pw.BoxDecoration(
+            color: PdfColors.white,
+            border: pw.Border.all(color: _tickEdge),
+            shape: pw.BoxShape.circle,
+          )
+        : null,
   );
-  doc.addPage(
-    pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(36, 30, 36, 30),
-      footer: (context) => pw.Container(
-        padding: const pw.EdgeInsets.only(top: 6),
-        decoration: const pw.BoxDecoration(
-          border: pw.Border(top: pw.BorderSide(color: _rule, width: .5)),
-        ),
-        child: pw.Row(
-          children: [
-            pw.Expanded(
-              child: frText(
-                'Smart Secretariat · ${fr.reportFooter(printed)}',
-                size: 7,
-                color: _muted,
-              ),
-            ),
-            frText(
-              '${context.pageNumber} / ${context.pagesCount}',
-              size: 7,
-              color: _muted,
-            ),
-            pw.SizedBox(width: 12),
-            arText(ar.reportFooter(printed), size: 7, color: _muted),
-          ],
-        ),
-      ),
-      build: (context) => [
-        // Masthead: the ministry, the office and the day, on an ink band.
-        pw.Container(
-          padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 16),
-          decoration: const pw.BoxDecoration(
-            color: _green,
-            borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
-          ),
-          child: pw.Column(
-            children: [
-              pw.Row(
-                children: [
-                  pw.Expanded(
-                    child: frText(
-                      ministryFr.toUpperCase(),
-                      size: 8,
-                      color: const PdfColor.fromInt(0xFFFBBF24),
-                    ),
-                  ),
-                  arText(
-                    ministryAr,
-                    size: 9,
-                    color: const PdfColor.fromInt(0xFFFBBF24),
-                  ),
-                ],
-              ),
-              pw.SizedBox(height: 10),
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pw.Expanded(
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          '${fr.daySheetTitle} · $officeFr',
-                          style: pw.TextStyle(
-                            font: fonts.serif,
-                            fontSize: 20,
-                            color: PdfColors.white,
-                          ),
-                        ),
-                        pw.SizedBox(height: 2),
-                        frText(dayFr, size: 10, color: _onInkSoft),
-                      ],
-                    ),
-                  ),
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: [
-                      arText(
-                        '${ar.daySheetTitle} · $officeAr',
-                        size: 15,
-                        color: PdfColors.white,
-                      ),
-                      arText(dayAr, size: 9, color: _onInkSoft),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        pw.SizedBox(height: 14),
-        pw.Row(
-          children: [
-            pw.Expanded(
-              child: frText(
-                fr.appointmentsCount(rows.length),
-                size: 10,
-                color: _gold,
-              ),
-            ),
-            arText(ar.appointmentsCount(rows.length), size: 10, color: _gold),
-          ],
-        ),
-        pw.SizedBox(height: 8),
-        if (rows.isEmpty)
-          pw.Padding(
-            padding: const pw.EdgeInsets.symmetric(vertical: 24),
-            child: pw.Row(
+
+  pw.Widget row(Appointment a) {
+    final visit = a.kind.isVisit;
+    final c = categories[a.categoryId];
+    final kindFr = visit
+        ? a.categoryDetail ?? c?.nameFr ?? ''
+        : eventKindName(fr, a.kind);
+    final kindAr = visit
+        ? a.categoryDetail ?? c?.nameAr ?? ''
+        : eventKindName(ar, a.kind);
+    final tone = !visit
+        ? infoTone
+        : switch (c?.alert) {
+            AlertStyle.special => violetTone,
+            AlertStyle.priority => amberTone,
+            _ => quietTone,
+          };
+    return paper.timed(
+      PdfPaper.hm(a.start),
+      '${a.minutes} min',
+      pw.Row(
+        children: [
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Expanded(child: frText(fr.reportNone, color: _muted)),
-                arText(ar.reportNone, color: _muted),
+                paper.say(a.visitorName, size: 10.5, font: paper.semi),
+                for (final under in [
+                  (visit ? a.subject : a.notes) ?? '',
+                  _line([a.organisation, a.location]),
+                ])
+                  if (under.isNotEmpty)
+                    paper.say(under, size: 8.5, color: paperMuted),
               ],
             ),
-          )
-        else
-          pw.Table(
-            columnWidths: const {
-              0: pw.FixedColumnWidth(58),
-              1: pw.FlexColumnWidth(5),
-              2: pw.FlexColumnWidth(2.2),
-              3: pw.FlexColumnWidth(4),
-              4: pw.FixedColumnWidth(54),
-            },
-            border: const pw.TableBorder(
-              horizontalInside: pw.BorderSide(color: _rule, width: .5),
-              bottom: pw.BorderSide(color: _rule, width: .5),
-            ),
+          ),
+          if (a.urgent) ...[
+            pw.SizedBox(width: 10),
+            paper.pill(fr.urgentPill, ar.urgentPill, alertTone),
+          ],
+          if (kindFr.isNotEmpty) ...[
+            pw.SizedBox(width: 10),
+            paper.pill(kindFr, kindAr, tone),
+          ],
+          tick(visit),
+        ],
+      ),
+    );
+  }
+
+  return paper.document(
+    name: '${fr.daySheetTitle} · $dayFr',
+    titleFr: fr.daySheetTitle,
+    titleAr: ar.daySheetTitle,
+    ministryFr: ministryFr,
+    ministryAr: ministryAr,
+    printedAt: printedAt,
+    children: [
+      ...paper.box(firstInset: 11, [
+        paper.days(dayFr, PdfPaper.longDate(day, 'ar')),
+        paper.about(
+          fr.navGroupCabinet,
+          ar.navGroupCabinet,
+          headOf(fr, office),
+          headOf(ar, office),
+        ),
+        paper.about(
+          fr.navAgenda,
+          ar.navAgenda,
+          fr.appointmentsCount(rows.length),
+          ar.appointmentsCount(rows.length),
+        ),
+      ]),
+      if (rows.isNotEmpty) ...[
+        pw.SizedBox(height: 12),
+        ...paper.box([
+          pw.Row(
             children: [
-              pw.TableRow(
-                decoration: const pw.BoxDecoration(color: _band),
-                children: [
-                  for (final (f, a) in [
-                    (fr.daySheetColTime, ar.daySheetColTime),
-                    (fr.reportColVisitor, ar.reportColVisitor),
-                    (fr.reportColCategory, ar.reportColCategory),
-                    (fr.reportColSubject, ar.reportColSubject),
-                    (fr.daySheetColSeen, ar.daySheetColSeen),
-                  ])
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.all(6),
-                      child: head(f, a),
-                    ),
-                ],
+              pw.SizedBox(
+                width: 58,
+                child: head(fr.daySheetColTime, ar.daySheetColTime),
               ),
-              for (final a in rows)
-                pw.TableRow(
-                  verticalAlignment: pw.TableCellVerticalAlignment.top,
-                  children: [
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text(
-                            hm(a.start),
-                            style: pw.TextStyle(
-                              font: fonts.serif,
-                              fontSize: 12,
-                              color: _ink,
-                            ),
-                          ),
-                          frText('${a.minutes} min', size: 7.5, color: _muted),
-                        ],
-                      ),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          frText(a.visitorName, size: 10, font: fonts.serif),
-                          if (a.organisation != null)
-                            frText(a.organisation!, size: 8, color: _muted),
-                          if (a.location != null)
-                            frText(a.location!, size: 8, color: _muted),
-                        ],
-                      ),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          frText(
-                            a.kind.isVisit
-                                ? categories[a.categoryId]?.nameFr ?? ''
-                                : eventKindName(fr, a.kind),
-                            size: 8.5,
-                          ),
-                          arText(
-                            a.kind.isVisit
-                                ? categories[a.categoryId]?.nameAr ?? ''
-                                : eventKindName(ar, a.kind),
-                            size: 8,
-                            color: _muted,
-                          ),
-                        ],
-                      ),
-                    ),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
-                      child: frText(a.subject ?? '', size: 9),
-                    ),
-                    // An empty box the desk ticks by hand as each visitor
-                    // is received.
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
-                      child: pw.Align(
-                        alignment: pw.Alignment.topLeft,
-                        child: pw.Container(
-                          width: 12,
-                          height: 12,
-                          decoration: pw.BoxDecoration(
-                            border: pw.Border.all(color: _muted, width: .8),
-                            borderRadius: const pw.BorderRadius.all(
-                              pw.Radius.circular(2),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              pw.SizedBox(width: 10),
+              head(fr.reportColVisitor, ar.reportColVisitor),
+              pw.Spacer(),
+              head(fr.daySheetColSeen, ar.daySheetColSeen),
             ],
           ),
+          for (final a in rows) row(a),
+        ]),
       ],
-    ),
+    ],
   );
-  return doc.save();
 }
 
 /// Opens the weekly report: a preview of the PDF with print and share
@@ -786,13 +379,15 @@ Future<void> showWeeklyReport(BuildContext context) => showPdfViewer(
   context,
   title: (l) => l.reportTitle,
   fileName: (l, now) =>
-      '${l.reportFile}-${DateFormat('yyyy-MM-dd').format(now)}.pdf',
+      '${l.reportFile}-${DateFormat('yyyy-MM-dd').format(weekStart(now))}.pdf',
   make: (ref) async {
     final settings = ref.read(settingsProvider);
     final categories = ref.read(visitorCategoryMapProvider);
+    final office = ref.read(officeProvider);
     final stats = await gatherWeeklyStats(ref.read);
     return buildWeeklyPdf(
       stats,
+      office: office,
       ministryFr: settings.ministry(false),
       ministryAr: settings.ministry(true),
       categories: categories,

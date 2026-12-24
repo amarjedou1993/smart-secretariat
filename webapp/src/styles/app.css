@@ -9,10 +9,10 @@
    get the phone's own bar, which already comes and goes. */
 @property --bar { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @media (hover: hover) and (pointer: fine) {
-  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage) { --bar: transparent; transition: --bar 0.25s ease; }
+  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .calling, .stage) { --bar: transparent; transition: --bar 0.25s ease; }
   html { --bar: color-mix(in srgb, var(--text) 18%, transparent); }
-  :is(textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage):is(:hover, :focus-within) { --bar: color-mix(in srgb, var(--text) 22%, transparent); }
-  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage)[data-scrolling] { --bar: color-mix(in srgb, var(--text) 42%, transparent); }
+  :is(textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .calling, .stage):is(:hover, :focus-within) { --bar: color-mix(in srgb, var(--text) 22%, transparent); }
+  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .calling, .stage)[data-scrolling] { --bar: color-mix(in srgb, var(--text) 42%, transparent); }
   ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
   ::-webkit-scrollbar-track { background: transparent; margin: 4px; }
   ::-webkit-scrollbar-thumb { min-height: 40px; min-width: 40px; border: 3px solid transparent; border-radius: 99px; background: var(--bar) padding-box; }
@@ -1371,16 +1371,7 @@ span.call-round { pointer-events: none; }
   .month-ev > * { display: none; }
   .month-day > small { display: none; }
 }
-.sheet { display: none; }
-@media print {
-  body { background: none; }
-  .main { padding: 0; }
-  .main:has(.sheet) > :not(.sheet) { display: none; }
-  .sheet { display: block; }
-  .sheet h1 { font-size: 20pt; margin-block: 4pt; }
-  .sheet table { width: 100%; border-collapse: collapse; margin-block-start: 16pt; font-size: 10pt; }
-  .sheet :is(th, td) { text-align: start; vertical-align: top; padding: 7pt 6pt; border-block-end: 1px solid var(--border); }
-}
+@media print { body { background: none; } .main { padding: 0; } }
 .drag-hint { font-size: 0.875rem; }
 [dir] [dir='auto'] > button { text-align: inherit; }
 

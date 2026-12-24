@@ -181,6 +181,18 @@ describe('what the head of an office reads', () => {
     await act(async () => fireEvent.click(within(sheet).getByRole('button', { name: /Imprimer/ })));
     expect(print).toHaveBeenCalledOnce();
   });
+  it('shows the day on paper in both languages, then prints it', async () => {
+    await enter('ministre', '/agenda', 'ar');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'طباعة اليوم' })));
+    const sheet = screen.getByRole('dialog');
+    expect(within(sheet).getByText('Programme du jour')).toBeTruthy();
+    expect(within(sheet).getAllByText('برنامج اليوم')).toHaveLength(2);
+    expect(sheet.textContent).not.toMatch(/\{\w+\}|undefined|NaN|Invalid Date/);
+    let name = '';
+    vi.spyOn(window, 'print').mockImplementation(() => void (name = document.title));
+    await act(async () => fireEvent.click(within(sheet).getByRole('button', { name: /طباعة/ })));
+    expect(name).toMatch(/^programme-\d{4}-\d\d-\d\d$/);
+  });
   it('prints the minutes of a meeting in both languages', async () => {
     await enter('secretariat', '/meetings', 'fr');
     await act(async () => fireEvent.click(screen.getByText(/^Semaine du livre/)));

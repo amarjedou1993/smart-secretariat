@@ -1,60 +1,85 @@
-import { useSettings, useVisitorCategories } from '../../app/data';
-import { useHead } from '../../app/words';
+import { useVisitorCategories } from '../../app/data';
+import { useSession } from '../../app/session';
 import { isVisit } from '../../data/events';
 import type { Appointment } from '../../data/models';
 import { useI18n } from '../../i18n';
-import { lookOf } from '../events';
+import { facts } from '../../lib/facts';
+import { dateValue, timeValue } from '../../lib/time';
+import { categoryTone } from '../../ui/kit';
+import { About, ar, Ar, fr, longDate, Page, PrintDialog, Tag } from '../../ui/paper';
+import { kinds } from '../events';
 
-/** The day on one A4 page: only the printer sees it. */
-export function DaySheet({ day, items }: { day: Date; items: Appointment[] }) {
-  const i18n = useI18n();
-  const { t, pick, fullDay, hm, duration } = i18n;
-  const s = useSettings();
-  const head = useHead();
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** The day of an office on paper, for its desk, the protocol or the gate. */
+export function DaySheetDialog({ day, items, onClose }: { day: Date; items: Appointment[]; onClose: () => void }) {
+  const { t } = useI18n();
+  const { office } = useSession();
   const cats = useVisitorCategories().byId;
+  const head = office === 'sg' ? 'headSg' : 'headMinister';
+  const count = { count: items.length };
   return (
-    <section className="sheet" aria-hidden>
-      <p className="kicker">{pick(s.ministryFr, s.ministryAr)}</p>
-      <h1>
-        {t('daySheetTitle')} · {head}
-      </h1>
-      <p>{fullDay(day)}</p>
-      <table>
-        <thead>
-          <tr>
-            <th>{t('daySheetColTime')}</th>
-            <th>{t('visitorNameLabel')}</th>
-            <th>{t('categoryLabel')}</th>
-            <th>{t('subjectLabel')}</th>
-            <th>{t('daySheetColSeen')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((a) => {
-            const look = lookOf(a, cats.get(a.categoryId), i18n);
-            return (
-              <tr key={a.id}>
-                <td>
-                  <b>{hm(a.start)}</b>
-                  <br />
-                  {duration(a.minutes)}
-                </td>
-                <td>
-                  <b>{a.visitorName}</b>
-                  <br />
-                  {a.organisation}
-                </td>
-                <td>
-                  {look.name}
-                  {a.urgent && <b> · {t('urgentPill')}</b>}
-                </td>
-                <td>{isVisit(a) ? a.subject : [a.location, a.notes].filter(Boolean).join(' · ')}</td>
-                <td>☐</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </section>
+    <PrintDialog title={t('daySheetTitle')} file={`${t('daySheetFile')}-${dateValue(day)}`} onClose={onClose}>
+      <Page title="daySheetTitle">
+        <section>
+          <ul>
+            <li className="subject">
+              <b>{capital(longDate(day, 'fr'))}</b>
+              <b>
+                <Ar>{longDate(day, 'ar')}</Ar>
+              </b>
+            </li>
+            <About k="navGroupCabinet" f={fr(head)} a={ar(head)} />
+            <About k="navAgenda" f={fr('appointmentsCount', count)} a={ar('appointmentsCount', count)} />
+          </ul>
+        </section>
+        {items.length > 0 && (
+          <section className="day">
+            <ul>
+              <li className="heads" aria-hidden>
+                <small className="lead">
+                  {fr('daySheetColTime')} · <Ar>{ar('daySheetColTime')}</Ar>
+                </small>
+                <small>
+                  {fr('reportColVisitor')} · <Ar>{ar('reportColVisitor')}</Ar>
+                </small>
+                <small>
+                  {fr('daySheetColSeen')} · <Ar>{ar('daySheetColSeen')}</Ar>
+                </small>
+              </li>
+              {items.map((a) => {
+                const visit = isVisit(a);
+                const c = cats.get(a.categoryId);
+                const kind = visit ? '' : kinds[a.kind!][0];
+                const [f, r] = visit ? [c?.nameFr ?? '', c?.nameAr ?? ''] : [fr(kind), ar(kind)];
+                return (
+                  <li key={a.id}>
+                    <p className="lead">
+                      <b>{timeValue(a.start)}</b>
+                      <small>{a.minutes} min</small>
+                    </p>
+                    <div>
+                      <b dir="auto">{a.visitorName}</b>
+                      {[visit ? a.subject : a.notes, facts([a.organisation, a.location])].map(
+                        (line, i) =>
+                          line && (
+                            <small key={i} dir="auto">
+                              {line}
+                            </small>
+                          ),
+                      )}
+                    </div>
+                    {a.urgent && <Tag tone="urgent" f={fr('urgentPill')} a={ar('urgentPill')} />}
+                    {f && <Tag tone={visit ? categoryTone(c) : 'info'} f={a.categoryDetail || f} a={a.categoryDetail || r} />}
+                    {/* Ticked by hand as each visitor is received. */}
+                    <span className={visit ? 'tick' : 'tick off'} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </Page>
+    </PrintDialog>
   );
 }
