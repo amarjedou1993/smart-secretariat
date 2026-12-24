@@ -581,6 +581,9 @@ textarea.input { resize: vertical; min-height: 76px; }
 :root[data-look='nuit'] .show { background: var(--sheet); }
 .sample { width: min(440px, 100%); margin-inline: auto; }
 .sample .box { box-shadow: var(--shadow-lift); }
+/* The visitor comes forward; the two others stay behind. */
+.sample .box.line { box-shadow: none; }
+.sample .tone-accent.big, .sample .tile.big { background: var(--accent-soft); }
 .sample .row { display: flex; align-items: center; gap: 14px; }
 .sample .fake { margin-block-start: 16px; }
 .sample .line { padding: 12px; border-radius: 18px; margin-block-start: 14px; }
@@ -588,6 +591,8 @@ textarea.input { resize: vertical; min-height: 76px; }
 .sample .line:nth-child(3) { margin-inline-end: 72px; }
 .login-side { display: flex; flex-direction: column; min-width: 0; padding-inline: 40px; }
 .login-top { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.login-form .form { gap: 22px; }
+.login-form .go { min-height: 52px; }
 .login-top .mono { display: none; margin-inline-end: auto; }
 .login-form { margin: auto; width: min(400px, 100%); padding-block: 32px; }
 .login-form h1 { font-size: 1.875rem; font-weight: 600; letter-spacing: -0.02em; }
@@ -1381,7 +1386,7 @@ span.call-round { pointer-events: none; }
 .drag-hint { font-size: 0.875rem; }
 [dir] [dir='auto'] > button { text-align: inherit; }
 
-@media (max-height: 700px) { .login-form { padding-block: 16px; } .login-form > p { margin-block: 4px 16px; } .show { padding: 28px; } .show h2 { font-size: 1.75rem; } }
+@media (max-height: 700px) { .login-form { padding-block: 16px; } .login-form > p { margin-block: 4px 16px; } .show { padding: 32px 40px; } .show h2 { font-size: 2.25rem; } }
 @media (max-height: 560px) { .show .sample .line { display: none; } }
 /* A phone on its side: one scroll for the page, never a second one inside. */
 @media (max-height: 560px) {
