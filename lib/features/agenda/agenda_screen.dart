@@ -21,6 +21,7 @@ import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../spoken/button.dart' show spokenButtonProvider, spokenSpotProvider;
 import '../reception/reception_ui.dart';
 import '../speeches/speeches_ui.dart' show SpeechBox;
 import '../staff/staff_ui.dart' show suggestedStart, when;
@@ -36,7 +37,10 @@ import '../protocol/protocol_ui.dart';
 /// The minister's agenda: a week strip, the day as a timeline, and the
 /// selected appointment in a side panel (a dialog on phones).
 class AgendaScreen extends ConsumerStatefulWidget {
-  const AgendaScreen({super.key});
+  const AgendaScreen({super.key, this.day});
+
+  /// The day asked for, when one was.
+  final DateTime? day;
 
   @override
   ConsumerState<AgendaScreen> createState() => _AgendaScreenState();
@@ -72,9 +76,18 @@ abstract final class AgendaPref {
 }
 
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
-  DateTime? _day;
+  late DateTime? _day = widget.day;
   bool _showCancelled = false;
-  String _view = AgendaPref.view;
+  late String _view = widget.day == null ? AgendaPref.view : 'day';
+
+  @override
+  void didUpdateWidget(AgendaScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.day == null || widget.day == old.day) return;
+    _day = widget.day;
+    _view = 'day';
+  }
+
   bool get _week => _view == 'week';
   bool get _month => _view == 'month';
 
@@ -4037,14 +4050,18 @@ class _CategoryFilter extends ConsumerWidget {
 
 /// Apple's floating « Aujourd'hui »: on phones, the way back to today
 /// stands over the page as soon as another day is open.
-class _TodayOver extends StatelessWidget {
+class _TodayOver extends ConsumerWidget {
   const _TodayOver({required this.label, required this.child, this.onTap});
   final String label;
   final VoidCallback? onTap;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // « Parler » has the corner until it is moved: then beside it.
+    final spoken =
+        ref.watch(spokenButtonProvider) &&
+        ref.watch(spokenSpotProvider) == null;
     // Beside the menu it floats at the far corner, elsewhere over the tabs.
     final beside = MediaQuery.sizeOf(context).width >= 1024;
     return Stack(
@@ -4054,8 +4071,8 @@ class _TodayOver extends StatelessWidget {
         if (onTap != null)
           PositionedDirectional(
             start: beside ? null : (isPhoneWidth(context) ? 0 : -16),
-            end: beside ? -8 : null,
-            bottom: beside ? 26 : pageEndPadding(context) - 36,
+            end: beside ? (spoken ? 64 : -8) : null,
+            bottom: beside ? (spoken ? 36 : 26) : pageEndPadding(context) - 36,
             child: Semantics(
               button: true,
               child: GestureDetector(

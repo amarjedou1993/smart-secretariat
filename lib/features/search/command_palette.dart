@@ -70,8 +70,12 @@ class _CommandPaletteHostState extends State<CommandPaletteHost> {
   Widget build(BuildContext context) => widget.child;
 }
 
-Future<void> showCommandPalette(BuildContext context) =>
-    showAppDialog<void>(context: context, builder: (_) => const _Palette());
+/// [text]: already typed, or spoken.
+Future<void> showCommandPalette(BuildContext context, {String text = ''}) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _Palette(text: text),
+    );
 
 /// The search field at the top of the sidebar: says the shortcut.
 class SearchLauncher extends StatelessWidget {
@@ -189,14 +193,15 @@ String _fold(String s) {
 }
 
 class _Palette extends ConsumerStatefulWidget {
-  const _Palette();
+  const _Palette({this.text = ''});
+  final String text;
 
   @override
   ConsumerState<_Palette> createState() => _PaletteState();
 }
 
 class _PaletteState extends ConsumerState<_Palette> {
-  final _query = TextEditingController();
+  late final _query = TextEditingController(text: widget.text);
   final _scroll = ScrollController();
   int _cursor = 0;
 

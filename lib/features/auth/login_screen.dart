@@ -534,7 +534,14 @@ class _Labelled extends StatelessWidget {
                 ),
               ),
             ),
-            if (end != null) Flexible(flex: 2, child: end!),
+            if (end != null)
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: end,
+                ),
+              ),
           ],
         ),
       ),

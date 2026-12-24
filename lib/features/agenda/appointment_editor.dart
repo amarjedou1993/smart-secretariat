@@ -30,6 +30,14 @@ import '../../core/widgets/modal.dart';
 ///
 /// [eventsFor]: a member of staff entrusted with the missions and protocol
 /// of that office. They add events, never visits.
+/// What a spoken order already says of an appointment.
+typedef AppointmentPreset = ({
+  String visitorName,
+  String categoryId,
+  String subject,
+  bool urgent,
+});
+
 Future<Appointment?> showAppointmentEditor(
   BuildContext context, {
   Appointment? existing,
@@ -37,6 +45,7 @@ Future<Appointment?> showAppointmentEditor(
   Visit? fromVisit,
   Office? eventsFor,
   bool instead = false,
+  AppointmentPreset? preset,
 }) => showAppDialog<Appointment>(
   context: context,
   instead: instead,
@@ -46,6 +55,7 @@ Future<Appointment?> showAppointmentEditor(
     start: start ?? existing?.start ?? DateTime.now(),
     fromVisit: fromVisit,
     eventsFor: eventsFor,
+    preset: preset,
   ),
 );
 
@@ -55,7 +65,10 @@ class _AppointmentEditor extends ConsumerStatefulWidget {
     required this.start,
     required this.fromVisit,
     this.eventsFor,
+    this.preset,
   });
+
+  final AppointmentPreset? preset;
 
   final Appointment? existing;
   final DateTime start;
@@ -69,13 +82,19 @@ class _AppointmentEditor extends ConsumerStatefulWidget {
 class _EditorState extends ConsumerState<_AppointmentEditor> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(
-    text: widget.existing?.visitorName ?? widget.fromVisit?.visitorName,
+    text:
+        widget.existing?.visitorName ??
+        widget.fromVisit?.visitorName ??
+        widget.preset?.visitorName,
   );
   late final _org = TextEditingController(
     text: widget.existing?.organisation ?? widget.fromVisit?.organisation,
   );
   late final _subject = TextEditingController(
-    text: widget.existing?.subject ?? widget.fromVisit?.purpose,
+    text:
+        widget.existing?.subject ??
+        widget.fromVisit?.purpose ??
+        widget.preset?.subject,
   );
   late final TextEditingController _location;
   late final _detail = TextEditingController(
@@ -86,14 +105,19 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       widget.existing?.kind ??
       (widget.eventsFor == null ? EventKind.visit : EventKind.mission);
   late bool _urgent =
-      widget.existing?.urgent ?? widget.fromVisit?.urgent ?? false;
+      widget.existing?.urgent ??
+      widget.fromVisit?.urgent ??
+      widget.preset?.urgent ??
+      false;
   late bool _speech = widget.existing?.speechWanted ?? false;
   bool get _visit => _kind.isVisit;
   bool get _detailWanted =>
       _visit &&
       (ref.read(visitorCategoryMapProvider)[_category]?.needsDetail ?? false);
   late String? _category =
-      widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
+      widget.existing?.categoryId ??
+      widget.fromVisit?.categoryId ??
+      widget.preset?.categoryId;
   late DateTime _start = widget.start;
   late int _minutes = widget.existing?.minutes ?? 30;
 

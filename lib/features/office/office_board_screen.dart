@@ -25,6 +25,8 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/availability.dart';
 import '../reception/reception_ui.dart' show RoundIconButton;
+import '../spoken/button.dart' show SpokenRound, speak, spokenButtonProvider;
+import '../spoken/mark.dart' show SpeakIcon;
 import 'office_boxes.dart';
 
 /// True where the home is the big screen of the office: chosen on this
@@ -986,13 +988,36 @@ class _Greeting extends ConsumerWidget {
         const SizedBox(width: Space.l),
         const MinisterAvailability(large: true),
         const SizedBox(width: Space.sm),
-        PillButton(
-          label: l.boardEdit,
-          kind: PillKind.soft,
-          height: 44,
-          icon: const Icon(AppIcons.squaresFour, size: 18),
-          onPressed: onEdit,
-        ),
+        if (ref.watch(spokenButtonProvider)) ...[
+          // A tablet held upright: the round button alone.
+          if (MediaQuery.sizeOf(context).width <
+              MediaQuery.textScalerOf(context).scale(1000))
+            const SpokenRound()
+          else
+            PillButton(
+              label: l.spokenOpen,
+              height: 44,
+              icon: const SpeakIcon(),
+              onPressed: () => speak(context),
+            ),
+          const SizedBox(width: Space.sm),
+        ],
+        // Large letters on a tablet held upright: its icon says it.
+        if (MediaQuery.sizeOf(context).width <
+            MediaQuery.textScalerOf(context).scale(650))
+          RoundIconButton(
+            icon: AppIcons.squaresFour,
+            tooltip: l.boardEdit,
+            onPressed: onEdit,
+          )
+        else
+          PillButton(
+            label: l.boardEdit,
+            kind: PillKind.soft,
+            height: 44,
+            icon: const Icon(AppIcons.squaresFour, size: 18),
+            onPressed: onEdit,
+          ),
         const SizedBox(width: Space.sm),
         AppMenu(
           items: [

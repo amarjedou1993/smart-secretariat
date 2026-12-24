@@ -1167,18 +1167,28 @@ class _NoteDialogState extends State<_NoteDialog> {
 }
 
 /// [spoken]: the microphone comes first; it waits to be touched.
+/// What a spoken order already says of an instruction.
+typedef InstructionPreset = ({
+  List<Person> to,
+  String title,
+  bool urgent,
+  DateTime? due,
+});
+
 Future<void> showNewInstruction(
   BuildContext context, {
   Person? to,
   bool spoken = false,
+  InstructionPreset? preset,
 }) => showAppDialog<void>(
   context: context,
   barrierColor: Palette.scrim,
-  builder: (_) => _NewInstruction(initial: to, spoken: spoken),
+  builder: (_) => _NewInstruction(initial: to, spoken: spoken, preset: preset),
 );
 
 class _NewInstruction extends ConsumerStatefulWidget {
-  const _NewInstruction({this.initial, this.spoken = false});
+  const _NewInstruction({this.initial, this.spoken = false, this.preset});
+  final InstructionPreset? preset;
   final Person? initial;
   final bool spoken;
 
@@ -1187,11 +1197,16 @@ class _NewInstruction extends ConsumerStatefulWidget {
 }
 
 class _NewInstructionState extends ConsumerState<_NewInstruction> {
-  final _title = TextEditingController();
+  late final _title = TextEditingController(text: widget.preset?.title);
   final _details = TextEditingController();
-  late final _to = <String>{?widget.initial?.id};
-  var _priority = InstructionPriority.normal;
-  DateTime? _due;
+  late final _to = <String>{
+    ?widget.initial?.id,
+    for (final p in widget.preset?.to ?? const <Person>[]) p.id,
+  };
+  late var _priority = widget.preset?.urgent ?? false
+      ? InstructionPriority.urgent
+      : InstructionPriority.normal;
+  late DateTime? _due = widget.preset?.due;
   var _voices = const <VoiceNote>[];
   bool _recording = false;
   bool _busy = false;

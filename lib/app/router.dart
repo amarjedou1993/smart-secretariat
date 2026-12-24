@@ -216,7 +216,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/agenda',
-            pageBuilder: (_, state) => _page(state, const AgendaScreen()),
+            pageBuilder: (_, state) => _page(
+              state,
+              AgendaScreen(
+                day: DateTime.tryParse(state.uri.queryParameters['d'] ?? ''),
+              ),
+            ),
           ),
           GoRoute(
             path: '/speeches',

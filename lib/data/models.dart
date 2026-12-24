@@ -2180,7 +2180,10 @@ enum AppModule {
   speeches,
 
   /// Voice calls between office tablets, over the local network.
-  calls;
+  calls,
+
+  /// « Parler »: spoken orders, for the Minister and the SG.
+  spoken;
 
   /// The module a page belongs to, or null for a core page.
   static AppModule? ofPath(String path) => switch (path) {
