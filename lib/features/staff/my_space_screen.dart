@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -50,7 +52,11 @@ class MySpaceScreen extends ConsumerWidget {
                   (r.scheduledStart?.isAfter(now) ?? false),
         )
         .toList();
-    final past = requests.where((r) => !open.contains(r)).toList();
+    final cleared = ref.watch(clearedProvider);
+    final past = cleared.keep(
+      requests.where((r) => !open.contains(r)),
+      Clearable.answer,
+    );
     final allInstructions = ref.watch(myInstructionsProvider).value ?? const [];
     final instructions = [
       ...allInstructions.where(
@@ -58,8 +64,13 @@ class MySpaceScreen extends ConsumerWidget {
             i.status != InstructionStatus.validated &&
             i.status != InstructionStatus.cancelled,
       ),
-      ...allInstructions
-          .where((i) => i.status == InstructionStatus.validated)
+      ...cleared
+          .keep(
+            allInstructions.where(
+              (i) => i.status == InstructionStatus.validated,
+            ),
+            Clearable.task,
+          )
           .take(3),
     ];
 
@@ -125,8 +136,12 @@ class MySpaceScreen extends ConsumerWidget {
                 items: instructions,
                 pageSize: 5,
                 box: true,
-                builder: (context, i, _) =>
-                    InstructionCard(instruction: i, decider: false),
+                builder: (context, i, _) => SwipeRow(
+                  clear: i.status == InstructionStatus.validated
+                      ? Clearable.task(i)
+                      : null,
+                  child: InstructionCard(instruction: i, decider: false),
+                ),
               ),
             ],
           ];
@@ -146,16 +161,21 @@ class MySpaceScreen extends ConsumerWidget {
                   tone: BoxTone.people,
                   icon: AppIconsFill.handWaving,
                   label: l.myRequests,
-                  count: requests.isEmpty ? null : requests.length,
+                  count: open.isEmpty && past.isEmpty
+                      ? null
+                      : open.length + past.length,
                 ),
               ),
-              if (requests.isEmpty)
+              if (open.isEmpty && past.isEmpty)
                 EmptyState(icon: AppIcons.handWaving, message: l.noRequests),
               ShowMore<AudienceRequest>(
                 items: [...open, ...past],
                 pageSize: 5,
                 box: true,
-                builder: (context, r, _) => MyRequestCard(request: r),
+                builder: (context, r, _) => SwipeRow(
+                  clear: open.contains(r) ? null : Clearable.answer(r),
+                  child: MyRequestCard(request: r),
+                ),
               ),
             ],
           ];
@@ -600,10 +620,14 @@ class _Calls extends ConsumerWidget {
     final personId = ref.watch(
       currentUserProvider.select((u) => u.value?.personId),
     );
-    final calls = [
-      for (final s in ref.watch(todaySummonsProvider).value ?? <Summon>[])
-        if (s.toPersonId == personId) s,
-    ];
+    final calls = ref
+        .watch(clearedProvider)
+        .keep(
+          (ref.watch(todaySummonsProvider).value ?? const <Summon>[]).where(
+            (s) => s.toPersonId == personId,
+          ),
+          Clearable.summon,
+        );
     return BoxSection(
       rows: true,
       heading: ToneTitle(
@@ -627,45 +651,48 @@ class _Calls extends ConsumerWidget {
                 for (final (k, s) in calls.take(4).indexed)
                   Hairline(
                     shown: k > 0,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 19,
-                        vertical: isRoomyScreen(context) ? 13 : 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            hm(context, s.createdAt),
-                            style: text.bodyLarge?.copyWith(
-                              fontSize: 15,
-                              height: 1.5,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsetsDirectional.only(end: 14),
-                          ),
-                          Expanded(
-                            child: Text(
-                              officeName(l, s.fromName),
+                    child: SwipeRow(
+                      clear: s.isOpen ? null : Clearable.summon(s),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 19,
+                          vertical: isRoomyScreen(context) ? 13 : 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              hm(context, s.createdAt),
                               style: text.bodyLarge?.copyWith(
                                 fontSize: 15,
                                 height: 1.5,
-                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          const SizedBox(width: Space.s),
-                          Pill(
-                            label: summonStatusName(l, s),
-                            color: summonStatusColor(s.status),
-                            icon: summonStatusIcon(s.status),
-                          ),
-                        ],
+                            const Padding(
+                              padding: EdgeInsetsDirectional.only(end: 14),
+                            ),
+                            Expanded(
+                              child: Text(
+                                officeName(l, s.fromName),
+                                style: text.bodyLarge?.copyWith(
+                                  fontSize: 15,
+                                  height: 1.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: Space.s),
+                            Pill(
+                              label: summonStatusName(l, s),
+                              color: summonStatusColor(s.status),
+                              icon: summonStatusIcon(s.status),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

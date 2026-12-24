@@ -409,4 +409,11 @@ abstract interface class PreferenceRepository {
   /// Only the sounds changed; the others are the defaults.
   Stream<Map<AlertType, String>> watchSounds(String uid);
   Future<void> saveSounds(String uid, Map<AlertType, String> sounds);
+
+  /// What this account swiped out of its own lists: `call_x7f` to the time
+  /// (milliseconds) the thing had then. The record itself stays.
+  Stream<Map<String, int>> watchCleared(String uid);
+
+  /// Added to what is already cleared; 0 puts a thing back.
+  Future<void> clear(String uid, Map<String, int> items);
 }

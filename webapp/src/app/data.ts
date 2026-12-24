@@ -3,6 +3,7 @@ import type { Api, Watch } from '../data/api';
 import {
   type AppModule,
   type AppUser,
+  type Cleared,
   compareFolders,
   defaultSettings,
   isMeetingLive,
@@ -222,6 +223,12 @@ export function useCalls() {
   const from = addDays(useToday(), -7);
   const live = useLive(useKey(`calls/${from.getTime()}`, on), () => api.calls(from));
   return useMemo(() => ({ ...live, data: live.data?.filter((c) => isCallMine(c, user!)) }), [live, user]);
+}
+const noneCleared: Cleared = {};
+/** What this account swiped out of its lists: see ui/Swipe. */
+export function useCleared() {
+  const { api, user } = useSession();
+  return useLive(useKey('cleared', user?.role !== 'wallScreen'), () => api.cleared(user!.uid)).data ?? noneCleared;
 }
 /** Missed since the page « Appels » was last opened. */
 export function useMissedCalls() {

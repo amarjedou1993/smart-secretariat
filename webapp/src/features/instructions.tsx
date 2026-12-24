@@ -1,4 +1,5 @@
 import type { Icon } from '../ui/glyph';
+import { SwipeRow } from '../ui/Swipe';
 import {
   ArrowBendUpLeftIcon,
   CalendarBlankIcon,
@@ -142,12 +143,13 @@ export function InstructionCard({
       </button>
     </h3>
   );
+  const old = i.status === 'validated' || i.status === 'cancelled' ? clearTask(i) : undefined;
   // The state says something the section does not.
   const pill = mine || ['blocked', 'cancelled'].includes(i.status);
   if (phone && !mine) {
     // One row of a list, as in a mail box.
     return (
-      <article className="item-card mail">
+      <SwipeRow as="article" className="item-card mail" clear={old}>
         <Portrait person={person} name={i.toName} />
         <div>
           <p className="from">
@@ -178,11 +180,11 @@ export function InstructionCard({
           )}
         </div>
         {returning && <SendBack instruction={i} onClose={() => setReturning(false)} />}
-      </article>
+      </SwipeRow>
     );
   }
   return (
-    <article className={`item-card ${on ? 'on' : ''}`}>
+    <SwipeRow as="article" className={`item-card ${on ? 'on' : ''}`} clear={old}>
       <Who instruction={i} mine={mine} />
       {title}
       <Facts instruction={i} pill={pill} />
@@ -192,9 +194,12 @@ export function InstructionCard({
           <CaretRightIcon size={18} className="flip muted" aria-hidden />
         </div>
       )}
-    </article>
+    </SwipeRow>
   );
 }
+
+/** A task that is over can be swiped away; it comes back if reopened. */
+export const clearTask = (i: Instruction) => ({ kind: 'task' as const, id: i.id, at: i.updatedAt ?? i.createdAt });
 
 type Asking = 'inProgress' | 'blocked' | 'done' | 'back';
 

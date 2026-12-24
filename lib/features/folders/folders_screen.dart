@@ -1,3 +1,5 @@
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/office_text.dart';
 
 import 'package:flutter/services.dart';
@@ -132,7 +134,8 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         );
     final done =
         [
-          for (final f in all)
+          for (final f
+              in ref.watch(clearedProvider).keep(all, Clearable.folder))
             if ((f.status == FolderStatus.handedBack &&
                     now.difference(f.handedBackAt ?? f.receivedAt).inDays <=
                         30) ||
@@ -273,7 +276,10 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                         endIndent: 17,
                         color: Palette.line,
                       ),
-                    _DoneRow(folder: f),
+                    SwipeRow(
+                      clear: Clearable.folder(f),
+                      child: _DoneRow(folder: f),
+                    ),
                   ],
                 ],
               ),

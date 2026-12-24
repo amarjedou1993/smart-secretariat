@@ -5,6 +5,8 @@ import type { AudienceRequest } from '../data/models';
 import { useI18n } from '../i18n';
 import { useMedia, useOpened } from '../lib/media';
 import { Button, Dialog, Empty, Loaded } from '../ui/kit';
+import { SwipeRow, useKept } from '../ui/Swipe';
+import { clearAnswer } from './requests';
 import { Group, More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { MeetingKicker, MeetingWith, RequestDetail, Requester, RequestFacts, TimeDialog } from './audience';
@@ -30,13 +32,21 @@ function Requests({ all }: { all: AudienceRequest[] }) {
   const pending = all
     .filter((r) => r.status === 'pending')
     .sort((a, b) => +b.urgent - +a.urgent || a.createdAt.getTime() - b.createdAt.getTime());
-  const answered = all.filter((r) => r.status !== 'pending');
+  const answered = useKept()(
+    all.filter((r) => r.status !== 'pending'),
+    clearAnswer,
+  );
   const current = all.find((r) => r.id === opened) ?? (narrow ? undefined : (pending[0] ?? answered[0]));
 
   const card = (r: AudienceRequest) => {
     const on = !narrow && r === current;
     return (
-      <article key={r.id} className={`item-card ${on ? 'on' : ''}`}>
+      <SwipeRow
+        as="article"
+        key={r.id}
+        className={`item-card ${on ? 'on' : ''}`}
+        clear={r.status === 'pending' ? undefined : clearAnswer(r)}
+      >
         <div className="top">
           <div>
             <Requester request={r} />
@@ -59,7 +69,7 @@ function Requests({ all }: { all: AudienceRequest[] }) {
             <CaretRightIcon size={18} className="flip muted" aria-hidden />
           </div>
         )}
-      </article>
+      </SwipeRow>
     );
   };
 

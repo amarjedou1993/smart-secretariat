@@ -41,7 +41,12 @@ const calendar = async (grants: Parameters<Api['sharedCalendar']>[3]) =>
 
 beforeEach(() => {
   as('secretariat');
-  api = clientApi(demoStore(now), () => me, async () => 'u-new', () => now);
+  api = clientApi(
+    demoStore(now),
+    () => me,
+    async () => 'u-new',
+    () => now,
+  );
 });
 
 describe('speeches', () => {
@@ -66,8 +71,12 @@ describe('speeches', () => {
   it('refuses what is too heavy or not a PDF before anything is stored', async () => {
     as('discours');
     const e = await waiting();
-    await expect(api.sendSpeech(e, { data: pdf(api.maxFileBytes + 1), name: 'a.pdf', urgent: false })).rejects.toMatchObject({ code: 'too-large' });
-    await expect(api.sendSpeech(e, { data: new Uint8Array(20), name: 'a.pdf', urgent: false })).rejects.toMatchObject({ code: 'not-pdf' });
+    await expect(api.sendSpeech(e, { data: pdf(api.maxFileBytes + 1), name: 'a.pdf', urgent: false })).rejects.toMatchObject({
+      code: 'too-large',
+    });
+    await expect(api.sendSpeech(e, { data: new Uint8Array(20), name: 'a.pdf', urgent: false })).rejects.toMatchObject({
+      code: 'not-pdf',
+    });
     expect(await versions(e)).toEqual([]);
   });
 });
@@ -85,7 +94,21 @@ describe('the shared calendar', () => {
     as('protocole');
     const start = addDays(now, 3);
     await api.createAppointments(
-      { hostId: 'minister', visitorName: 'Visite du musée', organisation: '', categoryId: '', subject: '', location: 'Musée national', start, minutes: 60, onWall: false, kind: 'mission', urgent: true, speechWanted: false, notes: 'Cortège' },
+      {
+        hostId: 'minister',
+        visitorName: 'Visite du musée',
+        organisation: '',
+        categoryId: '',
+        subject: '',
+        location: 'Musée national',
+        start,
+        minutes: 60,
+        onWall: false,
+        kind: 'mission',
+        urgent: true,
+        speechWanted: false,
+        notes: 'Cortège',
+      },
       [start],
     );
     const all = await calendar(['protocol:minister']);
@@ -133,6 +156,19 @@ describe('voice instructions, permissions and sounds', () => {
     expect((await get(api.sounds('u-admin'))).vip).toBe('silent');
     expect((await get(api.sounds('u-sec'))).vip).toBe(defaultSounds.vip);
   });
+  it('what is swiped away is gone for that person only, and comes back when it changes', async () => {
+    as('admin');
+    await api.saveSounds('u-admin', { ...defaultSounds, vip: 'silent' });
+    await api.clear('u-admin', { call_a: 5, notice_b: 7 });
+    await api.clear('u-admin', { call_a: 0 });
+    expect(await get(api.cleared('u-admin'))).toEqual({ call_a: 0, notice_b: 7 });
+    expect(await get(api.cleared('u-sec'))).toEqual({});
+    // One choice does not erase the other.
+    expect((await get(api.sounds('u-admin'))).vip).toBe('silent');
+    await api.saveSounds('u-admin', { ...defaultSounds });
+    expect((await get(api.sounds('u-admin'))).vip).toBe(defaultSounds.vip);
+    expect((await get(api.cleared('u-admin'))).notice_b).toBe(7);
+  });
   it('the menu follows what someone was entrusted with', () => {
     const paths = (rights: Parameters<typeof pagesOf>[2]) =>
       pagesOf(demoUsers['protocole@demo.mr'], () => true, rights).map((p) => p.path);
@@ -155,6 +191,51 @@ describe('on screen', () => {
     const cancel = screen.getByRole('button', { name: "Annuler l'appel · Secrétariat" });
     await act(async () => fireEvent.click(cancel));
     expect(screen.getByRole('button', { name: 'Faire venir : Secrétariat' })).toBeTruthy();
+  });
+  it('an alert goes with its button or the Delete key, comes back with « Rétablir », and all go at once', async () => {
+    await enter('secretariat');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Alertes/ })));
+    const panel = () => screen.getByRole('dialog', { name: 'Alertes' });
+    const rows = () => within(panel()).queryAllByRole('listitem').length;
+    const all = rows();
+    expect(all).toBeGreaterThan(2);
+    await act(async () => fireEvent.click(within(panel()).getAllByRole('button', { name: 'Supprimer' })[0]));
+    await act(async () => fireEvent.keyDown(within(panel()).getAllByRole('listitem')[0], { key: 'Delete' }));
+    expect(rows()).toBe(all - 2);
+    const undo = screen.getByRole('button', { name: 'Rétablir' });
+    fireEvent.pointerDown(undo);
+    await act(async () => fireEvent.click(undo));
+    expect(rows()).toBe(all - 1);
+    await act(async () => fireEvent.click(within(panel()).getByRole('button', { name: 'Tout supprimer' })));
+    expect(rows()).toBe(0);
+  });
+  it('a swipe opens the red button, a long one removes the row', async () => {
+    await enter('secretariat', '/calls');
+    const rows = () => [...document.querySelectorAll<HTMLElement>('.call-row')];
+    const n = rows().length;
+    expect(n).toBeGreaterThan(0);
+    const swipe = async (by: number) => {
+      const row = rows()[0];
+      Object.defineProperty(row, 'offsetWidth', { value: 300, configurable: true });
+      const at = (x: number) => ({ clientX: x, clientY: 10, isPrimary: true, button: 0, pointerId: 1 });
+      await act(async () => {
+        fireEvent.pointerDown(row, at(290));
+        for (let k = 1; k <= 5; k++) fireEvent.pointerMove(row, at(290 - (by * k) / 5));
+        await new Promise((ok) => setTimeout(ok, 60));
+        fireEvent.pointerUp(row, at(290 - by));
+      });
+    };
+    await swipe(70);
+    expect(rows()[0].hasAttribute('data-open')).toBe(true);
+    await act(async () => {
+      fireEvent.pointerDown(rows()[0], { isPrimary: true, button: 0 });
+      fireEvent.pointerUp(rows()[0]);
+      fireEvent.click(rows()[0]);
+    });
+    expect(rows()[0].hasAttribute('data-open')).toBe(false);
+    expect(rows().length).toBe(n);
+    await swipe(220);
+    expect(rows().length).toBe(n - 1);
   });
   it('protocol opens their programme by address, and nobody else does', async () => {
     await enter('protocole', '/programme');
@@ -181,12 +262,12 @@ describe('on screen', () => {
       const bars = () => screen.queryAllByRole('button', { name: /Écouter|Pause/ }).map((b) => b.getAttribute('aria-label'));
       await tap(/^Instruction vocale/);
       // The microphone waits to be touched.
-      expect(screen.queryByRole('button', { name: "Arrêter" })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Arrêter' })).toBeNull();
       await tap(/^Dicter l'instruction/);
-      await tap("Arrêter");
+      await tap('Arrêter');
       for (let i = 0; i < 2; i++) {
         await tap('Ajouter un enregistrement');
-        await tap("Arrêter");
+        await tap('Arrêter');
       }
       expect(bars()).toEqual([1, 2, 3].map((n) => `Enregistrement ${n}, Écouter, 0:0${n}`));
       await tap(/^Enregistrement 1, Écouter/);

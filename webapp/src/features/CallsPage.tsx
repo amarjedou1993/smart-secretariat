@@ -9,6 +9,7 @@ import { deskLine, isMissedBy, lineOf } from '../data/lines';
 import type { VoiceCall } from '../data/models';
 import { useI18n } from '../i18n';
 import { addDays, sameDay } from '../lib/time';
+import { SwipeRow, useKept } from '../ui/Swipe';
 import { Empty, Loaded, Portrait, BoxTitle, Segmented } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { clockOf, useLines } from './calls';
@@ -23,8 +24,10 @@ export function CallsPage() {
   const lines = useLines();
   const [tab, setTab] = useState<'calls' | 'keypad'>('calls');
   const people = usePeople().data ?? [];
-  const live = useCalls();
-  const last = live.data?.[0]?.createdAt.getTime() ?? 0;
+  const all = useCalls();
+  const kept = useKept();
+  const live = { ...all, data: all.data && kept(all.data, clearCall) };
+  const last = all.data?.[0]?.createdAt.getTime() ?? 0;
   // Opening the page reads the missed calls.
   useEffect(() => markCallsSeen(user.uid, last), [user.uid, last]);
   const head = (role: string) => people.find((p) => p.role === role)?.id;
@@ -117,6 +120,8 @@ export function CallsPage() {
   );
 }
 
+const clearCall = (c: VoiceCall) => ({ kind: 'call' as const, id: c.id, at: c.createdAt });
+
 function CallRow({ call: c }: { call: VoiceCall }) {
   const { t, hm, longDay } = useI18n();
   const user = useUser();
@@ -134,7 +139,7 @@ function CallRow({ call: c }: { call: VoiceCall }) {
       : longDay(c.createdAt);
   const talked = c.answeredAt && c.endedAt ? clockOf(c.endedAt.getTime() - c.answeredAt.getTime()) : null;
   return (
-    <li className="call-row">
+    <SwipeRow as="li" className="call-row" clear={clearCall(c)}>
       <Portrait person={other.person} name={other.name} icon={other.person ? undefined : HeadsetIcon} />
       <div>
         <b dir="auto" className={missed ? 'tone-urgent' : undefined}>
@@ -161,6 +166,6 @@ function CallRow({ call: c }: { call: VoiceCall }) {
           <PhoneIcon size={18} weight="fill" aria-hidden />
         </span>
       </button>
-    </li>
+    </SwipeRow>
   );
 }

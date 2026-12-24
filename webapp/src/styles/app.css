@@ -1328,7 +1328,7 @@ span.call-round { pointer-events: none; }
 .notices header { display: flex; align-items: center; gap: 8px; margin-block-end: 8px; }
 .notices header h2 { font-size: 1.125rem; }
 .notice { display: flex; gap: 12px; padding: 12px; width: 100%; text-align: start; border-radius: 14px; }
-.notice:hover { background: var(--inner); }
+@media (hover: hover) { .notice:hover { background: var(--inner); } }
 .notice p { line-height: 1.4; }
 .notice small { font-size: 0.8125rem; color: var(--muted); }
 .notice.unread p { font-weight: 600; }
@@ -1447,3 +1447,31 @@ span.call-round { pointer-events: none; }
 .slot { display: flex; flex-direction: column; align-items: flex-start; text-align: start; }
 .slot .when { display: flex; align-items: baseline; gap: 10px; }
 .slot time { font-weight: 700; color: var(--accent); }
+
+/* ---- Swipe to remove, as on an iPhone (ui/Swipe) ---- */
+.swipe { --by: 0px; --way: 1; position: relative; touch-action: pan-y pinch-zoom; }
+[dir='rtl'] .swipe { --way: -1; }
+.swipe:is([data-moving], [data-open]), .swipe:not([style*='--by: 0px'])[style*='--by'] { clip-path: inset(0 calc(var(--by) * -1) 0 var(--by) round var(--swipe-r, 0)); }
+[dir='rtl'] .swipe:is([data-moving], [data-open]), [dir='rtl'] .swipe:not([style*='--by: 0px'])[style*='--by'] { clip-path: inset(0 var(--by) 0 calc(var(--by) * -1) round var(--swipe-r, 0)); }
+.swipe[style*='--by'] { translate: calc(var(--by) * var(--way) * -1) 0; transition: translate 0.38s cubic-bezier(0.32, 0.72, 0, 1), clip-path 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
+.swipe[data-moving] { transition: none; user-select: none; -webkit-user-select: none; cursor: grabbing; }
+.swipe-red { position: absolute; z-index: 2; inset-block: 0; inset-inline-start: 100%; width: var(--by); min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: flex-start; background: var(--badge); color: var(--on-badge); font-size: 0.8125rem; font-weight: 600; transition: width 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
+.swipe[data-moving] .swipe-red { transition: none; }
+.swipe-red > span { flex: none; width: 84px; display: grid; justify-items: center; gap: 3px; }
+.box:has(> .swipe) { overflow: clip; }
+.box > .item-card.swipe, .rows > .swipe { --swipe-r: 0px; }
+/* A card of its own: the red is a capsule beside it. */
+.free-group > .swipe { --swipe-r: var(--r-box); }
+.free-group > .swipe .swipe-red { inset-inline-start: calc(100% + 8px); width: max(0px, var(--by) - 8px); border-radius: 22px; }
+.free-group > .swipe .swipe-red > span { width: 76px; }
+/* With a mouse: a small round button on the row, as on a Mac. */
+.swipe-x { position: absolute; z-index: 2; inset-block-start: 5px; inset-inline-start: 5px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--card); color: var(--urgent); border: 1px solid var(--box-edge); box-shadow: var(--shadow-lift); opacity: 0; pointer-events: none; transition: opacity 0.18s, scale 0.18s var(--spring); scale: 0.8; }
+.swipe-x:focus-visible { opacity: 1; scale: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .swipe:hover > .swipe-x { opacity: 1; scale: 1; pointer-events: auto; }
+  .swipe:is([data-moving], [data-open]) > .swipe-x { opacity: 0; pointer-events: none; }
+}
+.notices footer { display: flex; justify-content: space-between; }
+.notices .swipe { border-radius: 14px; --swipe-r: 14px; }
+.notices .swipe-red { border-radius: 14px; }
+.clear-all { color: var(--urgent); }

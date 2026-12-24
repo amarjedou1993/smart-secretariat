@@ -12,6 +12,7 @@ import {
   type OfficeId,
   permissions,
   type Sounds,
+  type Cleared,
   soundNames,
   type Speech,
 } from './models';
@@ -38,9 +39,7 @@ const grantsOf = (d: Doc | null) => ((d?.items as string[] | undefined) ?? []).f
 /** Stored choices over the defaults; what this version does not know is left out. */
 const soundsOf = (d: Doc | null): Sounds => {
   const mine = (d?.sounds ?? {}) as Partial<Sounds>;
-  return Object.fromEntries(
-    alertTypes.map((a) => [a, soundNames.includes(mine[a]!) ? mine[a] : defaultSounds[a]]),
-  ) as Sounds;
+  return Object.fromEntries(alertTypes.map((a) => [a, soundNames.includes(mine[a]!) ? mine[a] : defaultSounds[a]])) as Sounds;
 };
 
 /** Writes a file first; the record that points to it comes after. */
@@ -53,14 +52,18 @@ export async function storeFile(
 ): Promise<string> {
   if (data.length > maxFileBytes) throw new ApiError('too-large');
   const id = store.newId('files');
-  await store.commit([
-    { kind: 'set', collection: 'files', id, data: { kind, mime, hostId, by: user().uid, at: clock(), data } },
-  ]);
+  await store.commit([{ kind: 'set', collection: 'files', id, data: { kind, mime, hostId, by: user().uid, at: clock(), data } }]);
   return `files/${id}`;
 }
 
 /** Speeches, the calendar shared with staff, what they are entrusted with, and sounds. */
-export function speechCommands({ store, clock, user, list, audit }: Tools): Pick<
+export function speechCommands({
+  store,
+  clock,
+  user,
+  list,
+  audit,
+}: Tools): Pick<
   Api,
   | 'maxFileBytes'
   | 'readFile'
@@ -73,6 +76,8 @@ export function speechCommands({ store, clock, user, list, audit }: Tools): Pick
   | 'saveGrants'
   | 'sounds'
   | 'saveSounds'
+  | 'cleared'
+  | 'clear'
 > {
   const speechesOf = (host: OfficeId): Query => ({ collection: 'speeches', where: [['hostId', '==', host]] });
   return {
@@ -105,8 +110,7 @@ export function speechCommands({ store, clock, user, list, audit }: Tools): Pick
       });
     },
 
-    speeches: (host) =>
-      list<Speech>(speechesOf(host), (r) => r.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())),
+    speeches: (host) => list<Speech>(speechesOf(host), (r) => r.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())),
     async sendSpeech(event, { data, name, urgent }) {
       if (!isPdf(data)) throw new ApiError('not-pdf');
       const file = await storeFile({ store, clock, user }, 'speech', event.hostId, 'application/pdf', data);
@@ -190,11 +194,7 @@ export function speechCommands({ store, clock, user, list, audit }: Tools): Pick
 
     myGrants: (personId) => (next, fail) => store.watchDoc('grants', personId, (d) => next(grantsOf(d)), fail),
     allGrants: () => (next, fail) =>
-      store.watch(
-        { collection: 'grants' },
-        (rows) => next(Object.fromEntries(rows.map((d) => [d.id, grantsOf(d)]))),
-        fail,
-      ),
+      store.watch({ collection: 'grants' }, (rows) => next(Object.fromEntries(rows.map((d) => [d.id, grantsOf(d)]))), fail),
     async saveGrants(p, grants) {
       const items = [...grants].sort();
       await store.commit([{ kind: 'set', collection: 'grants', id: p.id, data: { items } }]);
@@ -205,12 +205,16 @@ export function speechCommands({ store, clock, user, list, audit }: Tools): Pick
     saveSounds: (uid, sounds) =>
       store.commit([
         {
-          kind: 'set',
+          // All of them: a merge would keep an older choice left out here.
+          kind: 'merge',
           collection: 'preferences',
           id: uid,
-          data: { sounds: Object.fromEntries(Object.entries(sounds).filter(([a, s]) => s !== defaultSounds[a as 'vip'])) },
+          data: { sounds },
         },
       ]),
+    cleared: (uid) => (next, fail) =>
+      store.watchDoc('preferences', uid, (d) => next((d?.cleared as Cleared | undefined) ?? {}), fail),
+    clear: (uid, cleared) => store.commit([{ kind: 'merge', collection: 'preferences', id: uid, data: { cleared } }]),
   };
 }
 

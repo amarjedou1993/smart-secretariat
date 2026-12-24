@@ -1246,7 +1246,12 @@ class LinkButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.color,
   });
+
+  /// Red for what removes; blue without it.
+  final Color? color;
+
   final String label;
 
   /// For an action rather than a page: shown before the words, no arrow.
@@ -1267,13 +1272,13 @@ class _LinkButtonState extends State<LinkButton> {
     const t = Duration(milliseconds: 180);
     final style = Theme.of(context).textTheme.labelLarge?.copyWith(
       fontSize: isPhoneWidth(context) ? 13 : 15,
-      color: Palette.link,
+      color: (widget.color ?? Palette.link),
     );
     return TextButton(
       onPressed: widget.onPressed,
       onHover: (v) => setState(() => _hover = v),
       style: TextButton.styleFrom(
-        foregroundColor: Palette.link,
+        foregroundColor: (widget.color ?? Palette.link),
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: Space.s),
         overlayColor: Colors.transparent,
@@ -1292,7 +1297,9 @@ class _LinkButtonState extends State<LinkButton> {
               style: style!.copyWith(
                 decoration: TextDecoration.underline,
                 decorationThickness: 1.5,
-                decorationColor: Palette.link.withValues(alpha: _hover ? 1 : 0),
+                decorationColor: (widget.color ?? Palette.link).withValues(
+                  alpha: _hover ? 1 : 0,
+                ),
               ),
               child: Text(
                 widget.label,
@@ -1301,7 +1308,7 @@ class _LinkButtonState extends State<LinkButton> {
               ),
             ),
           ),
-          if (widget.icon == null) ...[
+          if (widget.icon == null && widget.color == null) ...[
             const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
             AnimatedSlide(
               duration: still ? Duration.zero : t,

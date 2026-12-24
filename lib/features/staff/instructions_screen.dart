@@ -1,3 +1,5 @@
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/office_text.dart';
 
 import 'package:flutter/services.dart';
@@ -97,10 +99,12 @@ class InstructionsScreen extends ConsumerWidget {
           (a, b) =>
               (a.dueAt ?? DateTime(9999)).compareTo(b.dueAt ?? DateTime(9999)),
         );
-    final closed = [
-      for (final i in all)
-        if (i.status == InstructionStatus.validated) i,
-    ];
+    final closed = ref
+        .watch(clearedProvider)
+        .keep(
+          all.where((i) => i.status == InstructionStatus.validated),
+          Clearable.task,
+        );
     final first = [...toValidate, ...late, ...open, ...closed].firstOrNull;
     Widget section(
       String label,
@@ -138,12 +142,17 @@ class InstructionsScreen extends ConsumerWidget {
                     keyOf: (i) => i.id,
                     builder: (context, item, k) => GroupedItem(
                       index: k,
-                      child: SplitSelectable(
-                        id: item.id,
-                        child: InstructionCard(
-                          instruction: item,
-                          decider: true,
-                          grouped: true,
+                      child: SwipeRow(
+                        clear: item.status == InstructionStatus.validated
+                            ? Clearable.task(item)
+                            : null,
+                        child: SplitSelectable(
+                          id: item.id,
+                          child: InstructionCard(
+                            instruction: item,
+                            decider: true,
+                            grouped: true,
+                          ),
                         ),
                       ),
                     ),

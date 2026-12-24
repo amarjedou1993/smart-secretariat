@@ -570,7 +570,9 @@ export function Popover({
   useEffect(() => {
     if (!open) return;
     const out = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      const at = e.target as Element;
+      // « Undo » in a message belongs to what is open.
+      if (!root.current?.contains(at) && !at.closest?.('.toasts')) setOpen(false);
     };
     document.addEventListener('pointerdown', out);
     root.current?.querySelector<HTMLElement>('[data-first]')?.focus();
@@ -849,7 +851,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     let next = 0;
     const say = (text: string, undo?: Toast['undo']) => {
       const id = ++next;
-      setToasts((all) => [...all.slice(-1), { id, text, undo }]);
+      // One way back at a time, the last.
+      setToasts((all) => [...all.filter((x) => !undo || !x.undo).slice(-1), { id, text, undo }]);
       setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), undo ? 7000 : 4500);
     };
     const run: Act = async (work, done, undo) => {

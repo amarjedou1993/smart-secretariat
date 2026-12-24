@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:smart_secretariat/app/cleared.dart';
 import 'package:smart_secretariat/app/folders.dart';
 import 'package:smart_secretariat/app/meetings.dart';
 import 'package:smart_secretariat/app/providers.dart';
@@ -896,6 +897,26 @@ void main() {
       // Both hang up at once: no error for the second.
       await his.setStatus(call.id, CallStatus.ended);
     });
+
+    test(
+      'what one swipes away leaves their own lists, and comes back',
+      () async {
+        final desk = await Post.as('secretariat');
+        final other = await Post.as('ministre');
+        final gone = Clearable('call', 'try-1', DateTime(2026, 12, 24));
+        final service = desk.read(clearServiceProvider);
+        await service.clear([gone]);
+        final uid = desk.read(currentUserProvider).value!.uid;
+        final mine = desk.read(preferenceRepositoryProvider);
+        expect((await mine.watchCleared(uid).first)[gone.key], isPositive);
+        expect(
+          await other.read(preferenceRepositoryProvider).watchCleared('').first,
+          isNot(contains(gone.key)),
+        );
+        await service.putBack([gone]);
+        expect(await mine.watchCleared(uid).first, isNot(contains(gone.key)));
+      },
+    );
 
     test('the directory, portraits, settings and the audit log', () async {
       await everyone();

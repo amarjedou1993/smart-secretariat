@@ -1390,6 +1390,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifAllClear => 'Tout est à jour';
 
   @override
+  String get remove => 'Supprimer';
+
+  @override
+  String get removeAll => 'Tout supprimer';
+
+  @override
+  String removedToast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supprimés',
+      one: 'Supprimé',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notifOpen => 'Ouvrir';
 
   @override

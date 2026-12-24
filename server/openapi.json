@@ -327,6 +327,43 @@
         }
       }
     },
+    "/api/preferences/cleared" : {
+      "get" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "cleared",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cleared"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "clear",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Cleared"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
     "/api/photo-requests/mine" : {
       "get" : {
         "tags" : [ "directory" ],
@@ -3896,6 +3933,19 @@
           }
         },
         "required" : [ "boxes" ]
+      },
+      "Cleared" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "items" ]
       },
       "NewPhoto" : {
         "type" : "object",

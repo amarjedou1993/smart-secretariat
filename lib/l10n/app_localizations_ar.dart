@@ -1378,6 +1378,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifAllClear => 'كل شيء محدَّث';
 
   @override
+  String get remove => 'حذف';
+
+  @override
+  String get removeAll => 'حذف الكل';
+
+  @override
+  String removedToast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُذف $count عنصر',
+      many: 'حُذف $count عنصرًا',
+      few: 'حُذفت $count عناصر',
+      two: 'حُذف عنصران',
+      one: 'تم الحذف',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notifOpen => 'فتح';
 
   @override

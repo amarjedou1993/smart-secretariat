@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../app/cleared.dart';
+import '../../core/widgets/swipe.dart';
 import '../../core/office_text.dart';
 
 import 'package:flutter/services.dart';
@@ -1119,12 +1121,16 @@ class _Received extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final categories = ref.watch(visitorCategoryMapProvider);
     final visits =
-        (ref.watch(todayVisitsProvider).value ?? const <Visit>[])
-            .where(
-              (v) =>
-                  v.status == VisitStatus.done || v.status == VisitStatus.left,
+        ref
+            .watch(clearedProvider)
+            .keep(
+              (ref.watch(todayVisitsProvider).value ?? const <Visit>[]).where(
+                (v) =>
+                    v.status == VisitStatus.done ||
+                    v.status == VisitStatus.left,
+              ),
+              Clearable.visit,
             )
-            .toList()
           ..sort(
             (a, b) => (b.admittedAt ?? b.arrivedAt).compareTo(
               a.admittedAt ?? a.arrivedAt,
@@ -1154,47 +1160,50 @@ class _Received extends ConsumerWidget {
                   shown: i > 0,
                   indent: 17,
                   endIndent: Space.m,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: 13,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: categoryColor(
-                              categories[visits[i].categoryId],
+                  child: SwipeRow(
+                    clear: Clearable.visit(visits[i]),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.m,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: categoryColor(
+                                categories[visits[i].categoryId],
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: Space.m),
-                        Expanded(
-                          child: Text(
-                            visits[i].visitorName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodyMedium?.copyWith(
-                              color: visits[i].status == VisitStatus.left
-                                  ? Palette.muted
-                                  : Palette.text,
+                          const SizedBox(width: Space.m),
+                          Expanded(
+                            child: Text(
+                              visits[i].visitorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodyMedium?.copyWith(
+                                color: visits[i].status == VisitStatus.left
+                                    ? Palette.muted
+                                    : Palette.text,
+                              ),
                             ),
                           ),
-                        ),
-                        if (visits[i].status == VisitStatus.left)
-                          Text(l.visitorLeft, style: text.bodySmall)
-                        else
-                          Text(
-                            hm(
-                              context,
-                              visits[i].admittedAt ?? visits[i].arrivedAt,
+                          if (visits[i].status == VisitStatus.left)
+                            Text(l.visitorLeft, style: text.bodySmall)
+                          else
+                            Text(
+                              hm(
+                                context,
+                                visits[i].admittedAt ?? visits[i].arrivedAt,
+                              ),
+                              style: text.bodySmall,
                             ),
-                            style: text.bodySmall,
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

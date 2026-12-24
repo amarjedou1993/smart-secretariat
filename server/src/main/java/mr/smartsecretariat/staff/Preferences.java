@@ -4,9 +4,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import mr.smartsecretariat.common.ApiException;
 import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Table;
@@ -78,6 +80,45 @@ public class Preferences {
     db.upsert(new Row(me.uid(), body), "accountId");
     changed(me);
     return body;
+  }
+
+  /**
+   * What the account swiped out of its own lists, « call_7f3a », and the time the thing had then:
+   * the app hides it until it changes. The records themselves stay.
+   */
+  public record Cleared(
+      @NotNull @Size(max = 1000)
+          Map<@NotNull String, @NotNull @PositiveOrZero Long> items) {}
+
+  /** « call_7f3a »: checked by hand, for Spring cannot name a wrong key that holds a quote. */
+  private static final java.util.regex.Pattern ITEM =
+      java.util.regex.Pattern.compile("[A-Za-z0-9_:-]{1,120}");
+
+  @Table("cleared")
+  record ClearedRow(String accountId, String item, long at) {}
+
+  @GetMapping("/cleared")
+  @Transactional(readOnly = true)
+  public Cleared cleared(@AuthenticationPrincipal User me) {
+    return new Cleared(
+        db.list(ClearedRow.class, "where account_id = ?", me.uid()).stream()
+            .collect(Collectors.toMap(ClearedRow::item, ClearedRow::at)));
+  }
+
+  /** Added to what is already cleared; 0 puts a thing back. */
+  @PutMapping("/cleared")
+  public void clear(@AuthenticationPrincipal User me, @Valid @RequestBody Cleared body) {
+    if (!body.items().keySet().stream().allMatch(i -> ITEM.matcher(i).matches())) {
+      throw ApiException.invalid("invalid");
+    }
+    db.lockName("cleared:" + me.uid());
+    body.items()
+        .forEach(
+            (item, at) -> {
+              db.sql("delete from cleared where account_id = ? and item = ?", me.uid(), item).update();
+              if (at > 0) db.insert(new ClearedRow(me.uid(), item, at));
+            });
+    changed(me);
   }
 
   /** The boxes of this screen: kept for this tablet, or for the account in a browser. */

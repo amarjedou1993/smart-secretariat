@@ -2769,6 +2769,13 @@ const alertSounds = [
 ];
 const silentSound = 'silent';
 
+/// What was swiped away, as stored.
+Map<String, int> clearedFrom(Object? stored) => {
+  if (stored is Map)
+    for (final e in stored.entries)
+      if (e.value case final num at) '${e.key}': at.toInt(),
+};
+
 /// The sounds chosen, as stored; what this version does not know is left out.
 Map<AlertType, String> soundsFrom(Object? stored) {
   final known = {silentSound, ...alertSounds};

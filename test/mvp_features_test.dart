@@ -14,6 +14,7 @@ import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/app/summons.dart';
 import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/core/voice_recorder.dart';
+import 'package:smart_secretariat/core/widgets/swipe.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -562,6 +563,50 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(findText('Sons des alertes'), findsOneWidget);
     expect(findText('Tout lu'), findsOneWidget);
+  });
+
+  testWidgets('an alert swiped a little opens its red button, far it goes, '
+      '« Rétablir » brings it back, and all go at once', (tester) async {
+    final app = await _open(
+      tester,
+      'secretariat@demo.mr',
+      size: const Size(360, 740),
+    );
+    app.go('/notifications');
+    await tester.pumpAndSettle();
+    final rows = find.byType(SwipeRow);
+    final n = rows.evaluate().length;
+    expect(n, greaterThan(2));
+
+    await tester.drag(rows.first, const Offset(-90, 0));
+    await tester.pumpAndSettle();
+    expect(findText('Supprimer'), findsOneWidget);
+    // Elsewhere: it closes, nothing is lost.
+    await tester.tapAt(const Offset(180, 725));
+    await tester.pumpAndSettle();
+    expect(findText('Supprimer'), findsNothing);
+    expect(rows, findsNWidgets(n));
+
+    await tester.drag(rows.first, const Offset(-90, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('Supprimer'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(rows, findsNWidgets(n - 1));
+    await tester.tap(findText('Rétablir'));
+    await tester.pumpAndSettle();
+    expect(rows, findsNWidgets(n));
+
+    await tester.drag(rows.first, const Offset(-280, 0));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(rows, findsNWidgets(n - 1));
+    await tester.tap(findText('Tout supprimer'));
+    await tester.pumpAndSettle();
+    expect(rows, findsNothing);
+    expect(findText('Tout est à jour'), findsOneWidget);
+    // The requests themselves still wait on their page.
+    expect(app.c.read(pendingAudiencesProvider), isNotEmpty);
+    await tester.pump(const Duration(seconds: 8));
+    expect(findText('Rétablir'), findsNothing);
   });
 
   testWidgets('the super-admin entrusts speeches to a named person', (

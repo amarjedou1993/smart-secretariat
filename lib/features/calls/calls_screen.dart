@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/cleared.dart';
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/calls.dart';
 import '../../app/providers.dart';
 import '../../app/staff.dart' show staffPeopleProvider;
+import '../../core/widgets/swipe.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -56,7 +58,12 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
       (deskLine(Office.minister), l.callDeskMinister, ''),
       if (sg) (deskLine(Office.sg), l.callDeskSg, ''),
     ].where((q) => !mine.contains(q.$1) && q.$1 != user?.personId).toList();
-    final calls = ref.watch(myCallsProvider).value ?? const <VoiceCall>[];
+    final calls = ref
+        .watch(clearedProvider)
+        .keep(
+          ref.watch(myCallsProvider).value ?? const <VoiceCall>[],
+          Clearable.call,
+        );
     final canCall = user != null && canPlaceCalls(user.role);
 
     final phone = MediaQuery.sizeOf(context).width < 600;
@@ -129,7 +136,10 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                             index: i,
                             gap: Space.s,
                             gapAbove: true,
-                            child: _CallRow(call: c, mine: mine),
+                            child: SwipeRow(
+                              clear: Clearable.call(c),
+                              child: _CallRow(call: c, mine: mine),
+                            ),
                           ),
                       ],
                     ),

@@ -400,6 +400,14 @@ class MvpTest extends ApiTest {
     assertThat(minister.get("/api/preferences").ok().body().path("sounds").path("vip").asString()).isEqualTo("carillon");
     assertThat(as(SG).get("/api/preferences").ok().body().path("sounds")).isEmpty();
 
+    var cleared = "/api/preferences/cleared";
+    minister.put(cleared, Map.of("items", Map.of("call_a1", 1000, "notice_b2", 2000))).ok();
+    minister.put(cleared, Map.of("items", Map.of("call_a1", 0))).ok();
+    minister.put(cleared, Map.of("items", Map.of("a'b", 1))).refused(400, "invalid");
+    assertThat(minister.get(cleared).ok().body().path("items").size()).isEqualTo(1);
+    assertThat(minister.get(cleared).ok().body().path("items").path("notice_b2").asLong()).isEqualTo(2000);
+    assertThat(as(SG).get(cleared).ok().body().path("items")).isEmpty();
+
     var wall = "/api/preferences/layouts/wall";
     var boxes = List.of(Map.of("id", "visitors", "hidden", false), Map.of("id", "agenda", "hidden", true));
     minister.put(wall, Map.of("boxes", boxes)).ok();

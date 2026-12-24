@@ -30,6 +30,7 @@ import {
   endOf,
   type Instruction,
   isInstructionOpen,
+  isSummonOpen,
   type Meeting,
   type Person,
   type Presence,
@@ -41,12 +42,14 @@ import { portraitOf } from '../lib/image';
 import { useMedia } from '../lib/media';
 import { Dialog, Empty, Loaded, Pill, Portrait, presenceKey, Segmented, Tile, type Tone, useAct, BoxTitle } from '../ui/kit';
 import { More, Group } from '../ui/Split';
+import { SwipeRow, useKept } from '../ui/Swipe';
 import { PageHeader } from '../ui/tools';
 import { greeting } from './home';
-import { InstructionCard, InstructionDetail } from './instructions';
-import { MeetingCard, MeetingDetail } from './meetings/meeting';
-import { MyRequest, RequestForm } from './requests';
+import { clearTask, InstructionCard, InstructionDetail } from './instructions';
+import { clearMeeting, MeetingCard, MeetingDetail } from './meetings/meeting';
+import { clearAnswer, isRequestLive, MyRequest, RequestForm } from './requests';
 import { SummonStatusPill } from './summons';
+import { clearSummon } from './SummonsPage';
 import { UserMenu } from './UserMenu';
 
 type Tab = 'me' | 'requests' | 'follow';
@@ -57,6 +60,7 @@ export function MySpace() {
   const user = useUser();
   const on = useModules();
   const now = useNow();
+  const kept = useKept();
   const me = useMe();
   const wide = useMedia('(min-width: 1100px)');
   const requests = useMyAudiences();
@@ -97,19 +101,32 @@ export function MySpace() {
       label={t('myMeetings')}
       count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}
     >
-      <Loaded live={meetings}>{(all) => <Meetings all={all.filter((m) => endOf(m) > now)} />}</Loaded>
+      <Loaded live={meetings}>
+        {(all) => <Meetings all={all.filter((m) => endOf(m) > now && (!m.cancelled || kept([m], clearMeeting).length))} />}
+      </Loaded>
     </Group>
   );
   const myTasks = on('instructions') && (
     <Group icon={ClipboardTextIcon} tone="instructions" label={t('myInstructions')} count={todo}>
       <Loaded live={instructions}>
-        {(all) => <Tasks all={[...tasks, ...all.filter((i) => i.status === 'validated').slice(0, 3)]} />}
+        {(all) => (
+          <Tasks
+            all={[
+              ...tasks,
+              ...kept(
+                all.filter((i) => i.status === 'validated'),
+                clearTask,
+              ).slice(0, 3),
+            ]}
+          />
+        )}
       </Loaded>
     </Group>
   );
+  const mine = (all: AudienceRequest[]) => all.filter((r) => isRequestLive(r, now) || kept([r], clearAnswer).length);
   const myRequests = on('audiences') && (
-    <Group icon={HandWavingIcon} tone="people" label={t('myRequests')} count={requests.data?.length ?? 0}>
-      <Loaded live={requests}>{(all) => <Requests all={all} now={now} />}</Loaded>
+    <Group icon={HandWavingIcon} tone="people" label={t('myRequests')} count={mine(requests.data ?? []).length}>
+      <Loaded live={requests}>{(all) => <Requests all={mine(all)} now={now} />}</Loaded>
     </Group>
   );
   const folderBox = folders.length > 0 && <Folders all={folders} />;
@@ -267,7 +284,7 @@ function Profile({ me }: { me?: Person }) {
 function Calls() {
   const { t, hm } = useI18n();
   const officeName = useOfficeName();
-  const calls = useMySummons();
+  const calls = useKept()(useMySummons(), clearSummon);
   return (
     <section className="part">
       <div className="box-head">
@@ -279,13 +296,13 @@ function Calls() {
         {calls.length ? (
           <ul className="inner rows">
             {calls.slice(0, 4).map((s) => (
-              <li key={s.id} className="received">
+              <SwipeRow as="li" key={s.id} className="received" clear={isSummonOpen(s) ? undefined : clearSummon(s)}>
                 <time>{hm(s.createdAt)}</time>
                 <b className="clip" style={{ flex: 1 }}>
                   {officeName(s.fromName)}
                 </b>
                 <SummonStatusPill summon={s} />
-              </li>
+              </SwipeRow>
             ))}
           </ul>
         ) : (
@@ -358,10 +375,7 @@ function Tasks({ all }: { all: Instruction[] }) {
 function Requests({ all, now }: { all: AudienceRequest[]; now: Date }) {
   const { t } = useI18n();
   if (!all.length) return <Nothing icon={HandWavingIcon}>{t('noRequests')}</Nothing>;
-  const open = (r: AudienceRequest) =>
-    r.status === 'pending' ||
-    r.status === 'proposed' ||
-    (r.status === 'accepted' && !!r.scheduledStart && r.scheduledStart > now);
+  const open = (r: AudienceRequest) => isRequestLive(r, now);
   const ordered = [...all.filter(open), ...all.filter((r) => !open(r))];
   return <More items={ordered} size={5} row={(r) => <MyRequest key={r.id} request={r} />} />;
 }

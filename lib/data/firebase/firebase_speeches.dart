@@ -172,7 +172,7 @@ class FirebaseGrantRepository implements GrantRepository {
       });
 }
 
-/// preferences/{uid} { sounds: { meeting: 'crystal' } }.
+/// preferences/{uid} { sounds: { meeting: 'crystal' }, cleared: { call_x: 1 } }.
 class FirebasePreferenceRepository implements PreferenceRepository {
   FirebasePreferenceRepository({FirebaseFirestore? db})
     : _db = db ?? FirebaseFirestore.instance;
@@ -189,5 +189,18 @@ class FirebasePreferenceRepository implements PreferenceRepository {
   Future<void> saveSounds(String uid, Map<AlertType, String> sounds) =>
       _db.collection('preferences').doc(uid).set({
         'sounds': {for (final e in sounds.entries) e.key.name: e.value},
-      });
+      }, SetOptions(mergeFields: ['sounds']));
+
+  @override
+  Stream<Map<String, int>> watchCleared(String uid) => _db
+      .collection('preferences')
+      .doc(uid)
+      .snapshots()
+      .map((d) => clearedFrom(d.data()?['cleared']));
+
+  @override
+  Future<void> clear(String uid, Map<String, int> items) => _db
+      .collection('preferences')
+      .doc(uid)
+      .set({'cleared': items}, SetOptions(merge: true));
 }

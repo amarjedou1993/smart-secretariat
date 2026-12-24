@@ -21,6 +21,7 @@ import { useI18n } from '../../i18n';
 import { useMedia, useOpened } from '../../lib/media';
 import { addDays } from '../../lib/time';
 import { BoxTitle, Button, Dialog, Empty, Loaded, RoundButton, Segmented, type Tone, useAct } from '../../ui/kit';
+import { SwipeRow, useKept } from '../../ui/Swipe';
 import { PageHeader } from '../../ui/tools';
 import { FolderDetail, FolderFacts, priorityKey, SheetThumb, useDecideFolder } from './folder';
 import { FolderEditor } from './FolderEditor';
@@ -69,7 +70,7 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
   const waiting = all.filter((f) => f.status === 'waiting' && f.hostId === office).sort(compareFolders);
   const back = all.filter((f) => (f.status === 'signed' || f.status === 'returned') && f.hostId === office);
   const monthAgo = addDays(now, -30);
-  const done = all.filter(
+  const done = useKept()(all, clearFolder).filter(
     (f) =>
       (f.status === 'handedBack' && (f.handedBackAt ?? now) > monthAgo) ||
       // Approved by the SG and gone to the Minister.
@@ -198,22 +199,33 @@ function Summary({ waiting }: { waiting: SignFolder[] }) {
   );
 }
 
+const clearFolder = (f: SignFolder) => ({ kind: 'folder' as const, id: f.id, at: f.handedBackAt ?? f.receivedAt });
+
 /** A letter that went back: one line, as in the phone app. */
 function DoneRow({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean; onOpen: () => void }) {
   const { t, pick, dayTime } = useI18n();
   const signed = !!f.decidedAt && !f.remark;
   const I = signed ? SealCheckIcon : ArrowUUpLeftIcon;
   return (
-    <button type="button" className={`done-row tone-${signed ? 'ok' : 'urgent'}`} aria-current={on || undefined} onClick={onOpen}>
-      <I size={20} aria-hidden />
-      <span>
-        <b className="clip" dir="auto">
-          {f.subject}
-        </b>
-        <small className="clip muted">{facts([pick(f.fromNameFr, f.fromNameAr), dayTime(f.handedBackAt ?? f.receivedAt)])}</small>
-      </span>
-      <small className="muted">{t(signed ? 'folderEvSigned' : 'folderEvReturned')}</small>
-    </button>
+    <SwipeRow clear={clearFolder(f)}>
+      <button
+        type="button"
+        className={`done-row tone-${signed ? 'ok' : 'urgent'}`}
+        aria-current={on || undefined}
+        onClick={onOpen}
+      >
+        <I size={20} aria-hidden />
+        <span>
+          <b className="clip" dir="auto">
+            {f.subject}
+          </b>
+          <small className="clip muted">
+            {facts([pick(f.fromNameFr, f.fromNameAr), dayTime(f.handedBackAt ?? f.receivedAt)])}
+          </small>
+        </span>
+        <small className="muted">{t(signed ? 'folderEvSigned' : 'folderEvReturned')}</small>
+      </button>
+    </SwipeRow>
   );
 }
 
