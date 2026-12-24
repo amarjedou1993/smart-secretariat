@@ -24,6 +24,7 @@ import {
   MicrophoneSlashIcon,
   PaperPlaneTiltIcon,
   QuestionIcon,
+  SpeakIcon,
   WarningIcon,
   XIcon,
 } from '../../ui/icons';
@@ -220,7 +221,7 @@ export function SpokenPanel({
             {stage.near && <Sentences list={stage.near} onSay={say} />}
             {stage.typing && <Typed onSay={say} />}
             {canHear() && (
-              <Button tall wide icon={MicrophoneIcon} data-first onClick={open}>
+              <Button tall wide icon={SpeakIcon} data-first onClick={open}>
                 {t('spokenAgain')}
               </Button>
             )}
@@ -235,7 +236,7 @@ export function SpokenPanel({
 const keyOf = (o: Order) => `${o.do}${'to' in o && !Array.isArray(o.to) && !isDeskTarget(o.to) ? o.to.id : ''}`;
 
 /** The voice, drawn; it wakes when someone speaks. */
-const bars = [10, 18, 30, 44, 26, 52, 36, 60, 42, 56, 32, 48, 24, 38, 20, 12];
+const bars = [14, 28, 42, 24, 34, 16];
 function Listening({
   words,
   voice,
@@ -262,13 +263,16 @@ function Listening({
       {!words && (
         <Sentences title={t('spokenHint')} list={[examples.people[0], examples.people[3], examples.agenda[0]]} onSay={onSay} />
       )}
-      <div className={`spoken-wave ${voice || words ? 'on' : ''}`} aria-hidden>
+      <button
+        type="button"
+        className={`spoken-orb ${voice || words ? 'on' : ''}`}
+        data-first
+        aria-label={t('spokenStop')}
+        onClick={onStop}
+      >
         {bars.map((h, i) => (
           <i key={i} style={{ '--h': `${h}px`, '--i': i } as CSSProperties} />
         ))}
-      </div>
-      <button type="button" className="spoken-mic" data-first aria-label={t('spokenStop')} onClick={onStop}>
-        <MicrophoneIcon size={30} weight="fill" aria-hidden />
       </button>
     </>
   );
@@ -503,7 +507,7 @@ function Answered({ list, day, onGo, onAgain }: { list: List; day?: Date; onGo: 
       )}
       {more > 0 && <p className="spoken-note">{t('spokenMore', { count: more })}</p>}
       <div className="spoken-acts">
-        <Button tall wide kind="soft" icon={MicrophoneIcon} onClick={onAgain}>
+        <Button tall wide kind="soft" icon={SpeakIcon} onClick={onAgain}>
           {t('spokenOpen')}
         </Button>
         <Button tall wide data-first onClick={() => onGo(a.to)}>
@@ -532,7 +536,7 @@ function Help({ onSay, onAgain }: { onSay: (text: string) => void; onAgain: () =
           <Sentences key={g} title={t(title)} list={examples[g]} onSay={onSay} />
         ))}
       </div>
-      <Button tall wide icon={MicrophoneIcon} data-first onClick={onAgain}>
+      <Button tall wide icon={SpeakIcon} data-first onClick={onAgain}>
         {t('spokenOpen')}
       </Button>
     </>
