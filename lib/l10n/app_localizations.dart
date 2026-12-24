@@ -7888,6 +7888,534 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Masquée, la personne disparaît de l\'annuaire ; rien n\'est supprimé.'**
   String get personHideHint;
+
+  /// No description provided for @spokenName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande vocale'**
+  String get spokenName;
+
+  /// No description provided for @moduleSpoken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande vocale'**
+  String get moduleSpoken;
+
+  /// No description provided for @moduleSpokenBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre et le SG donnent leurs ordres en parlant, en français.'**
+  String get moduleSpokenBody;
+
+  /// No description provided for @spokenOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parler'**
+  String get spokenOpen;
+
+  /// No description provided for @spokenAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que voulez-vous faire ?'**
+  String get spokenAsk;
+
+  /// No description provided for @spokenListening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je vous écoute'**
+  String get spokenListening;
+
+  /// No description provided for @spokenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites par exemple'**
+  String get spokenHint;
+
+  /// No description provided for @spokenTyped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez votre demande'**
+  String get spokenTyped;
+
+  /// No description provided for @spokenStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai fini de parler'**
+  String get spokenStop;
+
+  /// No description provided for @spokenAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parler encore'**
+  String get spokenAgain;
+
+  /// No description provided for @spokenConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get spokenConfirm;
+
+  /// No description provided for @spokenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get spokenNow;
+
+  /// No description provided for @spokenIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {n} s'**
+  String spokenIn(int n);
+
+  /// No description provided for @spokenCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est bien cela ?'**
+  String get spokenCheck;
+
+  /// No description provided for @spokenWhich.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lequel ?'**
+  String get spokenWhich;
+
+  /// No description provided for @spokenHeard.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String spokenHeard(String text);
+
+  /// No description provided for @spokenUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai pas compris'**
+  String get spokenUnknown;
+
+  /// No description provided for @spokenUnknownHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez une de ces phrases.'**
+  String get spokenUnknownHint;
+
+  /// No description provided for @spokenAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce que vous pouvez dire'**
+  String get spokenAll;
+
+  /// No description provided for @spokenRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le micro n\'est pas autorisé'**
+  String get spokenRefused;
+
+  /// No description provided for @spokenRefusedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez-le dans les réglages, ou écrivez votre demande.'**
+  String get spokenRefusedHint;
+
+  /// No description provided for @spokenOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'La voix n\'est pas disponible'**
+  String get spokenOffline;
+
+  /// No description provided for @spokenOfflineHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut une connexion internet. Vous pouvez écrire votre demande.'**
+  String get spokenOfflineHint;
+
+  /// No description provided for @spokenSilence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai rien entendu'**
+  String get spokenSilence;
+
+  /// No description provided for @spokenSilenceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le micro et parlez plus près.'**
+  String get spokenSilenceHint;
+
+  /// No description provided for @spokenNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'La voix n\'existe pas sur ce navigateur'**
+  String get spokenNone;
+
+  /// No description provided for @spokenNoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisez Chrome, ou écrivez votre demande.'**
+  String get spokenNoneHint;
+
+  /// No description provided for @spokenOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction n\'est pas activée'**
+  String get spokenOff;
+
+  /// No description provided for @spokenCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get spokenCall;
+
+  /// No description provided for @spokenSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir'**
+  String get spokenSummon;
+
+  /// No description provided for @spokenSummonUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir, urgent'**
+  String get spokenSummonUrgent;
+
+  /// No description provided for @spokenSummonNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir tout de suite'**
+  String get spokenSummonNow;
+
+  /// No description provided for @spokenWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la convocation'**
+  String get spokenWithdraw;
+
+  /// No description provided for @spokenAdmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire entrer'**
+  String get spokenAdmit;
+
+  /// No description provided for @spokenFinish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer la visite'**
+  String get spokenFinish;
+
+  /// No description provided for @spokenAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez disponible'**
+  String get spokenAvailable;
+
+  /// No description provided for @spokenUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez indisponible'**
+  String get spokenUnavailable;
+
+  /// No description provided for @spokenAvailableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le secrétariat fait entrer les visiteurs.'**
+  String get spokenAvailableHint;
+
+  /// No description provided for @spokenUnavailableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les arrivées VIP et diplomates vous seront signalées.'**
+  String get spokenUnavailableHint;
+
+  /// No description provided for @spokenAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau rendez-vous'**
+  String get spokenAdd;
+
+  /// No description provided for @spokenMove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer le rendez-vous'**
+  String get spokenMove;
+
+  /// No description provided for @spokenCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le rendez-vous'**
+  String get spokenCancel;
+
+  /// No description provided for @spokenDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la demande'**
+  String get spokenDecline;
+
+  /// No description provided for @spokenAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter la demande'**
+  String get spokenAccept;
+
+  /// No description provided for @spokenInstruct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle instruction'**
+  String get spokenInstruct;
+
+  /// No description provided for @spokenBring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander le dossier'**
+  String get spokenBring;
+
+  /// No description provided for @spokenFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au lieu de {when}'**
+  String spokenFrom(String when);
+
+  /// No description provided for @spokenPickTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir l\'heure'**
+  String get spokenPickTime;
+
+  /// No description provided for @spokenDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {when}'**
+  String spokenDue(String when);
+
+  /// No description provided for @spokenDoneSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est prévenu'**
+  String spokenDoneSummon(String name);
+
+  /// No description provided for @spokenDoneAdmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le secrétariat fait entrer {name}'**
+  String spokenDoneAdmit(String name);
+
+  /// No description provided for @spokenDoneFinish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visite terminée'**
+  String get spokenDoneFinish;
+
+  /// No description provided for @spokenDoneWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocation annulée'**
+  String get spokenDoneWithdraw;
+
+  /// No description provided for @spokenDoneAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous ajouté'**
+  String get spokenDoneAdd;
+
+  /// No description provided for @spokenDoneMove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous déplacé'**
+  String get spokenDoneMove;
+
+  /// No description provided for @spokenDoneCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous annulé'**
+  String get spokenDoneCancel;
+
+  /// No description provided for @spokenDoneDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get spokenDoneDecline;
+
+  /// No description provided for @spokenDoneInstruct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction envoyée'**
+  String get spokenDoneInstruct;
+
+  /// No description provided for @spokenDoneBring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le secrétariat apporte le dossier'**
+  String get spokenDoneBring;
+
+  /// No description provided for @spokenDoneAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes disponible'**
+  String get spokenDoneAvailable;
+
+  /// No description provided for @spokenDoneUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes indisponible'**
+  String get spokenDoneUnavailable;
+
+  /// No description provided for @spokenNoPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas cette personne'**
+  String get spokenNoPerson;
+
+  /// No description provided for @spokenNoWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'attend'**
+  String get spokenNoWaiting;
+
+  /// No description provided for @spokenNoVisit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune visite en cours'**
+  String get spokenNoVisit;
+
+  /// No description provided for @spokenNoAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas ce rendez-vous'**
+  String get spokenNoAppointment;
+
+  /// No description provided for @spokenNoRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande à ce nom'**
+  String get spokenNoRequest;
+
+  /// No description provided for @spokenNoFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas ce dossier'**
+  String get spokenNoFolder;
+
+  /// No description provided for @spokenNoSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune convocation en cours'**
+  String get spokenNoSummon;
+
+  /// No description provided for @spokenNoTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quelle heure ?'**
+  String get spokenNoTime;
+
+  /// No description provided for @spokenNoWhat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que faut-il lui dire ?'**
+  String get spokenNoWhat;
+
+  /// No description provided for @spokenNoTimeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites aussi la nouvelle heure.'**
+  String get spokenNoTimeHint;
+
+  /// No description provided for @spokenNoWhatHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites le nom, puis ce qu\'il faut faire.'**
+  String get spokenNoWhatHint;
+
+  /// No description provided for @spokenNoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le nom et réessayez.'**
+  String get spokenNoHint;
+
+  /// No description provided for @spokenCannotSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ne peut pas être convoqué'**
+  String spokenCannotSummon(String name);
+
+  /// No description provided for @spokenClash.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est l\'heure de la prière du vendredi'**
+  String get spokenClash;
+
+  /// No description provided for @spokenWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Personne n\'attend} =1{1 personne attend} other{{count} personnes attendent}}'**
+  String spokenWaiting(int count);
+
+  /// No description provided for @spokenNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain rendez-vous'**
+  String get spokenNext;
+
+  /// No description provided for @spokenNextNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de rendez-vous prévu'**
+  String get spokenNextNone;
+
+  /// No description provided for @spokenDayNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu'**
+  String get spokenDayNone;
+
+  /// No description provided for @spokenSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Rien à signer} =1{1 dossier à signer} other{{count} dossiers à signer}}'**
+  String spokenSign(int count);
+
+  /// No description provided for @spokenTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune instruction en cours} =1{1 instruction en cours} other{{count} instructions en cours}}'**
+  String spokenTasks(int count);
+
+  /// No description provided for @spokenLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'dans {time}'**
+  String spokenLeft(String time);
+
+  /// No description provided for @spokenSee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get spokenSee;
+
+  /// No description provided for @spokenMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{et 1 autre} other{et {count} autres}}'**
+  String spokenMore(int count);
+
+  /// No description provided for @spokenPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes et visiteurs'**
+  String get spokenPeople;
+
+  /// No description provided for @spokenAgenda.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda'**
+  String get spokenAgenda;
+
+  /// No description provided for @spokenWork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail'**
+  String get spokenWork;
+
+  /// No description provided for @spokenMoveAround.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déplacer'**
+  String get spokenMoveAround;
 }
 
 class _AppLocalizationsDelegate

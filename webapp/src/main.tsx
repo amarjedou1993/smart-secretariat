@@ -9,6 +9,7 @@ import './styles/features.css';
 import './styles/sizes.css';
 import './styles/layers.css';
 import './styles/office.css';
+import './styles/spoken.css';
 
 watchScrollbars();
 const root = createRoot(document.getElementById('root')!);
