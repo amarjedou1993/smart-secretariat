@@ -2142,12 +2142,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get reportTitle => 'التقرير الأسبوعي للديوان';
-
-  @override
-  String reportWeek(String from, String to) {
-    return 'الأسبوع من $from إلى $to';
-  }
+  String get reportTitle => 'التقرير الأسبوعي';
 
   @override
   String get reportKeyFigures => 'أهم الأرقام';

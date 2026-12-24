@@ -1,31 +1,26 @@
-import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useNow } from '../app/clock';
 import {
   useAppointments,
   useAudiences,
   useFolders,
   useInstructions,
   useMeetings,
-  useSettings,
   useSummonsSince,
   useVisitorCategories,
   useVisitsSince,
 } from '../app/data';
+import { useNow } from '../app/clock';
 import { useSession } from '../app/session';
-import { asHandledBy, type Average, type Week, weekOf } from '../data/figures';
-import { translate, useI18n } from '../i18n';
-import { dateValue, mondayOf, startOfDay, timeValue } from '../lib/time';
-import { Button, Dialog } from '../ui/kit';
 import { isVisit } from '../data/events';
+import { asHandledBy, type Average, type Week, weekOf } from '../data/figures';
+import { useI18n } from '../i18n';
+import { facts } from '../lib/facts';
+import { addDays, dateValue, mondayOf, startOfDay, timeValue } from '../lib/time';
+import { About, ar, Ar, date, daySpan, fr, Page, PrintDialog, Section, Tag, Title } from '../ui/paper';
 import { kinds } from './events';
 
-type Args = Record<string, string | number>;
-const fr = (key: string, args?: Args) => translate('fr', key, args);
-const ar = (key: string, args?: Args) => translate('ar', key, args);
-const date = (d: Date) => dateValue(d).split('-').reverse().join('/');
-const dateTime = (d: Date) => `${date(d)} ${timeValue(d)}`;
 const daysSince = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 86_400_000);
+/** « lun. 21/12 » */
+const shortDate = (d: Date) => `${new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(d)} ${date(d).slice(0, 5)}`;
 
 /** « 45 min », « 1 h 30 », « 2 j 5 h »: the same in both columns. */
 function span(m: Average) {
@@ -69,202 +64,145 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
       agenda,
       categories,
     );
-  const print = () => {
-    // The browser proposes the page's title as the name of the PDF.
-    const before = document.title;
-    document.title = `${t('reportFile')}-${dateValue(monday)}`;
-    window.print();
-    document.title = before;
-  };
   return (
-    <>
-      <Dialog
-        wide
-        title={t('reportTitle')}
-        onClose={onClose}
-        foot={week && <Button onClick={print}>{t('reportPrint')} · PDF</Button>}
-      >
-        {week ? (
-          <Report week={week} />
-        ) : (
-          <div role="status">
-            <p className="muted">{t('reportPreparing')}</p>
-            <div className="skeleton" style={{ minHeight: 320, marginBlockStart: 12 }} />
-          </div>
-        )}
-      </Dialog>
-      {week &&
-        createPortal(
-          <div className="print-only" aria-hidden>
-            <Report week={week} />
-          </div>,
-          document.body,
-        )}
-    </>
+    <PrintDialog title={t('reportTitle')} file={`${t('reportFile')}-${dateValue(monday)}`} onClose={onClose}>
+      {week && <Report week={week} />}
+    </PrintDialog>
   );
 }
 
-const Ar = ({ children }: { children: ReactNode }) => (
-  <span lang="ar" dir="rtl">
-    {children}
-  </span>
-);
-
-function Title({ k }: { k: string }) {
-  return (
-    <h3>
-      <span>{fr(k)}</span>
-      <Ar>{ar(k)}</Ar>
-    </h3>
-  );
-}
-
-function Table({ heads, rows }: { heads: string[]; rows: ReactNode[][] }) {
-  if (!rows.length) {
-    return (
-      <p className="nothing">
-        <span>{fr('reportNone')}</span>
-        <Ar>{ar('reportNone')}</Ar>
-      </p>
-    );
-  }
-  return (
-    <div className="report-scroll" tabIndex={0}>
-      <table>
-        <thead>
-          <tr>
-            {heads.map((h) => (
-              <th key={h} scope="col">
-                {fr(h)} <Ar>{ar(h)}</Ar>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, j) => (
-                <td key={j} dir="auto">
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-/** French on the left, Arabic on the right, whatever language is on screen. */
-function Report({ week: w }: { week: Week }) {
-  const s = useSettings();
-  const { office } = useSession();
-  const cats = useVisitorCategories().byId;
-  const rate = (n: number | null) => (n === null ? '—' : `${n} %`);
-  const figures: [string, string | number, boolean?][] = [
-    ['reportAppointments', w.held],
-    ['reportVip', w.vip],
-    ['reportVisitors', w.visitors],
-    ['reportWait', span(w.wait)],
-    ['reportMeetingsHeld', w.meetings.length],
-    ['reportDecisions', w.decisions],
-    ['reportGiven', w.given],
-    ['reportDone', w.done],
-    ['reportOnTime', rate(w.onTime)],
-    ['reportLateCount', w.late.length, w.late.length > 0],
-    ['reportRequests', `${w.requests} / ${w.answered}`],
-    ['reportSummons', w.summons],
-    ['reportSummonAnswer', span(w.summonAnswer)],
-    ['reportFolders', `${w.foldersReceived} / ${w.foldersSigned}`],
-    ['reportSignTime', span(w.signTime)],
+/** Four lines of four: whom the office saw, what was decided, asked, and answered. */
+function Figures({ week: w }: { week: Week }) {
+  const lines: [tone: string, k: string, value: string | number][] = [
+    ['tint', 'reportAppointments', w.held],
+    ['tint', 'reportVip', w.vip],
+    ['tint', 'reportVisitors', w.visitors],
+    ['tint', 'reportWait', span(w.wait)],
+    ['violet', 'reportMeetingsHeld', w.meetings.length],
+    ['violet', 'reportDecisions', w.decisions],
+    ['ok', 'reportFolders', `${w.foldersReceived} / ${w.foldersSigned}`],
+    ['ok', 'reportSignTime', span(w.signTime)],
+    ['accent', 'reportGiven', w.given],
+    ['accent', 'reportDone', w.done],
+    ['accent', 'reportOnTime', w.onTime === null ? '—' : `${w.onTime} %`],
+    [w.late.length ? 'urgent' : 'accent', 'reportLateCount', w.late.length],
+    ['info wide', 'reportRequests', `${w.requests} / ${w.answered}`],
+    ['info', 'reportSummons', w.summons],
+    ['info', 'reportSummonAnswer', span(w.summonAnswer)],
   ];
-  const range = { from: date(w.from), to: date(w.to) };
-  const officeKey = office === 'sg' ? 'wallOfficeSg' : 'wallOfficeMinister';
   return (
-    <article className="report" lang="fr" dir="ltr">
-      <header>
-        <p className="kicker">
-          <span>{s.ministryFr}</span>
-          <Ar>{s.ministryAr}</Ar>
-        </p>
-        <h2>
-          <span>{fr('reportTitle')}</span>
-          <Ar>{ar('reportTitle')}</Ar>
-        </h2>
-        <p>
-          <span>
-            {fr(officeKey)} · {fr('reportWeek', range)}
-          </span>
-          <Ar>
-            {ar(officeKey)} · {ar('reportWeek', range)}
-          </Ar>
-        </p>
-      </header>
+    <section className="tone-ink">
       <Title k="reportKeyFigures" />
       <dl>
-        {figures.map(([k, v, alert]) => (
-          <div key={k} className={alert ? 'bad' : undefined}>
+        {lines.map(([tone, k, value]) => (
+          <div key={k} className={`tone-${tone}`}>
+            <dd>{value}</dd>
             <dt>
-              <span>{fr(k)}</span>
+              {fr(k)}
               <Ar>{ar(k)}</Ar>
             </dt>
-            <dd>{v}</dd>
           </div>
         ))}
       </dl>
-      <Title k="reportWeekMeetings" />
-      <Table
-        heads={['reportColDate', 'reportColSubject', 'reportColPeople', 'reportColDecisions']}
-        rows={w.meetings.map((m) => [
-          dateTime(m.start),
-          m.title,
-          m.invitees.length + (m.guests?.length ?? 0),
-          m.decisions?.length ?? 0,
-        ])}
-      />
-      <Title k="reportLate" />
-      <Table
-        heads={['reportColSubject', 'reportColOwner', 'reportColDue', 'reportColLate']}
-        rows={w.late.map((i) => [
-          i.title || fr('voiceInstruction'),
-          i.toName,
-          date(i.dueAt!),
-          <b key="late" className="alert">
-            {fr('reportDays', { days: daysSince(i.dueAt!, w.to) })}
-          </b>,
-        ])}
-      />
-      {w.oldFolders.length > 0 && (
-        <>
-          <Title k="reportOldFolders" />
-          <Table
-            heads={['reportColSubject', 'reportColOwner', 'reportColDate', 'reportColLate']}
-            rows={w.oldFolders.map((f) => [
-              f.subject,
-              f.fromNameFr,
-              date(f.receivedAt),
-              <b key="late" className="alert">
-                {fr('reportDays', { days: daysSince(f.receivedAt, w.to) })}
-              </b>,
-            ])}
-          />
-        </>
-      )}
-      <Title k="reportUpcoming" />
-      <Table
-        heads={['reportColDate', 'reportColVisitor', 'reportColCategory', 'reportColSubject']}
-        rows={w.upcoming.map((a) => [
-          dateTime(a.start),
-          a.visitorName,
-          isVisit(a) ? a.categoryDetail || (cats.get(a.categoryId)?.nameFr ?? '') : fr(kinds[a.kind!][0]),
-          a.subject ?? a.notes ?? '',
-        ])}
-      />
-      <footer>
-        <span>{fr('reportFooter', { date: dateTime(w.to) })}</span>
-        <Ar>{ar('reportFooter', { date: dateTime(w.to) })}</Ar>
-      </footer>
-    </article>
+    </section>
   );
 }
+
+function Report({ week: w }: { week: Week }) {
+  const { office } = useSession();
+  const cats = useVisitorCategories().byId;
+  const head = office === 'sg' ? 'headSg' : 'headMinister';
+  const sunday = addDays(w.from, 6);
+  const late = (since: Date, tone: string) => {
+    const days = { days: daysSince(since, w.to) };
+    return <Tag tone={tone} f={fr('reportDays', days)} a={ar('reportDays', days)} />;
+  };
+  return (
+    <Page title="reportTitle">
+      <section>
+        <ul>
+          <li className="subject">
+            <b>{daySpan(w.from, sunday, 'fr')}</b>
+            <b>
+              <Ar>{daySpan(w.from, sunday, 'ar')}</Ar>
+            </b>
+          </li>
+          <About k="navGroupCabinet" f={fr(head)} a={ar(head)} />
+        </ul>
+      </section>
+      <Figures week={w} />
+      <Section k="reportWeekMeetings" tone="violet" count={w.meetings.length}>
+        {w.meetings.map((m) => {
+          const n = m.decisions?.length ?? 0;
+          return (
+            <li key={m.id}>
+              <Lead at={m.start} />
+              <div>
+                <b dir="auto">{m.title}</b>
+                <small>
+                  {fr('reportColPeople')} : {m.invitees.length + (m.guests?.length ?? 0)}
+                </small>
+              </div>
+              {n ? (
+                <Tag tone="ok" f={`${fr('reportColDecisions')} : ${n}`} a={`${ar('reportColDecisions')}: ${n}`} />
+              ) : (
+                <Tag tone="muted" f={fr('noDecisions')} a={ar('noDecisions')} />
+              )}
+            </li>
+          );
+        })}
+      </Section>
+      <Section k="reportLate" tone="urgent" count={w.late.length}>
+        {w.late.map((i) => (
+          <li key={i.id}>
+            <div>
+              <b dir="auto">{i.title || fr('voiceInstruction')}</b>
+              <small>
+                {facts([`${fr('reportColOwner')} : \u2068${i.toName}\u2069`, `${fr('reportColDue')} : ${date(i.dueAt!)}`])}
+              </small>
+            </div>
+            {late(i.dueAt!, 'urgent')}
+          </li>
+        ))}
+      </Section>
+      {w.oldFolders.length > 0 && (
+        <Section k="reportOldFolders" tone="accent" count={w.oldFolders.length}>
+          {w.oldFolders.map((f) => (
+            <li key={f.id}>
+              <div>
+                <b dir="auto">{f.subject}</b>
+                <small>{facts([f.fromNameFr, date(f.receivedAt)])}</small>
+              </div>
+              {late(f.receivedAt, 'accent')}
+            </li>
+          ))}
+        </Section>
+      )}
+      <Section k="reportUpcoming" tone="tint" count={w.upcoming.length}>
+        {w.upcoming.map((a) => (
+          <li key={a.id}>
+            <Lead at={a.start} />
+            <div>
+              <b dir="auto">{a.visitorName}</b>
+              <small dir="auto">
+                {facts([
+                  isVisit(a) ? a.categoryDetail || cats.get(a.categoryId)?.nameFr : fr(kinds[a.kind!][0]),
+                  a.subject ?? a.notes,
+                ])}
+              </small>
+            </div>
+            {a.urgent && <Tag tone="urgent" f={fr('urgentPill')} a={ar('urgentPill')} />}
+          </li>
+        ))}
+      </Section>
+    </Page>
+  );
+}
+
+/** The day over the hour, at the start of a line. */
+const Lead = ({ at }: { at: Date }) => (
+  <p className="lead">
+    <b>{timeValue(at)}</b>
+    <small>{shortDate(at)}</small>
+  </p>
+);

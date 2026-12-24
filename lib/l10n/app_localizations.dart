@@ -3782,14 +3782,8 @@ abstract class AppLocalizations {
   /// No description provided for @reportTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Rapport hebdomadaire du cabinet'**
+  /// **'Rapport hebdomadaire'**
   String get reportTitle;
-
-  /// No description provided for @reportWeek.
-  ///
-  /// In fr, this message translates to:
-  /// **'Semaine du {from} au {to}'**
-  String reportWeek(String from, String to);
 
   /// No description provided for @reportKeyFigures.
   ///

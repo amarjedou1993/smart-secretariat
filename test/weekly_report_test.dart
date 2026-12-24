@@ -94,6 +94,7 @@ void main() {
       expect(s.meetings, isNotEmpty);
       final pdf = await buildWeeklyPdf(
         s,
+        office: Office.minister,
         ministryFr: 'Ministère de la Culture',
         ministryAr: 'وزارة الثقافة',
         categories: c.read(visitorCategoryMapProvider),
@@ -107,4 +108,51 @@ void main() {
     final out = Platform.environment['REPORT_OUT'];
     if (out != null) File(out).writeAsBytesSync(bytes);
   });
+
+  // Nothing, an ordinary day, and more than a page of visitors.
+  for (final n in [0, 6, 40]) {
+    test('the sheet of a day with $n visitors is a PDF', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final day = DateTime(2026, 12, 24);
+      final bytes = await buildDaySheetPdf(
+        day: day,
+        items: [
+          for (var i = 0; i < n; i++)
+            Appointment(
+              id: '$i',
+              hostId: 'minister',
+              visitorName: i.isEven
+                  ? 'Mariem Mint Ahmed'
+                  : 'محمد الأمين ولد أحمد',
+              categoryId: 'c',
+              categoryDetail: i == 2 ? 'Éditeur' : null,
+              kind: i == 3 ? EventKind.ceremony : EventKind.visit,
+              start: day.add(Duration(minutes: 540 + 15 * i)),
+              subject: i.isEven
+                  ? 'Projet « مدينة شنقيط القديمة » avec les partenaires'
+                  : 'ميزانية المهرجان',
+              location: 'Salle de réunion',
+              notes: 'Tenue traditionnelle',
+              urgent: i == 1,
+            ),
+        ],
+        office: Office.sg,
+        ministryFr: 'Ministère de la Culture',
+        ministryAr: 'وزارة الثقافة',
+        categories: const {
+          'c': VisitorCategory(
+            id: 'c',
+            nameFr: 'Officiel',
+            nameAr: 'رسمي',
+            priority: 1,
+            alert: AlertStyle.priority,
+          ),
+        },
+        printedAt: day,
+      );
+      expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+      final out = Platform.environment['REPORT_OUT'];
+      if (out != null) File('$out-day-$n.pdf').writeAsBytesSync(bytes);
+    });
+  }
 }

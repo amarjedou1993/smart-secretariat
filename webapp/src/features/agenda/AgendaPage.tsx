@@ -24,7 +24,7 @@ import { HijriLine, PageHeader, useHijri } from '../../ui/tools';
 import { AppointmentDetail } from './AppointmentDetail';
 import { AppointmentEditor } from './AppointmentEditor';
 import { ProtocolLine } from '../protocol';
-import { DaySheet } from './DaySheet';
+import { DaySheetDialog } from './DaySheet';
 import { DaySummary, MiniMonth, MonthView, PhoneMonth, YearView } from './MonthView';
 import { PhoneDay, WeekStrip } from './PhoneDay';
 import { Timeline, weekOf } from './Timeline';
@@ -49,6 +49,7 @@ export function AgendaPage() {
   const phone = useMedia('(max-width: 767px)') || low;
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState<Date | true | null>(null);
+  const [printing, setPrinting] = useState(false);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const { list } = useVisitorCategories();
 
@@ -160,7 +161,7 @@ export function AgendaPage() {
                   label: t('daySheetPrint'),
                   icon: PrinterIcon,
                   apart: true,
-                  onPick: () => window.print(),
+                  onPick: () => setPrinting(true),
                 },
               ]}
               button={(p) => <RoundButton icon={views[view][1]} label={`${t('agendaView')} · ${t(views[view][0])}`} {...p} />}
@@ -169,7 +170,7 @@ export function AgendaPage() {
           </>
         ) : (
           <>
-            <RoundButton icon={PrinterIcon} label={t('daySheetPrint')} onClick={() => window.print()} />
+            <RoundButton icon={PrinterIcon} label={t('daySheetPrint')} onClick={() => setPrinting(true)} />
             {filter}
             <Segmented
               label={t('navAgenda')}
@@ -239,7 +240,9 @@ export function AgendaPage() {
           {t('today')}
         </button>
       )}
-      <DaySheet day={day} items={all.filter((a) => sameDay(a.start, day))} />
+      {printing && (
+        <DaySheetDialog day={day} items={all.filter((a) => sameDay(a.start, day))} onClose={() => setPrinting(false)} />
+      )}
       {current && <AppointmentDetail key={current.id} appointment={current} onClose={() => set({ id: null })} />}
       {adding && <AppointmentEditor start={adding === true ? undefined : adding} onClose={() => setAdding(null)} />}
     </>

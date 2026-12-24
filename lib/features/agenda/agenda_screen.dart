@@ -180,8 +180,12 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       }
     }
 
-    // The day on paper: what the filter shows, cancelled ones left out.
-    void printDay(DateTime d, List<Appointment> items) {
+    // The whole day on paper, whatever the filter hides.
+    void printDay(DateTime d) {
+      final items = [
+        for (final a in weekAsync.value ?? const <Appointment>[])
+          if (_dateOf(a.start) == d) a,
+      ];
       final office = ref.read(officeProvider);
       showPdfViewer(
         context,
@@ -190,13 +194,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             '${l.daySheetFile}-${DateFormat('yyyy-MM-dd').format(d)}.pdf',
         make: (ref) {
           final settings = ref.read(settingsProvider);
-          final fr = lookupAppLocalizations(const Locale('fr'));
-          final ar = lookupAppLocalizations(const Locale('ar'));
           return buildDaySheetPdf(
             day: d,
             items: items,
-            officeFr: headOf(fr, office),
-            officeAr: headOf(ar, office),
+            office: office,
             ministryFr: settings.ministry(false),
             ministryAr: settings.ministry(true),
             categories: ref.read(visitorCategoryMapProvider),
@@ -263,7 +264,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     onPrevious: () => _step(-7),
                     onNext: () => _step(7),
                     month: _month,
-                    onPrint: () => printDay(day, dayItems),
+                    onPrint: () => printDay(day),
                     onCreate: canEdit ? create : null,
                   ),
                 );
@@ -296,7 +297,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 RoundIconButton(
                   icon: AppIcons.printer,
                   tooltip: l.daySheetPrint,
-                  onPressed: () => printDay(day, dayItems),
+                  onPressed: () => printDay(day),
                 ),
                 const SizedBox(width: Space.s),
                 filter,

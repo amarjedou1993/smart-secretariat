@@ -2135,12 +2135,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get reportTitle => 'Rapport hebdomadaire du cabinet';
-
-  @override
-  String reportWeek(String from, String to) {
-    return 'Semaine du $from au $to';
-  }
+  String get reportTitle => 'Rapport hebdomadaire';
 
   @override
   String get reportKeyFigures => 'Chiffres clés';
