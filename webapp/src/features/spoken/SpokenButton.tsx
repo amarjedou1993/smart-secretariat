@@ -5,11 +5,12 @@ import { Finder } from '../../app/Finder';
 import { useMaySpeak } from '../../app/spoken';
 import { useI18n } from '../../i18n';
 import type { Order } from '../../lib/spoken/orders';
-import { MicrophoneIcon } from '../../ui/icons';
+import { SpeakIcon } from '../../ui/icons';
 import { Button } from '../../ui/kit';
 import { AppointmentEditor } from '../agenda/AppointmentEditor';
 import { TimeDialog } from '../audience';
 import { NewInstruction } from '../instructions';
+import { useMovable } from './place';
 import { SpokenPanel } from './SpokenPanel';
 
 /**
@@ -30,21 +31,11 @@ export function SpokenButton({ inBar }: { /** With its word, in the top bar of t
     <>
       {/* The microphone belongs to the call as long as it lasts. */}
       {!call && inBar && (
-        <Button className="spoken-word" icon={MicrophoneIcon} onClick={() => setSpeaking(true)}>
+        <Button className="spoken-word" icon={SpeakIcon} onClick={() => setSpeaking(true)}>
           {t('spokenOpen')}
         </Button>
       )}
-      {!call && !inBar && (
-        <button
-          type="button"
-          className="spoken-button"
-          aria-label={t('spokenOpen')}
-          title={t('spokenOpen')}
-          onClick={() => setSpeaking(true)}
-        >
-          <MicrophoneIcon size={26} weight="fill" aria-hidden />
-        </button>
-      )}
+      {!call && !inBar && <Floating label={t('spokenOpen')} onTap={() => setSpeaking(true)} />}
       {speaking && (
         <SpokenPanel
           onClose={() => setSpeaking(false)}
@@ -81,5 +72,14 @@ export function SpokenButton({ inBar }: { /** With its word, in the top bar of t
       )}
       {form?.do === 'find' && <Finder text={form.text} onClose={close} />}
     </>
+  );
+}
+
+function Floating({ label, onTap }: { label: string; onTap: () => void }) {
+  const { className, ...rest } = useMovable(onTap);
+  return (
+    <button type="button" className={`spoken-button ${className}`} aria-label={label} title={label} {...rest}>
+      <SpeakIcon size={30} aria-hidden />
+    </button>
   );
 }

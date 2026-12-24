@@ -134,4 +134,15 @@ describe('the spoken button', () => {
     await wait(20);
     expect(Service.open!.aborted).toBe(true);
   });
+  it('is moved with the arrows, remembers its edge and goes home', async () => {
+    await signIn('ministre');
+    const button = screen.getByRole('button', { name: 'Parler' });
+    expect(button.className).not.toContain('moved');
+    fireEvent.keyDown(button, { key: 'ArrowLeft' });
+    expect(button.className).toContain('moved');
+    expect(JSON.parse(localStorage.getItem('ss.spoken.place')!)).toEqual({ left: true, down: 1 });
+    fireEvent.keyDown(button, { key: 'Home' });
+    expect(button.className).not.toContain('moved');
+    expect(localStorage.getItem('ss.spoken.place')).toBeNull();
+  });
 });
