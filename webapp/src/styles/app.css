@@ -571,10 +571,14 @@ textarea.input { resize: vertical; min-height: 76px; }
 
 /* ---- Sign-in ---- */
 .login { min-height: 100dvh; display: grid; grid-template-columns: 1.16fr 1fr; padding: 16px; }
-.show { background: var(--inner); border: 1px solid var(--border); border-radius: var(--r-box); padding: 40px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+/* A shade away from the page, so that the white boxes stand out on it. */
+.show { background: var(--inner-high); border-radius: var(--r-box); padding: 40px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
 .show .brand { padding: 0; margin: 0; }
-.show h2 { font-size: 2.375rem; font-weight: 500; letter-spacing: -0.025em; margin-block-end: 12px; }
-.show p.big { font-size: 1rem; color: var(--muted); max-width: 32em; }
+.show h2 { font-size: 2.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; margin-block-end: 12px; }
+.show p.big { font-size: 1.0625rem; line-height: 1.5; color: var(--muted); max-width: 28em; }
+.show .brand small { font-size: 0.875rem; }
+.show :is(.brand b, .sample .line) { font-weight: 600; font-size: 1.0625rem; }
+:root[data-look='nuit'] .show { background: var(--sheet); }
 .sample { width: min(440px, 100%); margin-inline: auto; }
 .sample .box { box-shadow: var(--shadow-lift); }
 .sample .row { display: flex; align-items: center; gap: 14px; }
@@ -584,9 +588,10 @@ textarea.input { resize: vertical; min-height: 76px; }
 .sample .line:nth-child(3) { margin-inline-end: 72px; }
 .login-side { display: flex; flex-direction: column; min-width: 0; padding-inline: 40px; }
 .login-top { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.login-top .mono { display: none; margin-inline-end: auto; }
 .login-form { margin: auto; width: min(400px, 100%); padding-block: 32px; }
 .login-form h1 { font-size: 1.875rem; font-weight: 600; letter-spacing: -0.02em; }
-.login-form > p { color: var(--muted); font-size: 1rem; margin-block: 8px 26px; }
+.login-form > p { color: var(--muted); font-size: 1.0625rem; line-height: 1.5; margin-block: 8px 28px; }
 .login-secure { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 0.8125rem; color: var(--muted); padding-block-end: 4px; }
 .password { position: relative; }
 html[dir='ltr'] .password .input { padding-right: 50px; }
@@ -598,6 +603,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 @media (max-width: 899px) {
   .login { grid-template-columns: 1fr; }
   .show { display: none; }
+  .login-top .mono { display: grid; }
   .login-side { padding-inline: 8px; }
   .login-secure { font-size: 0.75rem; }
 }

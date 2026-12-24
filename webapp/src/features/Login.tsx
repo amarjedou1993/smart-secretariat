@@ -120,6 +120,9 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
 
       <div className="login-side">
         <header className="login-top">
+          <span className="mono" aria-hidden>
+            S
+          </span>
           <LookButton />
           <LanguageSwitch />
         </header>
