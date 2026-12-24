@@ -221,6 +221,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleSpeeches,
         l.moduleSpeechesBody,
       ),
+      (
+        AppModule.spoken,
+        AppIcons.microphone,
+        l.moduleSpoken,
+        l.moduleSpokenBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

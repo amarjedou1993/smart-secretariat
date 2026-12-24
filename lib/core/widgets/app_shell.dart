@@ -31,6 +31,7 @@ import '../../features/notifications/notification_center.dart' show NoticeBell;
 import '../../features/reception/reception_ui.dart' show RoundIconButton;
 import '../../features/search/command_palette.dart'
     show SearchLauncher, showCommandPalette;
+import '../../features/spoken/button.dart';
 import '../../l10n/app_localizations.dart';
 import '../frame_meter.dart';
 import '../nav_history.dart';
@@ -508,6 +509,8 @@ class AppShell extends ConsumerWidget {
                       bottom: 0,
                       child: _BottomNav(dests: dests, here: location),
                     ),
+                  if (dests.length > 1 && ref.watch(spokenButtonProvider))
+                    const Positioned.fill(child: SpokenButton()),
                 ],
               );
             },
@@ -708,6 +711,8 @@ class NavFrame extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wide = MediaQuery.sizeOf(context).width >= wideWidth;
     if (!wide) return _FrameScope(wide: false, child: child);
+    final board = location == '/' && ref.watch(officeBoardOnProvider);
+    final spoken = !board && ref.watch(spokenButtonProvider);
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
     final dests = navFor(
@@ -720,22 +725,32 @@ class NavFrame extends ConsumerWidget {
     final selected = dests
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: Colors.transparent,
       body: DaylightBackground(
         clock: ref.watch(clockProvider),
         child: Row(
           children: [
             // The big screen of the office is all boxes.
-            if (location == '/' && ref.watch(officeBoardOnProvider))
+            if (board)
               const SizedBox.shrink()
             else
               _Sidebar(dests: dests, selected: selected),
-            Expanded(child: _FrameScope(wide: true, child: child)),
+            Expanded(
+              child: _FrameScope(wide: true, spoken: spoken, child: child),
+            ),
           ],
         ),
       ),
     );
+    return spoken
+        ? Stack(
+            children: [
+              Positioned.fill(child: page),
+              const Positioned.fill(child: SpokenButton()),
+            ],
+          )
+        : page;
   }
 }
 
@@ -746,10 +761,14 @@ class NavFrame extends ConsumerWidget {
 double pageEndPadding(BuildContext context) {
   final inside =
       context.dependOnInheritedWidgetOfExactType<_BarInsetScope>() != null;
+  final spoken =
+      context.dependOnInheritedWidgetOfExactType<_FrameScope>()?.spoken ??
+      false;
   final phoneBar =
       !inside && MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
   return MediaQuery.paddingOf(context).bottom +
       (phoneBar ? _BottomNav.spaceOf(context) + 8 : 0) +
+      (spoken ? 70 : 0) +
       Space.xl;
 }
 
@@ -762,11 +781,19 @@ class _BarInsetScope extends InheritedWidget {
 }
 
 class _FrameScope extends InheritedWidget {
-  const _FrameScope({required this.wide, required super.child});
+  const _FrameScope({
+    required this.wide,
+    this.spoken = false,
+    required super.child,
+  });
   final bool wide;
 
+  /// The round « Parler » floats over the foot of the page.
+  final bool spoken;
+
   @override
-  bool updateShouldNotify(_FrameScope old) => old.wide != wide;
+  bool updateShouldNotify(_FrameScope old) =>
+      old.wide != wide || old.spoken != spoken;
 }
 
 /// What the page is painted on (a shade deeper on phones).
@@ -1797,6 +1824,10 @@ class _BottomNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final low = isLowScreen(context);
+    // « Parler » stands beside the bar until it is moved elsewhere.
+    final speaks =
+        ref.watch(spokenButtonProvider) &&
+        ref.watch(spokenSpotProvider) == null;
     final user = ref.watch(currentUserProvider).value;
     final shown = phoneTabsFor(
       dests,
@@ -1904,21 +1935,26 @@ class _BottomNav extends ConsumerWidget {
     // scroll frame, and at 90 % opacity it barely showed anyway.
     Widget placed(BoxDecoration look, [Widget? child]) => SafeArea(
       top: false,
-      child: Align(
-        heightFactor: 1,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 560),
-          height: low ? _lowHeight : _barHeight,
-          margin: EdgeInsets.fromLTRB(
-            Space.m,
-            low ? Space.s : Space.sm,
-            Space.m,
-            low ? Space.s : Space.sm,
-          ),
-          padding: const EdgeInsets.all(3),
-          decoration: look,
-          child: child,
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final across = box.maxWidth;
+          return Align(
+            heightFactor: 1,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 560),
+              height: low ? _lowHeight : _barHeight,
+              margin: EdgeInsetsDirectional.fromSTEB(
+                speaks ? SpokenPlace.home(context, across).dx : Space.m,
+                low ? Space.s : Space.sm,
+                speaks ? SpokenPlace.besideBar(context, across) : Space.m,
+                low ? Space.s : Space.sm,
+              ),
+              padding: const EdgeInsets.all(3),
+              decoration: look,
+              child: child,
+            ),
+          );
+        },
       ),
     );
     return RepaintBoundary(
@@ -3421,3 +3457,14 @@ class _Dot extends StatelessWidget {
     ),
   );
 }
+
+/// Whether [path] is a page of the signed-in person, whatever their menu
+/// shows: a module that is off, or not theirs, has none.
+bool pageShown(WidgetRef ref, AppLocalizations l, String path) =>
+    path == '/decide' ||
+    navFor(
+      l,
+      ref.read(currentUserProvider).value?.role,
+      off: ref.read(modulesOffProvider),
+      entrusted: ref.read(entrustedPagesProvider),
+    ).any((d) => d.path == path);

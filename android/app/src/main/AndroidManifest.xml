@@ -78,6 +78,10 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
+        <!-- Spoken orders (speech recognition service). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <!-- The telephone, for the numbers of the bodies under supervision. -->
         <intent>
             <action android:name="android.intent.action.DIAL"/>
